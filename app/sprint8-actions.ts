@@ -155,19 +155,21 @@ async function annualContext(form: FormData, path: string) {
 async function insertAnnual(ctx: Awaited<ReturnType<typeof annualContext>>, status: "draft" | "approved",
   data: { summary: string; contextChanges: string; proposedDecision: string; measures: string;
     evidenceJson: string; sourceFollowupsJson: string; provenance: string; reason: string },
-  expectedObservationCount: number | null = null) {
+  expectedObservationCount: number | null = null, expectedFollowupCount: number | null = null) {
   const id = crypto.randomUUID();
   await insertCurrent(ctx.db, `INSERT INTO annual_reviews
     (id, cycle_id, period_start, period_end, revision, prior_id, status, summary, context_changes,
      proposed_decision, measures, evidence_json, source_followups_json, provenance, correction_reason, actor_user_id)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     WHERE (SELECT COALESCE(MAX(revision), 0) FROM annual_reviews WHERE cycle_id = ? AND period_start = ?) = ?
-      AND (? IS NULL OR (SELECT COUNT(*) FROM annual_review_observations WHERE review_id = ?) = ?)`,
+      AND (? IS NULL OR (SELECT COUNT(*) FROM annual_review_observations WHERE review_id = ?) = ?)
+      AND (? IS NULL OR (SELECT COUNT(*) FROM quarterly_followups WHERE cycle_id = ?) = ?)`,
     [id, ctx.cycle.id, ctx.start, ctx.end, ctx.expected + 1, ctx.prior?.id ?? null, status,
       data.summary, data.contextChanges, data.proposedDecision, data.measures, data.evidenceJson,
       data.sourceFollowupsJson, data.provenance, data.reason, ctx.actor.user.userId,
       ctx.cycle.id, ctx.start, ctx.expected, expectedObservationCount,
-      ctx.prior?.id ?? null, expectedObservationCount], reviewPath);
+      ctx.prior?.id ?? null, expectedObservationCount,
+      expectedFollowupCount, ctx.cycle.id, expectedFollowupCount], reviewPath);
   await audit(ctx, `sprint8.annual.${status === "approved" ? "approved" : ctx.prior?.status === "approved" ? "reopened" : "saved"}`,
     "annual_review", id, { periodStart: ctx.start, periodEnd: ctx.end, revision: ctx.expected + 1,
       priorId: ctx.prior?.id ?? null, status, provenance: data.provenance });
@@ -240,10 +242,14 @@ export async function approveAnnualReview(form: FormData) {
     if (bounds && bounds.end >= ctx.start && bounds.end <= ctx.end && !current.has(key)) current.set(key, row.id);
   }
   if (linked.length !== current.size || linked.some((id) => ![...current.values()].includes(id))) fail(reviewPath, "stale");
+  // A quarterly correction arriving between the source check and this INSERT
+  // must invalidate the director's open decision form.
+  const followupCount = await ctx.db.prepare("SELECT COUNT(*) AS count FROM quarterly_followups WHERE cycle_id = ?")
+    .bind(ctx.cycle.id).first<{ count: number }>();
   await insertAnnual(ctx, "approved", { summary: ctx.prior.summary, contextChanges: ctx.prior.context_changes,
     proposedDecision: ctx.prior.proposed_decision, measures: ctx.prior.measures,
     evidenceJson: ctx.prior.evidence_json, sourceFollowupsJson: ctx.prior.source_followups_json,
-    provenance: ctx.prior.provenance, reason }, Number(expectedObservations));
+    provenance: ctx.prior.provenance, reason }, Number(expectedObservations), followupCount?.count ?? 0);
 }
 
 export async function reopenAnnualReview(form: FormData) {

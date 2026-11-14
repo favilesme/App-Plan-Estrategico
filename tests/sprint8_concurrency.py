@@ -26,11 +26,13 @@ class VersionedWrites(unittest.TestCase):
         assert len(values) == QUARTER_SQL.count("?"), (len(values), QUARTER_SQL.count("?"))
         return self.db.execute(QUARTER_SQL, values).rowcount
 
-    def annual(self, id_, expected, prior=None, status="draft", expected_observations=None):
+    def annual(self, id_, expected, prior=None, status="draft", expected_observations=None,
+               expected_followups=None):
         values = [id_, "cycle", "2027-01-01", "2027-12-31", expected + 1, prior, status,
                   "[SIMULADO PARA PRUEBA] Balance anual", "", "Decisión propuesta", "", "[]", "[]",
                   "simulated", "motivo" if expected else "", "director", "cycle", "2027-01-01", expected,
-                  expected_observations, prior, expected_observations]
+                  expected_observations, prior, expected_observations,
+                  expected_followups, "cycle", expected_followups]
         assert len(values) == ANNUAL_SQL.count("?")
         return self.db.execute(ANNUAL_SQL, values).rowcount
 
@@ -58,6 +60,13 @@ class VersionedWrites(unittest.TestCase):
         self.assertEqual(self.db.execute(OBSERVATION_SQL, values).rowcount, 1)
         self.assertEqual(self.annual("stale", 1, "draft", "approved", 0), 0)
         self.assertEqual(self.annual("approved", 1, "draft", "approved", 1), 1)
+
+    def test_new_quarterly_revision_blocks_stale_director_decision(self):
+        self.assertEqual(self.followup("q1", 0), 1)
+        self.assertEqual(self.annual("draft", 0), 1)
+        self.assertEqual(self.followup("q2", 1, "q1"), 1)
+        self.assertEqual(self.annual("stale", 1, "draft", "approved", 0, 1), 0)
+        self.assertEqual(self.annual("approved", 1, "draft", "approved", 0, 2), 1)
 
 
 if __name__ == "__main__":
