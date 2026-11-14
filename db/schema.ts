@@ -572,3 +572,60 @@ export const areaScorecards = sqliteTable("area_scorecards", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [index("idx_scorecards_cycle").on(table.cycleId)]);
+
+// Sprint 8 records are append-only: each correction adds a revision and leaves
+// the approved Sprint 7 source rows and earlier assessments intact.
+export const quarterlyFollowups = sqliteTable("quarterly_followups", {
+  id: text("id").primaryKey(),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  planId: text("plan_id").notNull().references(() => executionPlans.id),
+  quarterKey: text("quarter_key").notNull(),
+  revision: integer("revision").notNull(),
+  priorId: text("prior_id"),
+  planVersion: integer("plan_version").notNull(),
+  planSnapshotJson: text("plan_snapshot_json").notNull(),
+  kpiId: text("kpi_id").references(() => kpiSpecs.id),
+  kpiVersion: integer("kpi_version"),
+  kpiRuleJson: text("kpi_rule_json").notNull().default("{}"),
+  measurement: text("measurement").notNull().default(""),
+  measuredDenominator: text("measured_denominator").notNull().default(""),
+  progressNote: text("progress_note").notNull().default(""),
+  milestoneChecksJson: text("milestone_checks_json").notNull().default("[]"),
+  deviations: text("deviations").notNull().default(""),
+  blockers: text("blockers").notNull().default(""),
+  externalChanges: text("external_changes").notNull().default(""),
+  proposedDecision: text("proposed_decision").notNull().default(""),
+  correctiveAction: text("corrective_action").notNull().default(""),
+  correctiveObjective: text("corrective_objective").notNull().default(""),
+  evidenceJson: text("evidence_json").notNull().default("[]"),
+  provenance: text("provenance").notNull(),
+  correctionReason: text("correction_reason").notNull().default(""),
+  actorUserId: text("actor_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_followup_revision").on(table.cycleId, table.planId, table.quarterKey, table.revision),
+  index("idx_followup_cycle_quarter").on(table.cycleId, table.quarterKey),
+]);
+
+export const annualReviews = sqliteTable("annual_reviews", {
+  id: text("id").primaryKey(),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  periodStart: text("period_start").notNull(),
+  periodEnd: text("period_end").notNull(),
+  revision: integer("revision").notNull(),
+  priorId: text("prior_id"),
+  status: text("status").notNull().default("draft"),
+  summary: text("summary").notNull().default(""),
+  contextChanges: text("context_changes").notNull().default(""),
+  proposedDecision: text("proposed_decision").notNull().default(""),
+  measures: text("measures").notNull().default(""),
+  evidenceJson: text("evidence_json").notNull().default("[]"),
+  sourceFollowupsJson: text("source_followups_json").notNull().default("[]"),
+  provenance: text("provenance").notNull(),
+  correctionReason: text("correction_reason").notNull().default(""),
+  actorUserId: text("actor_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_annual_revision").on(table.cycleId, table.periodStart, table.revision),
+  index("idx_annual_cycle_period").on(table.cycleId, table.periodStart),
+]);
