@@ -85,6 +85,13 @@
       "when": 1794602055490,
       "tag": "0011_stormy_zuras",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1794662928333,
+      "tag": "0012_spicy_toxin",
+      "breakpoints": true
     }
   ]
 }

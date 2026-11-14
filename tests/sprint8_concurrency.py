@@ -7,7 +7,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "app/sprint8-actions.ts").read_text()
-QUARTER_SQL, ANNUAL_SQL = re.findall(r"await insertCurrent\(ctx\.db, `([^`]+)`", SOURCE)
+QUARTER_SQL, ANNUAL_SQL, OBSERVATION_SQL = re.findall(r"await insertCurrent\(ctx\.db, `([^`]+)`", SOURCE)
 
 
 class VersionedWrites(unittest.TestCase):
@@ -26,10 +26,11 @@ class VersionedWrites(unittest.TestCase):
         assert len(values) == QUARTER_SQL.count("?"), (len(values), QUARTER_SQL.count("?"))
         return self.db.execute(QUARTER_SQL, values).rowcount
 
-    def annual(self, id_, expected, prior=None, status="draft"):
+    def annual(self, id_, expected, prior=None, status="draft", expected_observations=None):
         values = [id_, "cycle", "2027-01-01", "2027-12-31", expected + 1, prior, status,
                   "[SIMULADO PARA PRUEBA] Balance anual", "", "Decisión propuesta", "", "[]", "[]",
-                  "simulated", "motivo" if expected else "", "director", "cycle", "2027-01-01", expected]
+                  "simulated", "motivo" if expected else "", "director", "cycle", "2027-01-01", expected,
+                  expected_observations, prior, expected_observations]
         assert len(values) == ANNUAL_SQL.count("?")
         return self.db.execute(ANNUAL_SQL, values).rowcount
 
@@ -42,12 +43,21 @@ class VersionedWrites(unittest.TestCase):
 
     def test_annual_reopen_keeps_approved_version(self):
         self.assertEqual(self.annual("draft", 0), 1)
-        self.assertEqual(self.annual("approved", 1, "draft", "approved"), 1)
+        self.assertEqual(self.annual("approved", 1, "draft", "approved", 0), 1)
         self.assertEqual(self.annual("stale", 1, "draft"), 0)
         self.assertEqual(self.annual("reopened", 2, "approved"), 1)
         rows = self.db.execute("SELECT id, revision, status, prior_id FROM annual_reviews ORDER BY revision").fetchall()
         self.assertEqual(rows, [("draft", 1, "draft", None), ("approved", 2, "approved", "draft"),
                                 ("reopened", 3, "draft", "approved")])
+
+    def test_new_observation_blocks_stale_director_decision(self):
+        self.assertEqual(self.annual("draft", 0), 1)
+        values = ["obs", "cycle", "draft", "consultant", "consultant", "Observación metodológica del ensayo",
+                  "[]", "simulated", "draft", "cycle", 1, "cycle", "2027-01-01"]
+        self.assertEqual(len(values), OBSERVATION_SQL.count("?"))
+        self.assertEqual(self.db.execute(OBSERVATION_SQL, values).rowcount, 1)
+        self.assertEqual(self.annual("stale", 1, "draft", "approved", 0), 0)
+        self.assertEqual(self.annual("approved", 1, "draft", "approved", 1), 1)
 
 
 if __name__ == "__main__":

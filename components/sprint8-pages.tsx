@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { saveQuarterlyFollowup, saveAnnualReview, approveAnnualReview, reopenAnnualReview } from "@/app/sprint8-actions";
+import { saveQuarterlyFollowup, saveAnnualReview, approveAnnualReview, reopenAnnualReview,
+  addAnnualObservation } from "@/app/sprint8-actions";
 import { chatGPTSignInPath } from "@/app/chatgpt-auth";
 import { AccessNotice } from "@/components/access-notice";
 import { AppShell } from "@/components/app-shell";
@@ -8,8 +9,9 @@ import { canRead, getActor } from "@/lib/authz";
 import { getCurrentCycle, getMembers } from "@/lib/workspace";
 import { getExecutionPlans, getKpiSpecs, type ExecutionPlan, type KpiSpec } from "@/lib/sprint7";
 import { getInitiatives } from "@/lib/sprint6";
-import { getAnnualReviews, getQuarterlyFollowups, type QuarterlyFollowup, type AnnualReview } from "@/lib/sprint8";
-import { canDecideAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
+import { getAnnualReviews, getAnnualObservations, getQuarterlyFollowups,
+  type QuarterlyFollowup } from "@/lib/sprint8";
+import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
   type MilestoneCheck } from "@/lib/sprint8-policy.mts";
 
 const card = "rounded-2xl border border-[#E6DFD6] bg-white p-5";
@@ -36,12 +38,13 @@ async function pageData(slug: "seguimiento" | "revision") {
   if (!actor) redirect(chatGPTSignInPath(`/modulos/${slug}`));
   if (!canRead(actor.role) || !actor.organizationId) return { actor, denied: true as const };
   const cycle = await getCurrentCycle(actor.organizationId);
-  const [members, plans, kpis, followups, reviews, initiatives, evidence, progress] = await Promise.all([
+  const [members, plans, kpis, followups, reviews, observations, initiatives, evidence, progress] = await Promise.all([
     getMembers(actor.organizationId),
     cycle ? getExecutionPlans(cycle.id) : Promise.resolve([]),
     cycle ? getKpiSpecs(cycle.id) : Promise.resolve([]),
     cycle ? getQuarterlyFollowups(cycle.id) : Promise.resolve([]),
     cycle ? getAnnualReviews(cycle.id) : Promise.resolve([]),
+    cycle ? getAnnualObservations(cycle.id) : Promise.resolve([]),
     cycle ? getInitiatives(cycle.id) : Promise.resolve([]),
     cycle ? import("@/db").then(({ getD1 }) => getD1().prepare("SELECT id, filename FROM evidence_files WHERE cycle_id = ? ORDER BY created_at DESC LIMIT 100")
       .bind(cycle.id).all<EvidenceFile>()).then((r) => r.results ?? []) : Promise.resolve([]),
@@ -51,8 +54,10 @@ async function pageData(slug: "seguimiento" | "revision") {
   const member = members.find((m) => m.id === actor.memberId && m.status === "active");
   const approved = ["ejecucion", "kpis"].every((key) => progress.some((p) => p.module_slug === key && p.status === "approved"));
   const canEdit = Boolean(approved && member && canWriteSprint8(member));
-  return { actor, denied: false as const, cycle, members, plans, kpis, followups, reviews, initiatives, evidence,
-    approved, canEdit, isDirector: Boolean(approved && member && canDecideAnnual(member)) };
+  return { actor, denied: false as const, cycle, members, plans, kpis, followups, reviews, observations,
+    initiatives, evidence, approved, canEdit,
+    canObserve: Boolean(approved && member && canObserveAnnual(member)),
+    isDirector: Boolean(approved && member && canDecideAnnual(member)) };
 }
 
 function quarters(start: string, end: string): string[] {
@@ -169,10 +174,11 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
 export async function AnnualReviewPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams, data = await pageData("revision");
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
-  const { cycle, reviews, followups, members, evidence, approved, canEdit, isDirector } = data;
+  const { cycle, reviews, observations, followups, members, evidence, approved, canEdit, canObserve, isDirector } = data;
   const periods = cycle ? annualPeriods(cycle.start_date, cycle.end_date) : [];
   const selected = periods.find((p) => p.start === query.period) ?? periods[0];
   const history = reviews.filter((r) => r.period_start === selected?.start), current = history[0];
+  const currentObservations = observations.filter((o) => o.review_id === current?.id);
   const linked = jsonArray<string>(current?.source_followups_json ?? "[]");
   return <AppShell active="revision"><main className="mx-auto max-w-5xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/seguimiento" className="text-sm font-semibold underline">← Seguimiento trimestral</Link>
@@ -192,6 +198,19 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
       {current && <div className="mt-4 space-y-2 rounded-lg bg-[#FAF8F4] p-3 text-sm"><p><strong>Resumen:</strong> {current.summary}</p><p><strong>Contexto:</strong> {current.context_changes || "[FALTA]"}</p>
         <p><strong>Decisión propuesta:</strong> {current.proposed_decision || "[FALTA]"}</p><p><strong>Medidas:</strong> {current.measures || "[FALTA]"}</p>
         <p className="text-xs">{current.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "Dato real con archivo"} · {current.created_at}</p></div>}
+      {current && <section id="annual-observations" className="mt-4 rounded-lg border border-[#E6DFD6] p-4">
+        <h3 className="font-semibold">Observaciones del equipo y consultor · {currentObservations.length}</h3>
+        <p className="mt-1 text-xs text-[#5A626F]">Son aportes al borrador v{current.revision}; no equivalen a aprobación. Una observación nueva invalida un formulario de decisión abierto antes de recibirla.</p>
+        {currentObservations.length === 0 && <p className="mt-2 text-sm">Aún no hay observaciones en esta versión. La decisión corresponde al director.</p>}
+        <ol className="mt-2 space-y-2">{currentObservations.map((o) => <li key={o.id} className="rounded-lg bg-[#FAF8F4] p-3 text-sm">
+          <strong>{o.actor_role === "consultant" ? "Consultor" : "Equipo"}</strong> · {members.find((m) => m.auth_user_id === o.actor_user_id)?.display_name ?? "Autor identificado en auditoría"} · {o.created_at}
+          <p className="mt-1 whitespace-pre-wrap">{o.observation}</p><p className="mt-1 text-xs">{o.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "Dato real con archivo"}</p></li>)}</ol>
+        {canObserve && current.status === "draft" && <form action={addAnnualObservation} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <input type="hidden" name="review_id" value={current.id}/><input type="hidden" name="expected_revision" value={current.revision}/>
+          <label className="text-sm sm:col-span-2">Nueva observación<textarea name="observation" minLength={20} maxLength={2000} required rows={3} className={input}/></label>
+          {evidenceFields(evidence, undefined, current.provenance)}
+          <button className={`${button} w-fit sm:col-span-2`}>Registrar observación</button></form>}
+      </section>}
       {canEdit && current?.status !== "approved" && <details className="mt-4"><summary className="cursor-pointer font-semibold underline">{current ? "Guardar nueva versión de borrador" : "Crear borrador anual"}</summary>
         <form action={saveAnnualReview} className="mt-4 grid gap-3 sm:grid-cols-2"><input type="hidden" name="period_start" value={selected.start}/><input type="hidden" name="period_end" value={selected.end}/>
           <input type="hidden" name="expected_revision" value={current?.revision ?? 0}/>
@@ -202,6 +221,7 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
           <button className={`${button} w-fit sm:col-span-2`}>Guardar borrador</button></form></details>}
       {isDirector && current?.status === "draft" && <form action={approveAnnualReview} className="mt-4 rounded-lg border border-[#D6A871] p-4">
         <input type="hidden" name="period_start" value={selected.start}/><input type="hidden" name="period_end" value={selected.end}/><input type="hidden" name="expected_revision" value={current.revision}/>
+        <input type="hidden" name="expected_observation_count" value={currentObservations.length}/>
         <label className="text-sm font-semibold">Fundamento de decisión de dirección<textarea name="decision_rationale" minLength={20} maxLength={2000} required rows={2} className={input}/></label>
         <p className="mt-2 text-xs">Esta acción registra una decisión humana. Requiere una propuesta y al menos un seguimiento trimestral vinculado.</p>
         <button className={`${button} mt-3`}>Aprobar esta versión</button></form>}
@@ -210,9 +230,9 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
         <label className="text-sm font-semibold">Motivo de reapertura<textarea name="reopen_reason" minLength={20} maxLength={2000} required rows={2} className={input}/></label>
         <button className={`${button} mt-3`}>Abrir nueva versión en borrador</button></form>}
       {history.length > 0 && <details className="mt-5"><summary className="cursor-pointer text-sm font-semibold underline">Historial inmutable · {history.length} versión(es)</summary>
-        <ol className="mt-2 space-y-2">{history.map((row) => <li key={row.id} className="rounded-lg bg-[#FAF8F4] p-3 text-xs">v{row.revision} · {row.status} · {row.created_at} · {members.find((m) => m.auth_user_id === row.actor_user_id)?.display_name ?? "Autor identificado en auditoría"} · {row.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "real"}<br/>
+        <ol className="mt-2 space-y-2">{history.map((row) => <li key={row.id} className="rounded-lg bg-[#FAF8F4] p-3 text-xs">v{row.revision} · {row.status} · {row.created_at} · {members.find((m) => m.auth_user_id === row.actor_user_id)?.display_name ?? "Autor identificado en auditoría"} · {row.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "real"} · {observations.filter((o) => o.review_id === row.id).length} observación(es)<br/>
           {row.summary}{row.correction_reason && <span className="block">Fundamento / reapertura: {row.correction_reason}</span>}</li>)}</ol></details>}
     </section>}
-    <p className="text-xs text-[#5A626F]">[FALTA] Ratificar el gobierno anual para clientes: participación del equipo, intervención del consultor y alcance de reapertura de otros registros. Este ensayo no altera aprobaciones del Sprint 7.</p>
+    <p className="text-xs text-[#5A626F]">Gobierno de este ensayo: el director decide y reabre; equipo y consultor pueden registrar observaciones sin voto ni quórum. La reapertura de registros de otros sprints conserva su regla propia. Este ensayo no altera aprobaciones del Sprint 7.</p>
   </main></AppShell>;
 }

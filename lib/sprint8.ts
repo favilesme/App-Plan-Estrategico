@@ -16,6 +16,11 @@ export type AnnualReview = {
   provenance: string; correction_reason: string; actor_user_id: string; created_at: string;
 };
 
+export type AnnualObservation = {
+  id: string; cycle_id: string; review_id: string; actor_user_id: string; actor_role: string;
+  observation: string; evidence_json: string; provenance: string; created_at: string;
+};
+
 export async function getQuarterlyFollowups(cycleId: string): Promise<QuarterlyFollowup[]> {
   return (await getD1().prepare("SELECT * FROM quarterly_followups WHERE cycle_id = ? ORDER BY quarter_key DESC, plan_id, revision DESC")
     .bind(cycleId).all<QuarterlyFollowup>()).results ?? [];
@@ -24,4 +29,9 @@ export async function getQuarterlyFollowups(cycleId: string): Promise<QuarterlyF
 export async function getAnnualReviews(cycleId: string): Promise<AnnualReview[]> {
   return (await getD1().prepare("SELECT * FROM annual_reviews WHERE cycle_id = ? ORDER BY period_start DESC, revision DESC")
     .bind(cycleId).all<AnnualReview>()).results ?? [];
+}
+
+export async function getAnnualObservations(cycleId: string): Promise<AnnualObservation[]> {
+  return (await getD1().prepare("SELECT * FROM annual_review_observations WHERE cycle_id = ? ORDER BY created_at, rowid")
+    .bind(cycleId).all<AnnualObservation>()).results ?? [];
 }

@@ -6,7 +6,7 @@ import { getD1 } from "@/db";
 import { getActor } from "@/lib/authz";
 import { getCurrentCycle } from "@/lib/workspace";
 import { getQuarterlyFollowups, type AnnualReview } from "@/lib/sprint8";
-import { canDecideAnnual, canWriteSprint8, quarterBounds, validAnnualPeriod, validMeasurement,
+import { canDecideAnnual, canObserveAnnual, canWriteSprint8, quarterBounds, validAnnualPeriod, validMeasurement,
   type MilestoneCheck } from "@/lib/sprint8-policy.mts";
 import type { ExecutionPlan, KpiSpec } from "@/lib/sprint7";
 
@@ -21,13 +21,13 @@ function expectedRevision(form: FormData, path: string): number {
 }
 function limited(value: string, max: number) { return value.length <= max; }
 
-async function context(path: string) {
+async function context(path: string, allowConsultant = false) {
   const actor = await getActor();
   if (!actor?.organizationId || !actor.memberId) fail(path, "permission");
   const db = getD1();
   const member = await db.prepare("SELECT role, status, is_leader, is_director FROM members WHERE id = ? AND organization_id = ?")
     .bind(actor.memberId, actor.organizationId).first<{ role: string; status: string; is_leader: number; is_director: number }>();
-  if (!member || !canWriteSprint8(member)) fail(path, "permission");
+  if (!member || !(allowConsultant ? canObserveAnnual(member) : canWriteSprint8(member))) fail(path, "permission");
   const cycle = await getCurrentCycle(actor.organizationId);
   if (!cycle) fail(path, "source");
   const progress = await db.prepare("SELECT module_slug, status FROM module_progress WHERE cycle_id = ? AND module_slug IN ('ejecucion', 'kpis')")
@@ -154,17 +154,20 @@ async function annualContext(form: FormData, path: string) {
 
 async function insertAnnual(ctx: Awaited<ReturnType<typeof annualContext>>, status: "draft" | "approved",
   data: { summary: string; contextChanges: string; proposedDecision: string; measures: string;
-    evidenceJson: string; sourceFollowupsJson: string; provenance: string; reason: string }) {
+    evidenceJson: string; sourceFollowupsJson: string; provenance: string; reason: string },
+  expectedObservationCount: number | null = null) {
   const id = crypto.randomUUID();
   await insertCurrent(ctx.db, `INSERT INTO annual_reviews
     (id, cycle_id, period_start, period_end, revision, prior_id, status, summary, context_changes,
      proposed_decision, measures, evidence_json, source_followups_json, provenance, correction_reason, actor_user_id)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-    WHERE (SELECT COALESCE(MAX(revision), 0) FROM annual_reviews WHERE cycle_id = ? AND period_start = ?) = ?`,
+    WHERE (SELECT COALESCE(MAX(revision), 0) FROM annual_reviews WHERE cycle_id = ? AND period_start = ?) = ?
+      AND (? IS NULL OR (SELECT COUNT(*) FROM annual_review_observations WHERE review_id = ?) = ?)`,
     [id, ctx.cycle.id, ctx.start, ctx.end, ctx.expected + 1, ctx.prior?.id ?? null, status,
       data.summary, data.contextChanges, data.proposedDecision, data.measures, data.evidenceJson,
       data.sourceFollowupsJson, data.provenance, data.reason, ctx.actor.user.userId,
-      ctx.cycle.id, ctx.start, ctx.expected], reviewPath);
+      ctx.cycle.id, ctx.start, ctx.expected, expectedObservationCount,
+      ctx.prior?.id ?? null, expectedObservationCount], reviewPath);
   await audit(ctx, `sprint8.annual.${status === "approved" ? "approved" : ctx.prior?.status === "approved" ? "reopened" : "saved"}`,
     "annual_review", id, { periodStart: ctx.start, periodEnd: ctx.end, revision: ctx.expected + 1,
       priorId: ctx.prior?.id ?? null, status, provenance: data.provenance });
@@ -196,11 +199,37 @@ export async function saveAnnualReview(form: FormData) {
     provenance: proof.provenance, reason });
 }
 
+export async function addAnnualObservation(form: FormData) {
+  const ctx = await context(reviewPath, true);
+  const reviewId = field(form, "review_id"), expected = expectedRevision(form, reviewPath);
+  const review = await ctx.db.prepare("SELECT * FROM annual_reviews WHERE id = ? AND cycle_id = ?")
+    .bind(reviewId, ctx.cycle.id).first<AnnualReview>();
+  if (!review || review.status !== "draft" || review.revision !== expected) fail(reviewPath, "stale");
+  const observation = field(form, "observation");
+  if (observation.length < 20 || !limited(observation, 2000)) fail(reviewPath, "invalid");
+  const proof = await evidence(ctx, form, reviewPath);
+  if (proof.provenance !== review.provenance) fail(reviewPath, "evidence");
+  const id = crypto.randomUUID();
+  await insertCurrent(ctx.db, `INSERT INTO annual_review_observations
+    (id, cycle_id, review_id, actor_user_id, actor_role, observation, evidence_json, provenance)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE EXISTS (SELECT 1 FROM annual_reviews WHERE id = ? AND cycle_id = ? AND revision = ?
+      AND status = 'draft' AND id = (SELECT id FROM annual_reviews WHERE cycle_id = ? AND period_start = ? ORDER BY revision DESC LIMIT 1))`,
+    [id, ctx.cycle.id, review.id, ctx.actor.user.userId, ctx.member.role, observation,
+      proof.evidenceJson, proof.provenance, review.id, ctx.cycle.id, expected,
+      ctx.cycle.id, review.period_start], reviewPath);
+  await audit(ctx, "sprint8.annual.observed", "annual_review_observation", id,
+    { reviewId, revision: expected, role: ctx.member.role, provenance: proof.provenance });
+  refresh(reviewPath, "#annual-observations");
+}
+
 export async function approveAnnualReview(form: FormData) {
   const ctx = await annualContext(form, reviewPath);
   if (!canDecideAnnual(ctx.member)) fail(reviewPath, "permission");
   if (!ctx.prior || ctx.prior.status !== "draft") fail(reviewPath, "locked");
   const reason = field(form, "decision_rationale");
+  const expectedObservations = field(form, "expected_observation_count");
+  if (!/^(0|[1-9]\d*)$/.test(expectedObservations)) fail(reviewPath, "stale");
   const linked = JSON.parse(ctx.prior.source_followups_json) as string[];
   if (reason.length < 20 || !limited(reason, 2000) || !ctx.prior.proposed_decision.trim() ||
     linked.length === 0) fail(reviewPath, "invalid");
@@ -214,7 +243,7 @@ export async function approveAnnualReview(form: FormData) {
   await insertAnnual(ctx, "approved", { summary: ctx.prior.summary, contextChanges: ctx.prior.context_changes,
     proposedDecision: ctx.prior.proposed_decision, measures: ctx.prior.measures,
     evidenceJson: ctx.prior.evidence_json, sourceFollowupsJson: ctx.prior.source_followups_json,
-    provenance: ctx.prior.provenance, reason });
+    provenance: ctx.prior.provenance, reason }, Number(expectedObservations));
 }
 
 export async function reopenAnnualReview(form: FormData) {

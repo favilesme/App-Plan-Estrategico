@@ -629,3 +629,16 @@ export const annualReviews = sqliteTable("annual_reviews", {
   uniqueIndex("ux_annual_revision").on(table.cycleId, table.periodStart, table.revision),
   index("idx_annual_cycle_period").on(table.cycleId, table.periodStart),
 ]);
+
+// Observations are contributions to a specific annual draft, not approvals.
+export const annualReviewObservations = sqliteTable("annual_review_observations", {
+  id: text("id").primaryKey(),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  reviewId: text("review_id").notNull().references(() => annualReviews.id),
+  actorUserId: text("actor_user_id").notNull(),
+  actorRole: text("actor_role").notNull(),
+  observation: text("observation").notNull(),
+  evidenceJson: text("evidence_json").notNull().default("[]"),
+  provenance: text("provenance").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [index("idx_annual_observations_review").on(table.reviewId, table.createdAt)]);

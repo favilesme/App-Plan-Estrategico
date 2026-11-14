@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canDecideAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
+import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
   validAnnualPeriod } from "../lib/sprint8-policy.mts";
 
 const base = { status: "approved", formula: "Pedidos atendidos", denominator: "", requires_denominator: 0,
@@ -50,6 +50,9 @@ test("solo líderes activos escriben; la decisión anual requiere director", () 
   assert.equal(canDecideAnnual(leader), false);
   assert.equal(canDecideAnnual({ ...leader, is_director: 1 }), true);
   assert.equal(canWriteSprint8({ ...leader, role: "consultant" }), false);
+  assert.equal(canObserveAnnual({ ...leader, role: "consultant" }), true);
+  assert.equal(canObserveAnnual({ ...leader, role: "consultant", status: "inactive" }), false);
+  assert.equal(canObserveAnnual({ ...leader, role: "observer" }), false);
   assert.equal(canWriteSprint8({ ...leader, role: "observer" }), false);
   assert.equal(canWriteSprint8({ ...leader, status: "inactive" }), false);
 });

@@ -14,6 +14,10 @@ export function canDecideAnnual(member: { role: string; status: string; is_leade
   return canWriteSprint8(member) && Boolean(member.is_director);
 }
 
+export function canObserveAnnual(member: { role: string; status: string; is_leader: number | boolean }): boolean {
+  return canWriteSprint8(member) || member.role === "consultant" && member.status === "active";
+}
+
 function numeric(value: string): number | null {
   const clean = value.trim();
   if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(clean)) return null;
