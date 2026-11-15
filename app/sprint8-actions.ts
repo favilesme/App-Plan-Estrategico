@@ -13,7 +13,12 @@ import type { ExecutionPlan, KpiSpec } from "@/lib/sprint7";
 const followPath = "/modulos/seguimiento";
 const reviewPath = "/modulos/revision";
 const field = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-function fail(path: string, code: string): never { redirect(`${path}?error=${code}`); }
+function destination(path: string, key: string, value: string, anchor = "") {
+  const url = new URL(path, "https://qa.invalid");
+  url.searchParams.set(key, value);
+  return `${url.pathname}${url.search}${anchor}`;
+}
+function fail(path: string, code: string): never { redirect(destination(path, "error", code)); }
 function expectedRevision(form: FormData, path: string): number {
   const raw = field(form, "expected_revision");
   if (!/^(0|[1-9]\d*)$/.test(raw)) fail(path, "stale");
@@ -62,7 +67,8 @@ async function audit(ctx: Awaited<ReturnType<typeof context>>, event: string, ty
 }
 
 function refresh(path: string, anchor: string): never {
-  revalidatePath("/"); revalidatePath(path); redirect(`${path}?saved=1${anchor}`);
+  revalidatePath("/"); revalidatePath(new URL(path, "https://qa.invalid").pathname);
+  redirect(destination(path, "saved", "1", anchor));
 }
 
 async function insertCurrent(db: D1Database, sql: string, values: unknown[], path: string): Promise<void> {
@@ -79,41 +85,42 @@ export async function saveQuarterlyFollowup(form: FormData) {
   const ctx = await context(followPath);
   const planId = field(form, "plan_id"), quarterKey = field(form, "quarter_key");
   const bounds = quarterBounds(quarterKey);
-  if (!bounds || bounds.end < ctx.cycle.start_date || bounds.start > ctx.cycle.end_date) fail(followPath, "period");
+  const periodPath = bounds ? `${followPath}?quarter=${encodeURIComponent(quarterKey)}` : followPath;
+  if (!bounds || bounds.end < ctx.cycle.start_date || bounds.start > ctx.cycle.end_date) fail(periodPath, "period");
   const plan = await ctx.db.prepare("SELECT * FROM execution_plans WHERE id = ? AND cycle_id = ? AND status = 'approved'")
     .bind(planId, ctx.cycle.id).first<ExecutionPlan>();
-  if (!plan) fail(followPath, "source");
+  if (!plan) fail(periodPath, "source");
   const spec = await ctx.db.prepare("SELECT * FROM kpi_specs WHERE objective_id = ? AND cycle_id = ? AND status = 'approved'")
     .bind(plan.objective_id, ctx.cycle.id).first<KpiSpec>();
-  const expected = expectedRevision(form, followPath);
+  const expected = expectedRevision(form, periodPath);
   const prior = await ctx.db.prepare("SELECT id, revision FROM quarterly_followups WHERE cycle_id = ? AND plan_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 1")
     .bind(ctx.cycle.id, plan.id, quarterKey).first<{ id: string; revision: number }>();
-  if ((prior?.revision ?? 0) !== expected) fail(followPath, "stale");
+  if ((prior?.revision ?? 0) !== expected) fail(periodPath, "stale");
   const correctionReason = field(form, "correction_reason");
-  if (expected && (correctionReason.length < 10 || !limited(correctionReason, 1000))) fail(followPath, "reason");
+  if (expected && (correctionReason.length < 10 || !limited(correctionReason, 1000))) fail(periodPath, "reason");
   const measurement = field(form, "measurement"), measuredDenominator = field(form, "measured_denominator");
   if (measurement && (!spec || !validMeasurement(measurement)) ||
-    measuredDenominator && !validMeasurement(measuredDenominator)) fail(followPath, "invalid");
+    measuredDenominator && !validMeasurement(measuredDenominator)) fail(periodPath, "invalid");
   const progressNote = field(form, "progress_note"), deviations = field(form, "deviations"),
     blockers = field(form, "blockers"), externalChanges = field(form, "external_changes"),
     proposedDecision = field(form, "proposed_decision"), correctiveAction = field(form, "corrective_action"),
     correctiveObjective = field(form, "corrective_objective");
   if (progressNote.length < 10 || [progressNote, deviations, blockers, externalChanges,
     proposedDecision, correctiveAction, correctiveObjective].some((v) => !limited(v, 2000)) ||
-    Boolean(correctiveAction) !== Boolean(correctiveObjective)) fail(followPath, "invalid");
+    Boolean(correctiveAction) !== Boolean(correctiveObjective)) fail(periodPath, "invalid");
   let milestones: { date: string; name: string }[];
   try { milestones = JSON.parse(plan.milestones_json) as { date: string; name: string }[]; }
-  catch { fail(followPath, "source"); }
-  if (!Array.isArray(milestones)) fail(followPath, "source");
+  catch { fail(periodPath, "source"); }
+  if (!Array.isArray(milestones)) fail(periodPath, "source");
   const checks: MilestoneCheck[] = milestones.filter((m) => m.date <= bounds.end).map((m, index) => ({
     date: m.date, name: m.name,
     result: field(form, `milestone_result_${index}`) === "completed" ? "completed" : "pending",
     evidence: field(form, `milestone_evidence_${index}`),
   }));
-  if (checks.some((c) => !limited(c.evidence, 1000) || c.result === "completed" && !c.evidence)) fail(followPath, "evidence");
-  const proof = await evidence(ctx, form, followPath);
+  if (checks.some((c) => !limited(c.evidence, 1000) || c.result === "completed" && !c.evidence)) fail(periodPath, "evidence");
+  const proof = await evidence(ctx, form, periodPath);
   if (proof.provenance === "real" && (spec?.source.includes("[SIMULADO PARA PRUEBA]") ||
-    plan.resources.includes("[SIMULADO PARA PRUEBA]"))) fail(followPath, "evidence");
+    plan.resources.includes("[SIMULADO PARA PRUEBA]"))) fail(periodPath, "evidence");
   const id = crypto.randomUUID();
   const planSnapshot = JSON.stringify({ end_date: plan.end_date, milestones_json: plan.milestones_json });
   const kpiRule = spec ? JSON.stringify({ status: spec.status, formula: spec.formula,
@@ -135,10 +142,10 @@ export async function saveQuarterlyFollowup(form: FormData) {
       JSON.stringify(checks), deviations, blockers, externalChanges, proposedDecision, correctiveAction,
       correctiveObjective, proof.evidenceJson, proof.provenance, correctionReason, ctx.actor.user.userId,
       ctx.cycle.id, plan.id, quarterKey, expected, plan.id, ctx.cycle.id, plan.version,
-      spec?.id ?? null, spec?.id ?? null, ctx.cycle.id, spec?.version ?? null], followPath);
+      spec?.id ?? null, spec?.id ?? null, ctx.cycle.id, spec?.version ?? null], periodPath);
   await audit(ctx, expected ? "sprint8.followup.corrected" : "sprint8.followup.created", "quarterly_followup", id,
     { quarterKey, planId, revision: expected + 1, priorId: prior?.id ?? null, provenance: proof.provenance });
-  refresh(followPath, `#followup-${plan.id}`);
+  refresh(periodPath, `#followup-${plan.id}`);
 }
 
 async function annualContext(form: FormData, path: string) {
