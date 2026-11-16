@@ -239,6 +239,9 @@ export async function approveAnnualReview(form: FormData) {
   const reason = field(form, "decision_rationale");
   const expectedObservations = field(form, "expected_observation_count");
   if (!/^(0|[1-9]\d*)$/.test(expectedObservations)) fail(reviewPath, "stale");
+  const observations = await ctx.db.prepare("SELECT COUNT(*) AS count FROM annual_review_observations WHERE review_id = ?")
+    .bind(ctx.prior.id).first<{ count: number }>();
+  if ((observations?.count ?? 0) !== Number(expectedObservations)) fail(reviewPath, "observations_changed");
   const linked = JSON.parse(ctx.prior.source_followups_json) as string[];
   if (reason.length < 20 || !limited(reason, 2000) || !ctx.prior.proposed_decision.trim() ||
     linked.length === 0) fail(reviewPath, "invalid");

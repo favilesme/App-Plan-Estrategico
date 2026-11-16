@@ -27,6 +27,7 @@ const actionLabels: Record<string, string> = { pendiente: "Pendiente", en_plazo:
 const errors: Record<string, string> = {
   permission: "No tienes permiso para registrar o decidir en esta etapa.", source: "Se requieren plan y KPI aprobados del Sprint 7.",
   stale: "Otra persona guardó una revisión. Recarga, compara ambos aportes y registra la conciliación explícitamente.",
+  observations_changed: "Se registró una observación nueva. Recarga y léela antes de tomar la decisión de dirección.",
   period: "El período debe pertenecer al ciclo y la revisión anual debe cubrir doce meses exactos.",
   reason: "Una corrección o reapertura necesita un motivo concreto.", evidence: "Vincula evidencia del mismo ciclo; los ejemplos deben llevar [SIMULADO PARA PRUEBA].",
   invalid: "Revisa el contenido, las mediciones, la decisión y los límites de los campos.",
