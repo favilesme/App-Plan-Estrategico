@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "plugins": [] },
+  "files": ["cloudflare-env.d.ts", "app/page.tsx", "lib/sprint8-progress.mts"],
+  "include": [],
+  "exclude": []
+}

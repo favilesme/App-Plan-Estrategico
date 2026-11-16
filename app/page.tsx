@@ -18,6 +18,9 @@ import { getActionSet, getActionVotes, getMdep, getMdepVotes, getStrategicAction
   type StrategicAction } from "@/lib/sprint5";
 import { bscCoverage, getInitiatives, getObjectives, type StrategicInitiative } from "@/lib/sprint6";
 import { getStageState } from "@/lib/sprint6-review";
+import { sprint8ModuleProgress } from "@/lib/sprint8-progress.mts";
+import { getAnnualReviews, getQuarterlyFollowups } from "@/lib/sprint8";
+import { getExecutionPlans } from "@/lib/sprint7";
 import { getCurrentCycle, getMembers, getModuleProgress, getOrganization, type Member } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
@@ -30,9 +33,18 @@ export default async function Home() {
   const organization = await getOrganization();
   const cycle = organization ? await getCurrentCycle(organization.id) : null;
   const progress = cycle ? await getModuleProgress(cycle.id) : [];
-  const progressByModule = new Map(progress.map((item) => [item.module_slug, item]));
-  const completed = progress.filter((item) => item.status === "approved").length;
-  const overall = Math.round(progress.reduce((sum, item) => sum + item.percent, 0) / modules.length);
+  const [sprint8Plans, sprint8Followups, sprint8Reviews] = cycle ? await Promise.all([
+    getExecutionPlans(cycle.id), getQuarterlyFollowups(cycle.id), getAnnualReviews(cycle.id),
+  ]) : [[], [], []];
+  const today = new Date();
+  const quarterKey = `${today.getUTCFullYear()}-Q${Math.floor(today.getUTCMonth() / 3) + 1}`;
+  const sprint8Progress = sprint8ModuleProgress({ planIds: sprint8Plans.filter((plan) => plan.status === "approved").map((plan) => plan.id),
+    quarterKey, followups: sprint8Followups, reviews: sprint8Reviews });
+  const displayProgress = [...progress.filter((item) => !["seguimiento", "revision"].includes(item.module_slug)),
+    sprint8Progress.followup, sprint8Progress.review];
+  const progressByModule = new Map(displayProgress.map((item) => [item.module_slug, item]));
+  const completed = displayProgress.filter((item) => item.status === "approved").length;
+  const overall = Math.round(displayProgress.reduce((sum, item) => sum + item.percent, 0) / modules.length);
   const firstModule = progressByModule.get("organizacion");
   let consultantFoda: ReturnType<typeof consultantReviewGate> | null = null;
   let consultantMatrix: { pending: boolean; ready: boolean; matrixId: string } | null = null;
@@ -164,10 +176,12 @@ export default async function Home() {
     <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold text-[#192538]">Etapas del plan</h2><p className="mt-1 text-[14px] text-[#5A626F]">14 módulos conectados; las etapas se habilitan según sus dependencias.</p></div><span className="hidden text-[13px] font-medium text-[#5A626F] sm:block">{completed} de 14 completados</span></div>
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{modules.map((item, index) => {
       const state = progressByModule.get(item.slug);
-      const label = state?.status === "approved" ? "Aprobado" : state?.status === "in_progress" ? "En curso" : "Pendiente";
+      const label = state?.status === "approved" ? "Aprobado" : state?.status === "available" ? "Disponible" : state?.status === "in_progress" ? "En curso" : "Pendiente";
+      const detail = state?.status === "available" && (item.slug === "seguimiento" || item.slug === "revision")
+        ? "Sin registros" : `${state?.percent ?? 0}%`;
       return <Link href={moduleHref(item.slug)} key={item.slug} className="group flex min-h-[138px] flex-col justify-between rounded-xl border border-[#E6DFD6] bg-white p-5 transition-colors hover:border-[#E6C99F] hover:bg-[#FAF8F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#192538]">
         <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-lg bg-[#FBF5EB] text-[#192538]">{index === 0 ? <Building2 className="size-5" /> : <span className="text-sm font-semibold">{item.number}</span>}</span><span className="text-[13px] font-semibold text-[#5A626F]">{item.phase}</span></div><ArrowUpRight className="size-4 text-[#D6A871] group-hover:text-[#192538]" /></div>
-        <div><h3 className="text-[16px] font-semibold text-[#192538] group-hover:text-[#192538]">{item.title}</h3><p className="mt-1 text-[13px] text-[#5A626F]">{label} · {state?.percent ?? 0}%</p></div>
+        <div><h3 className="text-[16px] font-semibold text-[#192538] group-hover:text-[#192538]">{item.title}</h3><p className="mt-1 text-[13px] text-[#5A626F]">{label} · {detail}</p>{(item.slug === "seguimiento" || item.slug === "revision") && <p className="mt-1 text-xs text-[#5A626F]">{state?.summary}</p>}</div>
       </Link>;
     })}</div>
     <div className="mt-6 flex flex-wrap gap-4 text-[13px] text-[#5A626F]"><span className="flex items-center gap-1.5"><CircleCheck className="size-4" /> Resultados sujetos a revisión humana</span><span className="flex items-center gap-1.5"><LockKeyhole className="size-4" /> Acceso privado</span>{firstModule?.summary && <span>{firstModule.summary}</span>}</div>
