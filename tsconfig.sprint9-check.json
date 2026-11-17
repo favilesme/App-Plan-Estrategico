@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "plugins": [] },
+  "files": ["cloudflare-env.d.ts", "app/sprint9-actions.ts", "components/sprint9-page.tsx", "app/modulos/[slug]/page.tsx", "lib/sprint9.ts", "lib/sprint9-policy.mts"],
+  "include": [],
+  "exclude": []
+}

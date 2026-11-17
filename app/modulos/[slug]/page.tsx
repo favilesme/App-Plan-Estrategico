@@ -11,6 +11,7 @@ import { MdepPage } from "@/components/mdep-page";
 import { ObjectivesPage, InitiativesPage } from "@/components/sprint6-pages";
 import { ExecutionPage, KpisPage } from "@/components/sprint7-pages";
 import { FollowupPage, AnnualReviewPage } from "@/components/sprint8-pages";
+import { ExecutiveReportPage } from "@/components/sprint9-page";
 import { canRead, getActor } from "@/lib/authz";
 import { modules, type ModuleSlug } from "@/lib/modules";
 
@@ -30,6 +31,7 @@ export default async function ModulePage({ params, searchParams }: { params: Pro
   if (slug === "kpis") return <KpisPage searchParams={searchParams} />;
   if (slug === "seguimiento") return <FollowupPage searchParams={searchParams} />;
   if (slug === "revision") return <AnnualReviewPage searchParams={searchParams} />;
+  if (slug === "informe") return <ExecutiveReportPage searchParams={searchParams} />;
   const actor = await getActor();
   if (!actor) redirect(chatGPTSignInPath(`/modulos/${slug}`));
   if (actor.role === "unconfigured" || !canRead(actor.role)) return <AccessNotice configured={actor.role !== "unconfigured"} />;
