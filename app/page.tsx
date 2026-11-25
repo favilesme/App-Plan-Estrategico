@@ -43,8 +43,11 @@ export default async function Home() {
   const displayProgress = [...progress.filter((item) => !["seguimiento", "revision"].includes(item.module_slug)),
     sprint8Progress.followup, sprint8Progress.review];
   const progressByModule = new Map(displayProgress.map((item) => [item.module_slug, item]));
-  const completed = displayProgress.filter((item) => item.status === "approved").length;
-  const overall = Math.round(displayProgress.reduce((sum, item) => sum + item.percent, 0) / modules.length);
+  const completed = displayProgress.filter((item) => item.module_slug !== "informe" && item.status === "approved").length;
+  // El informe es una consulta: no tiene puerta de aprobación ni porcentaje propio.
+  const workStages = modules.filter((item) => item.slug !== "informe");
+  const overall = Math.round(displayProgress.filter((item) => item.module_slug !== "informe")
+    .reduce((sum, item) => sum + item.percent, 0) / workStages.length);
   const firstModule = progressByModule.get("organizacion");
   let consultantFoda: ReturnType<typeof consultantReviewGate> | null = null;
   let consultantMatrix: { pending: boolean; ready: boolean; matrixId: string } | null = null;
@@ -180,13 +183,15 @@ export default async function Home() {
       </section>
     </div>
 
-    <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold text-[#192538]">Etapas del plan</h2><p className="mt-1 text-[14px] text-[#5A626F]">14 módulos conectados; las etapas se habilitan según sus dependencias.</p></div><span className="hidden text-[13px] font-medium text-[#5A626F] sm:block">{completed} de 14 completados</span></div>
+    <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-semibold text-[#192538]">Etapas del plan</h2><p className="mt-1 text-[14px] text-[#5A626F]">14 módulos conectados; 13 etapas de captura y decisión cuentan para el avance. El informe es una consulta.</p></div><span className="hidden text-[13px] font-medium text-[#5A626F] sm:block">{completed} de {workStages.length} etapas completadas</span></div>
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{modules.map((item, index) => {
       const state = progressByModule.get(item.slug);
-      const label = item.slug === "seguimiento" && state?.status === "in_progress" ? "Cobertura del trimestre"
+      const label = item.slug === "informe" && cycle ? "Disponible"
+        : item.slug === "seguimiento" && state?.status === "in_progress" ? "Cobertura del trimestre"
         : item.slug === "revision" && state?.status === "in_progress" ? "Borrador"
         : state?.status === "approved" ? "Aprobado" : state?.status === "available" ? "Disponible" : state?.status === "in_progress" ? "En curso" : "Pendiente";
-      const detail = state?.status === "available" && (item.slug === "seguimiento" || item.slug === "revision")
+      const detail = item.slug === "informe" && cycle ? "Vista vigente · sin aprobación propia"
+        : state?.status === "available" && (item.slug === "seguimiento" || item.slug === "revision")
         ? "Sin registros" : `${state?.percent ?? 0}%`;
       return <Link href={moduleHref(item.slug)} key={item.slug} className="group flex min-h-[138px] flex-col justify-between rounded-xl border border-[#E6DFD6] bg-white p-5 transition-colors hover:border-[#E6C99F] hover:bg-[#FAF8F4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#192538]">
         <div className="flex items-start justify-between gap-3"><div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-lg bg-[#FBF5EB] text-[#192538]">{index === 0 ? <Building2 className="size-5" /> : <span className="text-sm font-semibold">{item.number}</span>}</span><span className="text-[13px] font-semibold text-[#5A626F]">{item.phase}</span></div><ArrowUpRight className="size-4 text-[#D6A871] group-hover:text-[#192538]" /></div>

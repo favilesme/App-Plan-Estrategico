@@ -5,6 +5,7 @@ import { chatGPTSignInPath } from "@/app/chatgpt-auth";
 import { AccessNotice } from "@/components/access-notice";
 import { AppShell } from "@/components/app-shell";
 import { executiveReportContext, loadExecutiveReport, reportFingerprint, reportHistory, savedReport } from "@/lib/sprint9";
+import { presentGovernanceLine } from "@/lib/sprint9-presentation.mts";
 import type { ExecutiveReport, ReportLine } from "@/lib/sprint9-policy.mts";
 
 const labels: Record<ReportLine["kind"], string> = {
@@ -63,14 +64,18 @@ export async function ExecutiveReportPage({ searchParams }: { searchParams: Prom
     <nav aria-label="Secciones del informe" className="flex flex-wrap gap-2">{report.sections.map((section) => <a key={section.id} href={`#${section.id}`} className="rounded-full border border-[#D7C8B7] bg-[#FAF8F4] px-3 py-1.5 text-xs font-semibold text-[#192538]">{section.title}</a>)}</nav>
     {report.sections.map((section) => <section key={section.id} id={section.id} className="scroll-mt-5 rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl text-[#192538]">{section.title}</h2>
-      <div className="mt-5 divide-y divide-[#E6DFD6]">{section.lines.map((item, index) => <article key={`${section.id}-${index}`} className="py-4 first:pt-0 last:pb-0">
-        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#192538]">{item.label}</h3><span className="rounded-full bg-[#F2EEE9] px-2 py-0.5 text-xs font-medium text-[#5A626F]">{labels[item.kind]}</span></div>
-        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#303B49]">{item.value}</p>
+      {section.id === "gobierno" && <p className="mt-2 text-sm leading-6 text-[#5A626F]">Historial de decisiones por etapa. Una solicitud de cambios permanece visible después de una aprobación posterior. Cada decisión corresponde a su asunto y versión; no acredita mediciones ni resultados. Abre el detalle técnico para consultar los identificadores originales.</p>}
+      <div className="mt-5 divide-y divide-[#E6DFD6]">{section.lines.map((item, index) => {
+        const shown = section.id === "gobierno" ? presentGovernanceLine(item) : { label: item.label, value: item.value, technicalDetail: null };
+        return <article key={`${section.id}-${index}`} className="py-4 first:pt-0 last:pb-0">
+        <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#192538]">{shown.label}</h3><span className="rounded-full bg-[#F2EEE9] px-2 py-0.5 text-xs font-medium text-[#5A626F]">{labels[item.kind]}</span></div>
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#303B49]">{shown.value}</p>
+        {shown.technicalDetail && <details className="mt-2 text-xs text-[#5A626F]"><summary className="cursor-pointer font-semibold underline">Detalle técnico de esta entrada</summary><p className="mt-2 break-all">{shown.technicalDetail}</p></details>}
         <details className="mt-2 text-xs text-[#5A626F]"><summary className="cursor-pointer font-semibold underline">Regla y procedencia ({item.sources.length})</summary>
           <p className="mt-2">Regla: {item.rule}</p>
           <ul className="mt-2 space-y-1">{item.sources.map((ref, refIndex) => <li key={`${ref.table}-${ref.id}-${refIndex}`} className="break-all">{ref.table} · {ref.id} · v{ref.version} · {ref.status} · autor {ref.author} · {ref.date}</li>)}</ul>
         </details>
-      </article>)}</div>
+      </article>})}</div>
     </section>)}
     <p className="text-xs text-[#5A626F]">[FALTA] Mediciones y resultados reales de cliente. La procedencia marcada [SIMULADO PARA PRUEBA] describe únicamente un ensayo. Las fechas técnicas de procedencia se muestran en UTC.</p>
   </main></AppShell>;
