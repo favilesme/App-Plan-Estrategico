@@ -26,6 +26,7 @@ La captura del informe web Sprint 9 es un histórico de consulta, no equivale a 
 - Una tabla de manifiestos debe guardar ID de documento, tipo, ciclo/organización, período, revisión, estado, actor, fecha, versión metodológica, `LB-n`, IDs/versiones/revisiones/estados de fuente, huella SHA-256 del JSON canónico y huella del PDF. La escritura debe impedir sobrescritura; archivo R2 con clave basada en ID/huella y descarga autorizada por ruta de servidor. No exponer una URL R2 pública.
 - Generación y archivo deben tener recuperación definida si D1 confirma y R2 falla, o viceversa. No anunciar emisión hasta confirmar ambas partes y poder leer los bytes y sus huellas. Una repetición con el mismo contenido debe ser idempotente.
 - En el diseño actual `getActor()` selecciona la primera organización de la D1 y `createOrganization()` impide una segunda. El aislamiento **entre instancias** debe ensayarse con D1 separadas. El aislamiento de dos organizaciones dentro de una misma instancia no está soportado y no se declara probado.
+- `getCurrentCycle()` siempre toma el ciclo más reciente y la interfaz solo crea el ciclo inicial. Para consultar/descargar documentos de un ciclo anterior, una ruta futura podrá recibir el **ID de ciclo** como selector, pero el servidor deberá demostrar su pertenencia a la organización del actor y aplicar la misma autorización antes de cualquier lectura. No permitir que ese selector cambie la organización.
 
 ## Contenido y procedencia
 

@@ -37,7 +37,7 @@ No se copiaron datos QA al Site comercial ni se alteraron aprobaciones anteriore
 | Flujo íntegro con organización ficticia y cuentas nominales por rol | **Pendiente** | Cliente de prueba crea Site propio y completa captura, votos, revisiones y decisiones con cuentas distintas. |
 | Accesibilidad y UX | **Parcial** | Completar teclado, foco, etiquetas, contraste, lector de pantalla, móvil, mensajes y recuperación de error en instancia nueva. La muestra estructural de QA v17 no constituye auditoría de accesibilidad. |
 | Permisos y privacidad | **Parcial** | Repetir denegaciones y escrituras con cuentas nominales; probar historial y cualquier descarga. La prueba QA Sprint 9 es antecedente, no nueva prueba Sprint 10. |
-| Aislamiento de ciclos y organizaciones | **Pendiente** | Ciclos distintos y dos instancias con D1 separadas. Dos organizaciones en una D1 no están soportadas por `getActor()`/`createOrganization()`. |
+| Aislamiento de ciclos y organizaciones | **Pendiente** | Ciclos distintos y dos instancias con D1 separadas. Dos organizaciones en una D1 no están soportadas por `getActor()`/`createOrganization()`. La UI tampoco ofrece crear o seleccionar un segundo ciclo; se requiere un flujo específico antes de probarlo normalmente. |
 | Persistencia, concurrencia y reversión alojadas | **Parcial** | D1 nueva, dos sesiones reales, relectura tras despliegue, retorno a versión guardada y verificación de esquema/datos. |
 | Exportación de los dos informes | **Pendiente** | Contrato aprobado, cierre formal, snapshots, generación/descarga en Sites y comparación byte/fuente/historial. |
 | Entrega reproducible | **Pendiente** | Instancia creada por cliente de prueba, Francisco invitado nominalmente y revisión ejercida; propietario comprueba acceso y coste de IA. |
@@ -45,10 +45,11 @@ No se copiaron datos QA al Site comercial ni se alteraron aprobaciones anteriore
 ## Defectos y límites detectados
 
 1. **D1 de una sola organización por Site:** `getActor()` toma la primera organización; `createOrganization()` impide registrar otra. La separación entre clientes depende de instancias y bases independientes. Prioridad alta para documentar y probar al crear una instancia nueva; si se necesita multiempresa en un Site, requiere diseño distinto.
-2. **Sin cierre trimestral formal ni línea base versionada:** las filas trimestrales son append-only, pero no hay evento de período cerrado. La aprobación `sprint7.demo.final` es de demostración. Bloquea exportación aprobada.
-3. **Sin exportación real:** las maquetas locales no tienen ruta de generación/descarga en el Site. La prueba de impresión de Sprint 9 no produjo archivo verificable.
-4. **README histórico desactualizado:** la guía previa terminaba en migración 0009 y describía GitHub como público. Se corrige en esta rama; el ensayo alojado queda pendiente. La etiqueta lateral «Sprint 6» también se corrige a «entorno de prueba».
-5. **Coste de IA sin comprobación por propietario:** hay llamadas a `gpt-4.1-mini` con clave `OPENAI_API_KEY` en dos flujos de sugerencia; este corte no tuvo acceso al panel de uso/facturación del propietario. No se afirma importe ni disponibilidad de clave en una instancia nueva.
+2. **Un solo ciclo operable por interfaz:** `createOrganization()` inserta el ciclo inicial y no hay otra acción que inserte en `strategy_cycles`; `getCurrentCycle()` siempre lee el más reciente. Un ciclo antiguo puede persistir en D1, pero la UI no permite seleccionarlo para consulta o prueba de aislamiento. El historial exportable de ciclos anteriores requiere resolver ciclo explícito y verificar que pertenece a la organización autorizada.
+3. **Sin cierre trimestral formal ni línea base versionada:** las filas trimestrales son append-only, pero no hay evento de período cerrado. La aprobación `sprint7.demo.final` es de demostración. Bloquea exportación aprobada.
+4. **Sin exportación real:** las maquetas locales no tienen ruta de generación/descarga en el Site. La prueba de impresión de Sprint 9 no produjo archivo verificable.
+5. **README histórico desactualizado:** la guía previa terminaba en migración 0009 y describía GitHub como público. Se corrige en esta rama; el ensayo alojado queda pendiente. La etiqueta lateral «Sprint 6» también se corrige a «entorno de prueba».
+6. **Coste de IA sin comprobación por propietario:** hay llamadas a `gpt-4.1-mini` con clave `OPENAI_API_KEY` en dos flujos de sugerencia; este corte no tuvo acceso al panel de uso/facturación del propietario. No se afirma importe ni disponibilidad de clave en una instancia nueva.
 
 ## Dictamen
 
