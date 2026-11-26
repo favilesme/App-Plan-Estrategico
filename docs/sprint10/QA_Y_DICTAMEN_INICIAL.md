@@ -14,6 +14,8 @@
 | QA informe | `appgprj_6af863fffdd08191830114dde0e411ff`, activo, v17, despliegue `appgdep_6afccda421d48191ae4b196d3397098a` `succeeded`, acceso `custom`, D1 `DB` con tablas de Sprints 8–9. |
 | QA permisos | `appgprj_6afcf5f087788191b464d735a708f145`, activo, v3, despliegue `appgdep_6afe15e49fa88191a60f3e437aae07ed` `succeeded`, acceso `custom`, D1 `DB` con tablas de Sprints 8–9. |
 
+**Respaldo de la rama:** el primer commit Sprint 10 `69a4f120e09891d6c88d96ecb98d9109da0570c6` (árbol `8cf79476a52dabff3c620f3cad7900ae6b0fc176`) se envió a `codex/sprint10-qa-entrega` del GitHub privado. `git ls-remote` confirmó ese SHA y confirmó que `main` remoto seguía en `696e071fe293d652198682c0fa4fc10ef90cf1cf`. La referencia comercial `10` siguió limpia en su SHA/árbol previos. Este acta adicional se incorporará a un commit posterior de la misma rama; verificar su SHA final antes de usarla para cualquier paquete.
+
 No se copiaron datos QA al Site comercial ni se alteraron aprobaciones anteriores. Las fuentes `11`, `12`, `13` y `14` son aisladas y no participan en la fuente de producción.
 
 ## Pruebas ejecutadas en este corte
@@ -26,13 +28,14 @@ No se copiaron datos QA al Site comercial ni se alteraron aprobaciones anteriore
 | Tipos y build | `tsc --noEmit -p tsconfig.sprint9-check.json` pasó. El Node firmado de ChatGPT no pudo cargar Rolldown, pero `/Users/franciscoaviles/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node scripts/run-framework.mjs build` completó las cinco fases de Vinext. `npm` no estaba en este shell; el build se ejecutó con las dependencias ya instaladas. |
 | Maquetas de exportación | Se inspeccionaron visualmente las cuatro páginas de Planificación y las tres de Corte. Ambas tienen marca `[SIMULADO PARA PRUEBA]`; el corte declara cierre hipotético y la planificación excluye mediciones. Ninguna procede de D1 ni demuestra descarga. |
 | UI autenticada QA | La cuenta propietaria abrió el Site QA del informe, leyó la vista vigente y abrió un corte histórico por ID. Se observaron `[FALTA]`, procedencia sintética y revisión anual borrador separada de aprobación previa. Esta instancia QA es anterior a v38 y no es una instancia nueva de cliente. |
+| Accesibilidad básica QA | En la portada, organización, seguimiento e informe de QA v17 se inspeccionaron controles visibles: 34, 26, 101 y 31 respectivamente. En esa muestra no hubo controles sin nombre calculado por etiqueta/texto/atributo, IDs duplicados ni desbordamiento horizontal a 1280 px. El informe a 390 px tampoco desbordó; su menú tenía nombre accesible y una secuencia de tabulación mostró `:focus-visible`. La inspección visual móvil mostró la portada del informe legible. No se probó lector de pantalla, contraste ni todas las rutas y roles. |
 
 ## Matriz de salida abierta
 
 | Criterio | Estado | Evidencia aún necesaria |
 | --- | --- | --- |
 | Flujo íntegro con organización ficticia y cuentas nominales por rol | **Pendiente** | Cliente de prueba crea Site propio y completa captura, votos, revisiones y decisiones con cuentas distintas. |
-| Accesibilidad y UX | **Pendiente** | Teclado, foco, etiquetas, contraste, lector de pantalla, móvil, mensajes y recuperación de error en instancia nueva. La lectura AX del informe no constituye auditoría de accesibilidad. |
+| Accesibilidad y UX | **Parcial** | Completar teclado, foco, etiquetas, contraste, lector de pantalla, móvil, mensajes y recuperación de error en instancia nueva. La muestra estructural de QA v17 no constituye auditoría de accesibilidad. |
 | Permisos y privacidad | **Parcial** | Repetir denegaciones y escrituras con cuentas nominales; probar historial y cualquier descarga. La prueba QA Sprint 9 es antecedente, no nueva prueba Sprint 10. |
 | Aislamiento de ciclos y organizaciones | **Pendiente** | Ciclos distintos y dos instancias con D1 separadas. Dos organizaciones en una D1 no están soportadas por `getActor()`/`createOrganization()`. |
 | Persistencia, concurrencia y reversión alojadas | **Parcial** | D1 nueva, dos sesiones reales, relectura tras despliegue, retorno a versión guardada y verificación de esquema/datos. |
