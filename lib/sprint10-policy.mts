@@ -1,7 +1,25 @@
 import { quarterBounds } from "./sprint8-policy.mts";
+import { reviewVoteState, sameReviewSource } from "./sprint6-review-policy.mts";
+import { sprint7ReviewBlockers, sprint7ReviewSubject, sprint7ReviewTokens,
+  type ReviewPackage } from "./sprint7-review-policy.mts";
 
 export type SourceRow = Record<string, unknown>;
 export type SourceRows = Record<string, SourceRow[]>;
+
+export function planningSnapshotRows(rows: SourceRows): SourceRows {
+  return Object.fromEntries(Object.entries(rows).filter(([table]) => ![
+    "quarterly_followups", "annual_reviews", "annual_review_observations", "members"].includes(table)));
+}
+
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) => item && typeof item === "object" && !Array.isArray(item) ?
+    Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : item);
+}
+
+export async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
 
 export const PLANNING_MODULES = ["organizacion", "diagnostico", "analisis-interno", "analisis-externo",
   "foda", "formulacion", "porter", "objetivos", "iniciativas", "ejecucion", "kpis"] as const;
@@ -75,10 +93,34 @@ export function planningIssues(organization: SourceRow, cycle: SourceRow, rows: 
   return issues;
 }
 
+export async function planningApprovalIssues(organization: SourceRow, cycle: SourceRow,
+  rows: SourceRows): Promise<string[]> {
+  const issues = planningIssues(organization, cycle, rows);
+  const packet = { cycle, objectives: rows.strategic_objectives ?? [],
+    initiatives: rows.strategic_initiatives ?? [], plans: rows.execution_plans ?? [],
+    kpis: rows.kpi_specs ?? [], budgets: rows.budget_entries ?? [],
+    areas: rows.area_scorecards ?? [], members: rows.members ?? [] } as unknown as ReviewPackage;
+  if (sprint7ReviewBlockers(packet).length)
+    issues.push("[FALTA] Integridad del conjunto final de objetivos, planes, KPI y presupuesto del piloto sintético.");
+  const tokens = sprint7ReviewTokens(packet);
+  const subject = await sprint7ReviewSubject(string(cycle.id), tokens);
+  const approvals = (rows.approvals ?? []).filter((row) => row.subject_id === subject);
+  const final = approvals.find((row) => row.gate_key === "sprint7.demo.final" &&
+    row.status === "approved" && row.methodology_version === cycle.methodology_version);
+  const review = approvals.find((row) => row.gate_key === "sprint7.demo.review" && row.status === "approved");
+  const votes = reviewVoteState(
+    approvals.filter((row) => row.gate_key === "sprint7.demo.vote") as unknown as Parameters<typeof reviewVoteState>[0],
+    (rows.members ?? []) as unknown as Parameters<typeof reviewVoteState>[1]);
+  if (!final || !review || !votes.ready ||
+    !sameReviewSource(string(review?.source_ids_json), tokens, votes.current.map((vote) => vote.id)) ||
+    !sameReviewSource(string(final?.source_ids_json), tokens, [string(review?.id)]))
+    issues.push("[FALTA] Puerta final, revisión consultiva y votos vigentes para estas versiones exactas.");
+  return issues;
+}
+
 export type SourceManifestEntry = { table: string; id: string; version: string; status: string; createdAt: string };
 export function planningManifest(rows: SourceRows): SourceManifestEntry[] {
-  return Object.entries(rows).filter(([table]) => table !== "quarterly_followups" &&
-    table !== "annual_reviews" && table !== "annual_review_observations")
+  return Object.entries(planningSnapshotRows(rows))
     .flatMap(([table, items]) => items.map((row) => {
       const versions = [["version", "v"], ["set_version", "lista"],
         ["matrix_version", "matriz"], ["revision", "rev"]] as const;

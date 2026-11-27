@@ -44,15 +44,21 @@ const byCycle: Record<string, string> = {
 
 export async function loadSprint10Sources(organizationId: string, cycleId: string): Promise<SourceRows> {
   const db = getD1();
-  const [organization, cycle, members, ...entries] = await Promise.all([
-    db.prepare("SELECT * FROM organizations WHERE id = ?").bind(organizationId).first<SourceRow>(),
-    db.prepare("SELECT * FROM strategy_cycles WHERE id = ? AND organization_id = ?").bind(cycleId, organizationId).first<SourceRow>(),
-    db.prepare("SELECT id, organization_id, display_name, role, is_leader, is_director, status, created_at, updated_at FROM members WHERE organization_id = ?").bind(organizationId).all<SourceRow>(),
-    ...Object.entries(byCycle).map(async ([table, query]) => [table,
-      (await db.prepare(query).bind(cycleId).all<SourceRow>()).results ?? []] as const),
-  ]);
+  // D1 batch runs the SELECTs in one transaction, so a baseline cannot mix
+  // planning rows from before and after a concurrent edit.
+  const tables = Object.keys(byCycle);
+  const statements = [
+    db.prepare("SELECT * FROM organizations WHERE id = ?").bind(organizationId),
+    db.prepare("SELECT * FROM strategy_cycles WHERE id = ? AND organization_id = ?").bind(cycleId, organizationId),
+    db.prepare("SELECT id, organization_id, auth_user_id, display_name, role, is_leader, is_director, status, created_at, updated_at FROM members WHERE organization_id = ?").bind(organizationId),
+    ...tables.map((table) => db.prepare(byCycle[table]).bind(cycleId)),
+  ];
+  const results = await db.batch<SourceRow>(statements);
+  const organization = results[0].results?.[0], cycle = results[1].results?.[0];
   if (!organization || !cycle) throw new Error("Organización o ciclo fuera de la instancia autorizada.");
-  const rows: SourceRows = { organizations: [organization], strategy_cycles: [cycle], members: members.results ?? [] };
-  for (const [table, items] of entries) rows[table] = [...items].sort((a, b) => String(a.id ?? "").localeCompare(String(b.id ?? "")));
+  const rows: SourceRows = { organizations: [organization], strategy_cycles: [cycle],
+    members: [...(results[2].results ?? [])].sort((a, b) => String(a.id ?? "").localeCompare(String(b.id ?? ""))) };
+  for (const [index, table] of tables.entries()) rows[table] = [...(results[index + 3].results ?? [])]
+    .sort((a, b) => String(a.id ?? "").localeCompare(String(b.id ?? "")));
   return rows;
 }

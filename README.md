@@ -35,7 +35,7 @@ export SITE_OWNER_EMAIL=seedy@sites.test
 npm run build
 ```
 
-Para una base D1 local **nueva**, aplicar todas las migraciones una sola vez y en orden. La lista llega actualmente a `0012`; no repetir este bucle sobre una D1 que ya tenga tablas:
+Para una base D1 local **nueva**, aplicar todas las migraciones una sola vez y en orden. La rama Sprint 10 incorpora la migración candidata `0013` de líneas base; no repetir este bucle sobre una D1 que ya tenga tablas:
 
 ```sh
 for migration in drizzle/[0-9][0-9][0-9][0-9]_*.sql; do
@@ -46,7 +46,7 @@ npm run dev
 
 Abrir la dirección local que muestra Vite y entrar por `/signin-with-chatgpt?return_to=/`. El modo portable simula la identidad `seedy@sites.test` **solo en desarrollo local**. Si se usa otro correo de prueba, ponerlo también en `SITE_OWNER_EMAIL`. No usar información empresarial real en la base de prueba.
 
-`npm run build` verifica que el Worker pueda generarse; `node --experimental-strip-types --test tests/*.test.mjs` y `python3 -m unittest tests/sprint8_concurrency.py` ejecutan la regresión actual. `npm run lint` ejecuta el análisis estático. El archivo `.env.example` enumera nombres de variables; no carga valores automáticamente. Para desarrollo local, exportar `OPENAI_API_KEY` en el shell si se quiere probar la propuesta IA. Para un Site, configurar `SITE_OWNER_EMAIL` y el secreto `OPENAI_API_KEY` en las variables de esa instancia, sin guardar valores en Git.
+`npm run build` verifica que el Worker pueda generarse; `node --experimental-strip-types --test tests/*.test.mjs` y `python3 -m unittest tests/sprint8_concurrency.py tests/sprint10_sources.py tests/sprint10_baseline_concurrency.py` ejecutan la regresión actual. `npm run lint` ejecuta el análisis estático. El archivo `.env.example` enumera nombres de variables; no carga valores automáticamente. Para desarrollo local, exportar `OPENAI_API_KEY` en el shell si se quiere probar la propuesta IA. Para un Site, configurar `SITE_OWNER_EMAIL` y el secreto `OPENAI_API_KEY` en las variables de esa instancia, sin guardar valores en Git.
 
 La generación IA se solicita cruce por cruce y consume el proyecto OpenAI del propietario. Su nota se guarda separada de la decisión final del equipo. Cada cruce requiere una sugerencia IA registrada antes de la calificación final. Si falta la clave o falla el servicio, el cruce queda pendiente hasta restablecerlo.
 

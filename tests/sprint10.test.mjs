@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLANNING_MODULES, REQUIRED_PLANNING_SOURCES, planningIssues, planningManifest,
-  quarterIssues } from "../lib/sprint10-policy.mts";
+import { PLANNING_MODULES, REQUIRED_PLANNING_SOURCES, canonicalJson, planningIssues, planningManifest,
+  planningApprovalIssues, planningSnapshotRows, quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
+import { BUDGET_PERIODS } from "../lib/sprint7-policy.mts";
+import { sprint7ReviewSubject, sprint7ReviewTokens } from "../lib/sprint7-review-policy.mts";
+import { reviewSourceIds } from "../lib/sprint6-review-policy.mts";
 
 const organization = { id: "org", name: "[SIMULADO PARA PRUEBA] Empresa", sector: "Servicios" };
 const cycle = { id: "cycle", organization_id: "org", name: "[SIMULADO PARA PRUEBA] 2027",
@@ -50,6 +53,58 @@ test("el manifiesto es estable y excluye mediciones y revisión anual", () => {
   const entries = planningManifest(rows);
   assert.equal(entries.some((item) => item.id === "measurement" || item.id === "review"), false);
   assert.deepEqual(entries, [...entries].sort((a, b) => a.table.localeCompare(b.table) || a.id.localeCompare(b.id)));
+});
+
+test("la huella de planificación es estable, excluye seguimiento y membresía, y cambia con un dato planificado", async () => {
+  const rows = planningRows();
+  rows.members = [{ id: "member", status: "active" }];
+  rows.quarterly_followups = [{ id: "measurement", measurement: "8" }];
+  const before = await sha256(canonicalJson(planningSnapshotRows(rows)));
+  rows.members[0].status = "inactive";
+  rows.quarterly_followups[0].measurement = "9";
+  assert.equal(await sha256(canonicalJson(planningSnapshotRows(rows))), before);
+  rows.strategic_objectives[0].version = 2;
+  assert.notEqual(await sha256(canonicalJson(planningSnapshotRows(rows))), before);
+});
+
+test("la línea base exige la puerta final y la participación ligadas a las versiones exactas", async () => {
+  const rows = planningRows();
+  rows.members = [0, 1, 2].map((n) => ({ id: `leader-${n}`, auth_user_id: `user-${n}`,
+    role: "leader", status: "active", is_leader: 1, is_director: n === 0 ? 1 : 0 }));
+  rows.strategic_objectives = [{ id: "objective", version: 1, status: "approved" }];
+  rows.strategic_initiatives = [{ id: "initiative", version: 1, status: "approved",
+    objective_id: "objective", objective_version: 1 }];
+  rows.execution_plans = [{ id: "plan", version: 1, status: "approved", initiative_id: "initiative",
+    initiative_version: 1, objective_id: "objective", objective_version: 1,
+    responsible_member_id: "leader-0", start_date: "2027-01-01", end_date: "2027-12-31",
+    milestones_json: JSON.stringify([{ date: "2027-06-30", name: "[SIMULADO PARA PRUEBA] Hito" }]),
+    resources: "[SIMULADO PARA PRUEBA] Equipo", risks: "[SIMULADO PARA PRUEBA] Riesgo" }];
+  rows.kpi_specs = [{ id: "kpi", version: 1, status: "approved", objective_id: "objective",
+    objective_version: 1, formula: "A / B", denominator: "B", requires_denominator: 1,
+    source: "[SIMULADO PARA PRUEBA] Fuente", baseline: "2", target: "6", frequency: "trimestral",
+    responsible_member_id: "leader-0", direction: "higher", tolerance: "4",
+    tolerance_rationale: "[SIMULADO PARA PRUEBA] Umbral" }];
+  rows.budget_entries = BUDGET_PERIODS.map((period_key, n) => ({ id: `budget-${n}`, version: 1,
+    status: "approved", plan_id: "plan", period_key, amount: "0", currency: "USD",
+    source_note: "[SIMULADO PARA PRUEBA] Previsión" }));
+  rows.area_scorecards = [0, 1, 2].map((n) => ({ id: `area-${n}`, version: 1,
+    status: "approved", name: `[SIMULADO PARA PRUEBA] Área ${n}`,
+    objective_ids_json: '["objective"]' }));
+  const packet = { cycle, objectives: rows.strategic_objectives, initiatives: rows.strategic_initiatives,
+    plans: rows.execution_plans, kpis: rows.kpi_specs, budgets: rows.budget_entries,
+    areas: rows.area_scorecards, members: rows.members };
+  const tokens = sprint7ReviewTokens(packet), subject_id = await sprint7ReviewSubject(cycle.id, tokens);
+  const votes = rows.members.map((member, n) => ({ id: `vote-${n}`, gate_key: "sprint7.demo.vote",
+    subject_id, status: "validated", reviewer_user_id: member.auth_user_id }));
+  const review = { id: "review", gate_key: "sprint7.demo.review", subject_id, status: "approved",
+    source_ids_json: JSON.stringify(reviewSourceIds(tokens, votes.map((vote) => vote.id))) };
+  const final = { id: "final", gate_key: "sprint7.demo.final", subject_id, status: "approved",
+    methodology_version: cycle.methodology_version,
+    source_ids_json: JSON.stringify(reviewSourceIds(tokens, [review.id])) };
+  rows.approvals = [...votes, review, final];
+  assert.deepEqual(await planningApprovalIssues(organization, cycle, rows), []);
+  rows.budget_entries[0].version = 2;
+  assert.match((await planningApprovalIssues(organization, cycle, rows)).join(" "), /versiones exactas/);
 });
 
 test("el corte requiere una revisión vigente por plan, medición, regla congelada y evidencia", () => {
