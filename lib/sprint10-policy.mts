@@ -1,0 +1,113 @@
+import { quarterBounds } from "./sprint8-policy.mts";
+
+export type SourceRow = Record<string, unknown>;
+export type SourceRows = Record<string, SourceRow[]>;
+
+export const PLANNING_MODULES = ["organizacion", "diagnostico", "analisis-interno", "analisis-externo",
+  "foda", "formulacion", "porter", "objetivos", "iniciativas", "ejecucion", "kpis"] as const;
+
+// These are source families captured by the app, not proposed company fields.
+export const REQUIRED_PLANNING_SOURCES = ["project_profiles", "philosophy_answers", "philosophy_statements",
+  "value_behaviors", "diagnostic_inputs", "foda_sets", "foda_factors", "foda_set_snapshots",
+  "foda_matrix_versions", "strategic_action_sets", "strategic_actions", "mdep_assessments",
+  "mdep_direction_briefs", "strategic_objectives", "strategic_initiatives", "execution_plans",
+  "kpi_specs", "budget_entries", "area_scorecards"] as const;
+
+const string = (value: unknown) => String(value ?? "").trim();
+const number = (value: unknown) => Number(value ?? 0);
+
+export function planningIssues(organization: SourceRow, cycle: SourceRow, rows: SourceRows): string[] {
+  const issues: string[] = [];
+  if (!string(organization.id) || !string(organization.name) || !string(organization.sector))
+    issues.push("[FALTA] Nombre o sector de la organización registrada.");
+  if (!string(cycle.id) || string(cycle.organization_id) !== string(organization.id) ||
+    !string(cycle.name) || !string(cycle.start_date) || !string(cycle.end_date) || !string(cycle.methodology_version))
+    issues.push("[FALTA] Identidad, fechas o metodología del ciclo.");
+  for (const slug of PLANNING_MODULES) {
+    if (!(rows.module_progress ?? []).some((row) => row.module_slug === slug && row.status === "approved"))
+      issues.push(`[FALTA] Módulo ${slug} aprobado.`);
+  }
+  for (const table of REQUIRED_PLANNING_SOURCES) {
+    if (!(rows[table] ?? []).length) issues.push(`[FALTA] Fuente ${table}.`);
+  }
+  const profile = (rows.project_profiles ?? [])[0];
+  if (profile && (!string(profile.scope) || !string(profile.calendar_notes) ||
+    !string(profile.primary_sources) && !string(profile.secondary_sources)))
+    issues.push("[FALTA] Alcance, calendario o fuentes declaradas del proyecto.");
+  if (!(rows.approvals ?? []).some((row) => row.gate_key === "sprint7.demo.final" && row.status === "approved"))
+    issues.push("[FALTA] Aprobación final del conjunto Sprint 7; no equivale a línea base.");
+  if (!(rows.foda_matrix_versions ?? []).some((row) => row.status === "approved" &&
+    (rows.foda_set_snapshots ?? []).some((snapshot) => snapshot.id === row.source_snapshot_id)))
+    issues.push("[FALTA] Matriz FODA aprobada y vinculada a su snapshot congelado.");
+  if (!(rows.mdep_assessments ?? []).some((row) => row.status === "approved" &&
+    string(row.choice_direction) && string(row.choice_rationale)))
+    issues.push("[FALTA] Elección humana MDEP aprobada y fundamentada.");
+  for (const table of ["strategic_objectives", "strategic_initiatives", "execution_plans", "kpi_specs", "budget_entries", "area_scorecards"])
+    if ((rows[table] ?? []).some((row) => row.status !== "approved"))
+      issues.push(`[FALTA] Resolver borradores o estados no aprobados en ${table}.`);
+  return issues;
+}
+
+export type SourceManifestEntry = { table: string; id: string; version: string; status: string; createdAt: string };
+export function planningManifest(rows: SourceRows): SourceManifestEntry[] {
+  return Object.entries(rows).filter(([table]) => table !== "quarterly_followups" &&
+    table !== "annual_reviews" && table !== "annual_review_observations")
+    .flatMap(([table, items]) => items.map((row) => {
+      const versions = [["version", "v"], ["set_version", "lista"],
+        ["matrix_version", "matriz"], ["revision", "rev"]] as const;
+      return { table, id: string(row.id), version: versions.filter(([key]) => row[key] != null)
+        .map(([key, label]) => `${label}${row[key]}`).join("/") || "sin columna de versión",
+      status: string(row.status || "registrado"), createdAt: string(row.updated_at ?? row.created_at ?? row.frozen_at) };
+    }))
+    .sort((a, b) => a.table.localeCompare(b.table) || a.id.localeCompare(b.id));
+}
+
+export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: SourceRows): string[] {
+  const issues: string[] = [];
+  const bounds = quarterBounds(quarterKey);
+  if (!bounds || bounds.end < string(cycle.start_date) || bounds.start > string(cycle.end_date))
+    return ["[FALTA] Trimestre válido dentro del ciclo."];
+  const plans = (rows.execution_plans ?? []).filter((row) => row.status === "approved" &&
+    (!string(row.start_date) || string(row.start_date) <= bounds.end) &&
+    (!string(row.end_date) || string(row.end_date) >= bounds.start));
+  if (!plans.length) issues.push("[FALTA] Planes aprobados para el trimestre.");
+  const followups = (rows.quarterly_followups ?? []).filter((row) => row.quarter_key === quarterKey);
+  for (const plan of plans) {
+    const revisions = followups.filter((row) => row.plan_id === plan.id).sort((a, b) => number(b.revision) - number(a.revision));
+    const current = revisions[0];
+    const label = `plan ${string(plan.id)}`;
+    if (!current) { issues.push(`[FALTA] Seguimiento de ${label}.`); continue; }
+    if (string(current.cycle_id) !== string(cycle.id) || number(current.plan_version) !== number(plan.version))
+      issues.push(`[FALTA] Versión vigente y ciclo de ${label}.`);
+    const spec = (rows.kpi_specs ?? []).find((row) => row.id === current.kpi_id &&
+      row.objective_id === plan.objective_id && row.status === "approved");
+    if (!spec || number(current.kpi_version) !== number(spec.version))
+      issues.push(`[FALTA] KPI aprobado y versión congelada de ${label}.`);
+    if (!string(current.measurement)) issues.push(`[FALTA] Medición de ${label}.`);
+    let rule: SourceRow = {};
+    try { rule = JSON.parse(string(current.kpi_rule_json)) as SourceRow; } catch { /* issue below */ }
+    if (!string(rule.formula) || !string(rule.target) ||
+      (Boolean(rule.requires_denominator) || /[/÷]/.test(string(rule.formula))) && !string(current.measured_denominator))
+      issues.push(`[FALTA] Regla KPI o denominador congelado de ${label}.`);
+    if (!string(current.progress_note)) issues.push(`[FALTA] Avance de ${label}.`);
+    let evidence: unknown;
+    try { evidence = JSON.parse(string(current.evidence_json)); } catch { /* issue below */ }
+    if (!Array.isArray(evidence) || !evidence.length || evidence.some((item) => !item || typeof item !== "object" ||
+      (item as SourceRow).type === "file" && !(rows.evidence_files ?? []).some((file) => file.id === (item as SourceRow).id)))
+      issues.push(`[FALTA] Evidencia de ${label}.`);
+    let checks: unknown;
+    try { checks = JSON.parse(string(current.milestone_checks_json)); } catch { /* issue below */ }
+    let milestones: unknown;
+    try { milestones = JSON.parse(string(plan.milestones_json)); } catch { /* issue below */ }
+    const due = Array.isArray(milestones) ? milestones.filter((item) => item && typeof item === "object" &&
+      string((item as SourceRow).date) <= bounds.end) : [];
+    if (!Array.isArray(checks) || !Array.isArray(milestones) || checks.length !== due.length ||
+      checks.some((item) => !item || typeof item !== "object" ||
+        (item as SourceRow).result === "completed" && !string((item as SourceRow).evidence) ||
+        !due.some((milestone) => (milestone as SourceRow).date === (item as SourceRow).date &&
+          (milestone as SourceRow).name === (item as SourceRow).name)))
+      issues.push(`[FALTA] Estado o evidencia de hitos de ${label}.`);
+    if (!string(current.provenance)) issues.push(`[FALTA] Procedencia de ${label}.`);
+  }
+  return issues;
+}

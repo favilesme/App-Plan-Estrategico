@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "plugins": [] },
+  "files": [
+    "cloudflare-env.d.ts",
+    "app/modulos/exportaciones/page.tsx",
+    "components/sprint9-page.tsx",
+    "lib/sprint10-policy.mts",
+    "lib/sprint10-sources.ts"
+  ],
+  "include": [],
+  "exclude": []
+}

@@ -55,6 +55,7 @@ export async function ExecutiveReportPage({ searchParams }: { searchParams: Prom
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5">
       <h2 className="font-semibold">Versiones del informe</h2>
       <p className="mt-1 text-sm text-[#5A626F]">La vista vigente lee el ciclo actual. Cada captura guarda exactamente las líneas y fuentes visibles en ese momento; no aprueba datos ni decisiones.</p>
+      <p className="mt-2 text-sm"><Link className="font-semibold underline" href="/modulos/exportaciones">Revisar elegibilidad y fuentes de los informes Sprint 10</Link></p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Link className="rounded-lg border border-[#192538] px-3 py-2 text-sm font-semibold" href="/modulos/informe">Vista vigente</Link>
         {!captureDate && <form action={captureExecutiveReport}><input type="hidden" name="expected_fingerprint" value={fingerprint}/><button className="rounded-lg bg-[#192538] px-3 py-2 text-sm font-semibold text-white">Guardar corte histórico</button></form>}
