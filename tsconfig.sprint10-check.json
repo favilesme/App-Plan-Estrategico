@@ -4,6 +4,8 @@
   "files": [
     "cloudflare-env.d.ts",
     "app/modulos/exportaciones/page.tsx",
+    "app/sprint8-actions.ts",
+    "components/sprint8-pages.tsx",
     "components/sprint9-page.tsx",
     "lib/sprint10-policy.mts",
     "lib/sprint10-sources.ts"

@@ -169,7 +169,9 @@ export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: Source
       (item as SourceRow).type === "note" && !string((item as SourceRow).note) ||
       !["file", "note"].includes(string((item as SourceRow).type))) ||
       string(current.provenance) === "simulated" && !evidence.some((item) => item && typeof item === "object" &&
-        string((item as SourceRow).note).includes("[SIMULADO PARA PRUEBA]")))
+        string((item as SourceRow).note).includes("[SIMULADO PARA PRUEBA]")) ||
+      string(current.provenance) === "real" && !evidence.some((item) => item && typeof item === "object" &&
+        (item as SourceRow).type === "file"))
       issues.push(`[FALTA] Evidencia de ${label}.`);
     let checks: unknown;
     try { checks = JSON.parse(string(current.milestone_checks_json)); } catch { /* issue below */ }

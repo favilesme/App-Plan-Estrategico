@@ -99,6 +99,13 @@
       "when": 1795807699906,
       "tag": "0013_living_starjammers",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795808586413,
+      "tag": "0014_third_lord_hawal",
+      "breakpoints": true
     }
   ]
 }

@@ -77,6 +77,7 @@ async function insertCurrent(db: D1Database, sql: string, values: unknown[], pat
     if (result.meta.changes !== 1) fail(path, "stale");
   } catch (error) {
     if (String(error).includes("UNIQUE constraint")) fail(path, "stale");
+    if (String(error).includes("followup_period_closed")) fail(path, "locked");
     throw error;
   }
 }

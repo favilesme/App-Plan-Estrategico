@@ -146,6 +146,8 @@ test("el corte bloquea medición no numérica, denominador cero y evidencia sint
   rows.quarterly_followups[0].measured_denominator = "100";
   rows.quarterly_followups[0].evidence_json = '[{"type":"note","note":"[SIMULADO PARA PRUEBA] observación"}]';
   assert.deepEqual(quarterIssues("2027-Q1", cycle, rows), []);
+  rows.quarterly_followups[0].provenance = "real";
+  assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Evidencia/);
 });
 
 test("el corte no arrastra planes fuera del período ni evidencias de otro ciclo", () => {

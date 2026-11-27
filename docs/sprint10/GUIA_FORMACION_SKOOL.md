@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 1. Acceso y gobierno | Entrar con cuenta nominal; comprobar diferencia entre invitación Sites y miembro interno; crear organización/ciclo ficticios y equipo. | Captura de rol y estado, sin correo completo ni secreto; matriz de quién puede editar/decidir. |
 | 2. Diagnóstico y dirección | Registrar filosofía y fuentes, FODA con evidencia, acciones y MDEP piloto 1.1; separar sugerencia IA de validación y elección. | IDs/versiones de un factor, una acción y una decisión humana; explicación de 0/1/3/9 frente a 60/40. |
-| 3. Plan y seguimiento | Vincular objetivo, iniciativa, plan, KPI, CMI y presupuesto previsto; registrar un trimestre ficticio, corregir con motivo y observar una revisión anual borrador. | Regla KPI congelada, dos revisiones trimestrales y referencia de evidencia; no llamar gasto al presupuesto. |
+| 3. Plan y seguimiento | Vincular objetivo, iniciativa, plan, KPI, CMI y presupuesto previsto; registrar un trimestre ficticio, corregir con motivo y observar una revisión anual borrador. Tras validar el flujo candidato en Sites, practicar cierre de dirección, intento de corrección bloqueado, reapertura motivada y nuevo cierre. | Regla KPI congelada, dos revisiones trimestrales, cierre versionado y referencia de evidencia; no llamar gasto al presupuesto. |
 | 4. Informe y control | Leer vista vigente y corte histórico, localizar regla/procedencia, provocar un `[FALTA]` y una denegación permitida en QA. | Lista de diferencias entre dato, cálculo, interpretación, propuesta, aprobación y decisión; defecto registrado con pasos reproducibles. |
 
 ## Evaluación de salida

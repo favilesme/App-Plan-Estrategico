@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { chatGPTSignInPath } from "@/app/chatgpt-auth";
-import { approvePlanningBaseline } from "@/app/sprint10-actions";
+import { approvePlanningBaseline, closeQuarter, reopenQuarter } from "@/app/sprint10-actions";
 import { AccessNotice } from "@/components/access-notice";
 import { AppShell } from "@/components/app-shell";
 import { getD1 } from "@/db";
-import { canDecideAnnual } from "@/lib/sprint8-policy.mts";
+import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
 import { executiveReportContext } from "@/lib/sprint9";
 import { canonicalJson, planningApprovalIssues, planningManifest, planningSnapshotRows, quarterIssues,
   sha256 } from "@/lib/sprint10-policy.mts";
 import { loadSprint10Sources } from "@/lib/sprint10-sources";
 
 export default async function ExportacionesPage({ searchParams }: {
-  searchParams: Promise<{ quarter?: string; approved?: string; error?: string }>;
+  searchParams: Promise<{ quarter?: string; approved?: string; error?: string;
+    period_closed?: string; period_reopened?: string }>;
 }) {
   const context = await executiveReportContext();
   if (!context.actor) redirect(chatGPTSignInPath("/modulos/exportaciones"));
@@ -36,15 +37,38 @@ export default async function ExportacionesPage({ searchParams }: {
   const params = await searchParams;
   const quarter = params.quarter?.trim() ?? "";
   const quarterProblems = quarter ? quarterIssues(quarter, rows.strategy_cycles[0], rows) : [];
+  const periodEvents = quarter ? (await getD1().prepare("SELECT id, revision, status, planning_baseline_id, snapshot_sha256, rationale, decided_by_user_id, created_at FROM followup_period_events WHERE cycle_id = ? AND organization_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 20")
+    .bind(context.cycle.id, context.organization.id, quarter).all<{ id: string; revision: number;
+      status: string; planning_baseline_id: string | null; snapshot_sha256: string; rationale: string;
+      decided_by_user_id: string; created_at: string }>()).results ?? [] : [];
+  const currentPeriod = periodEvents[0];
+  const synthetic = String(context.organization.name).includes("[SIMULADO PARA PRUEBA]");
+  const bounds = quarterBounds(quarter);
+  const periodFinished = Boolean(bounds && Date.now() >= Date.parse(`${bounds.end}T00:00:00Z`) + 36 * 60 * 60 * 1000);
   const sourceCounts = Object.entries(rows).filter(([key]) => key !== "quarterly_followups")
     .map(([table, items]) => ({ table, count: items.length }));
+  const periodError = Boolean(params.error && params.quarter);
+  const errors: Record<string, string> = {
+    permission: "Tu cuenta no tiene facultad de dirección activa para esta decisión.",
+    incomplete: "Hay datos indispensables pendientes o las fuentes cambiaron. Revisa las condiciones.",
+    stale: "Las fuentes o la versión cambiaron. Recarga y revisa antes de decidir.",
+    too_large: "La captura supera el tamaño admitido; requiere otro mecanismo de archivo antes de aprobar.",
+    period_too_large: "El corte supera el tamaño admitido; requiere otro mecanismo de archivo antes de cerrar.",
+    reason: "Explica el fundamento en al menos 20 caracteres; en el piloto añade [SIMULADO PARA PRUEBA] y una explicación concreta.",
+    source: "No se encontró el ciclo vigente autorizado.",
+    baseline: "El trimestre requiere una línea base aprobada que coincida con la planificación vigente.",
+    period: "El trimestre debe pertenecer al ciclo vigente.",
+    period_open: "El último día del trimestre aún no ha transcurrido por completo.",
+    locked: "El trimestre ya está cerrado. Dirección debe reabrirlo con un motivo antes de registrar correcciones.",
+  };
+  const errorText = params.error ? errors[params.error] ?? "No se pudo registrar la decisión. Revisa la vista vigente." : "";
   return <AppShell active="informe"><main className="mx-auto max-w-5xl space-y-6 px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/modulos/informe" className="text-sm font-semibold underline">← Volver al informe ejecutivo</Link>
     <header className="rounded-2xl bg-[#192538] p-6 text-white lg:p-8">
       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#E4C8A2]">Sprint 10 · Preparación de exportaciones</p>
       <h1 className="mt-3 font-serif text-3xl">Elegibilidad y fuentes del ciclo</h1>
       <p className="mt-3 text-sm text-[#E6E8EB]">{String(context.organization.name)} · {String(context.cycle.name)} · {String(context.cycle.methodology_version)}</p>
-      <p className="mt-2 text-sm text-[#E6E8EB]">Esta vista comprueba cobertura de datos. No aprueba una línea base, no cierra períodos y no genera PDF. Los datos del piloto siguen siendo [SIMULADO PARA PRUEBA].</p>
+      <p className="mt-2 text-sm text-[#E6E8EB]">Esta vista comprueba cobertura y permite decisiones nominales de dirección cuando se cumplen las condiciones. No genera PDF. Los datos del piloto siguen siendo [SIMULADO PARA PRUEBA].</p>
     </header>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Datos de Planificación</h2>
@@ -52,21 +76,14 @@ export default async function ExportacionesPage({ searchParams }: {
         currentBaseline ? "La planificación coincide con una línea base aprobada. La emisión y descarga del informe siguen pendientes de prueba en Sites." :
         "Cobertura mínima registrada. Dirección puede aprobar una línea base; la emisión y descarga siguen pendientes de prueba en Sites."}</p>
       {issues.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
-      {params.error && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{({
-        permission: "Tu cuenta no tiene facultad de dirección activa para aprobar la línea base.",
-        incomplete: "La planificación cambió o aún tiene datos indispensables pendientes. Revisa las condiciones.",
-        stale: "Las fuentes o la versión cambiaron. Recarga y revisa antes de decidir.",
-        too_large: "La captura supera el tamaño admitido; requiere otro mecanismo de archivo antes de aprobar.",
-        reason: "Explica el fundamento de la aprobación en al menos 20 caracteres.",
-        source: "No se encontró el ciclo vigente autorizado.",
-      } as Record<string, string>)[params.error] ?? "No se pudo registrar la decisión. Revisa la vista vigente."}</p>}
+      {params.error && !periodError && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errorText}</p>}
       {params.approved && baselines.some((item) => String(item.version) === params.approved) && <p role="status" className="mt-4 rounded-lg bg-[#E9F4EC] p-3 text-sm">Línea base v{params.approved} registrada. Su aprobación no genera todavía un PDF.</p>}
       {currentBaseline && <p className="mt-4 text-sm font-semibold">Línea base vigente aprobada: v{currentBaseline.version}. La huella de la planificación coincide con esa versión.</p>}
       {!currentBaseline && baselines.length > 0 && <p className="mt-4 text-sm">Existe una línea base anterior v{baselines[0].version}; la planificación vigente cambió y necesita una nueva revisión de dirección.</p>}
       {!issues.length && !currentBaseline && mayApprove && <form action={approvePlanningBaseline} className="mt-5 space-y-3 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="expected_fingerprint" value={fingerprint} />
         <label htmlFor="baseline-rationale" className="block text-sm font-semibold">Fundamento de la dirección</label>
-        <textarea id="baseline-rationale" name="rationale" required minLength={20} maxLength={2000} rows={4} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
+        <textarea id="baseline-rationale" name="rationale" required minLength={20} maxLength={2000} rows={4} defaultValue={synthetic ? "[SIMULADO PARA PRUEBA] " : ""} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
         <p className="text-xs text-[#5A626F]">Apruebas la versión exacta de los datos registrados. Se conservarán las versiones anteriores. Esta acción no habilita la descarga.</p>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Aprobar línea base de planificación</button>
       </form>}
@@ -77,13 +94,35 @@ export default async function ExportacionesPage({ searchParams }: {
     </section>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Corte de Seguimiento</h2>
-      <p className="mt-2 text-sm">La emisión exige una línea base aprobada, un cierre expreso de dirección y fuentes trimestrales fijadas por ID y revisión. Esos eventos aún no están implementados.</p>
+      <p className="mt-2 text-sm">El cierre exige una línea base aprobada, confirmación de dirección y las últimas revisiones de cada plan fijadas por ID. La emisión y descarga del informe siguen pendientes de prueba en Sites.</p>
       <form method="get" className="mt-4 flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold" htmlFor="quarter">Trimestre (AAAA-Q1 a AAAA-Q4)<input id="quarter" name="quarter" pattern="[0-9]{4}-Q[1-4]" defaultValue={quarter} className="mt-1 block rounded-lg border border-[#8A9099] px-3 py-2" /></label>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Revisar cobertura</button>
       </form>
-      {quarter && <div className="mt-4" aria-live="polite"><p className="text-sm font-semibold">{quarter}: {quarterProblems.length ? `${quarterProblems.length} condición(es) por resolver` : "Cobertura mínima registrada; cierre aún pendiente"}</p>
+      {params.error && periodError && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errorText}</p>}
+      {quarter && <div className="mt-4" aria-live="polite"><p className="text-sm font-semibold">{quarter}: {quarterProblems.length ? `${quarterProblems.length} condición(es) por resolver` : currentPeriod?.status === "closed" ? "cierre confirmado por dirección" : "Cobertura mínima registrada; cierre aún pendiente"}</p>
         {quarterProblems.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{quarterProblems.map((issue) => <li key={issue}>{issue}</li>)}</ul>}</div>}
+      {quarter && currentPeriod && <p className="mt-3 text-sm font-semibold">Estado del período: {currentPeriod.status === "closed" ? "cerrado por dirección" : "reabierto para corrección"} · evento v{currentPeriod.revision} · {currentPeriod.created_at} UTC.</p>}
+      {quarter && !periodFinished && <p className="mt-3 text-sm">El cierre se habilita después de que transcurra completamente el último día del trimestre.</p>}
+      {quarter && params.period_closed && currentPeriod?.status === "closed" && String(currentPeriod.revision) === params.period_closed && <p role="status" className="mt-3 rounded-lg bg-[#E9F4EC] p-3 text-sm">Cierre v{params.period_closed} registrado. El informe aún no se emite ni descarga.</p>}
+      {quarter && params.period_reopened && currentPeriod?.status === "reopened" && String(currentPeriod.revision) === params.period_reopened && <p role="status" className="mt-3 rounded-lg bg-[#E9F4EC] p-3 text-sm">Reapertura v{params.period_reopened} registrada. El líder puede corregir la información.</p>}
+      {quarter && mayApprove && currentPeriod?.status === "closed" && <form action={reopenQuarter} className="mt-4 space-y-3 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
+        <input type="hidden" name="quarter_key" value={quarter} /><input type="hidden" name="expected_period_revision" value={currentPeriod.revision} />
+        <label htmlFor="reopen-quarter-reason" className="block text-sm font-semibold">Motivo de reapertura por dirección</label>
+        <textarea id="reopen-quarter-reason" name="rationale" required minLength={20} maxLength={2000} rows={3} defaultValue={synthetic ? "[SIMULADO PARA PRUEBA] " : ""} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
+        <p className="text-xs text-[#5A626F]">El cierre anterior conserva su snapshot y su huella. Una corrección exigirá un cierre nuevo.</p>
+        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Reabrir trimestre</button>
+      </form>}
+      {quarter && mayApprove && currentPeriod?.status !== "closed" && periodFinished && currentBaseline && !quarterProblems.length && <form action={closeQuarter} className="mt-4 space-y-3 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
+        <input type="hidden" name="quarter_key" value={quarter} /><input type="hidden" name="expected_period_revision" value={currentPeriod?.revision ?? 0} />
+        <label htmlFor="close-quarter-reason" className="block text-sm font-semibold">Confirmación de dirección y fundamento del cierre</label>
+        <textarea id="close-quarter-reason" name="rationale" required minLength={20} maxLength={2000} rows={3} defaultValue={synthetic ? "[SIMULADO PARA PRUEBA] " : ""} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
+        <p className="text-xs text-[#5A626F]">Se fijan la línea base v{currentBaseline.version} y las revisiones actuales de seguimiento. La descarga no se habilita con esta acción.</p>
+        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Confirmar cierre del trimestre</button>
+      </form>}
+      {periodEvents.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Historial de decisiones del período ({periodEvents.length})</summary>
+        <ol className="mt-2 list-decimal space-y-2 pl-5">{periodEvents.map((item) => <li key={item.id}>v{item.revision} · {item.status === "closed" ? "cierre" : "reapertura"} · {item.created_at} UTC · {item.rationale}{item.status === "closed" && <> · huella {item.snapshot_sha256.slice(0, 12)}…</>}</li>)}</ol>
+      </details>}
     </section>
     <details className="rounded-2xl border border-[#E6DFD6] bg-white p-5"><summary className="cursor-pointer font-semibold">Cobertura de fuentes ({sourceCounts.length} tablas)</summary>
       <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">{sourceCounts.map((item) => <li key={item.table}>{item.table}: {item.count}</li>)}</ul>

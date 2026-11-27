@@ -663,3 +663,26 @@ export const planningBaselines = sqliteTable("planning_baselines", {
   uniqueIndex("ux_planning_baselines_cycle_version").on(table.cycleId, table.version),
   index("idx_planning_baselines_org_cycle").on(table.organizationId, table.cycleId),
 ]);
+
+// Sprint 10: append-only quarter decisions. The closed event contains the
+// exact followup revisions and approved planning baseline for a future report.
+export const followupPeriodEvents = sqliteTable("followup_period_events", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  quarterKey: text("quarter_key").notNull(),
+  revision: integer("revision").notNull(),
+  priorId: text("prior_id"),
+  status: text("status").notNull(),
+  planningBaselineId: text("planning_baseline_id").references(() => planningBaselines.id),
+  sourceFollowupsJson: text("source_followups_json").notNull().default("[]"),
+  snapshotJson: text("snapshot_json").notNull().default("{}"),
+  snapshotSha256: text("snapshot_sha256").notNull().default(""),
+  rationale: text("rationale").notNull(),
+  decidedByMemberId: text("decided_by_member_id").notNull().references(() => members.id),
+  decidedByUserId: text("decided_by_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_followup_period_revision").on(table.cycleId, table.quarterKey, table.revision),
+  index("idx_followup_period_org_cycle").on(table.organizationId, table.cycleId, table.quarterKey),
+]);
