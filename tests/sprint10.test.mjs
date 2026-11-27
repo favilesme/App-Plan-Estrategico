@@ -127,6 +127,27 @@ test("el corte requiere una revisión vigente por plan, medición, regla congela
   assert.deepEqual(quarterIssues("2028-Q1", cycle, rows), ["[FALTA] Trimestre válido dentro del ciclo."]);
 });
 
+test("el corte bloquea medición no numérica, denominador cero y evidencia sintética sin marca", () => {
+  const rows = { execution_plans: [{ id: "plan", cycle_id: "cycle", objective_id: "objective", version: 1,
+    status: "approved", start_date: "2027-01-01", end_date: "2027-12-31", milestones_json: "[]" }],
+    strategic_initiatives: [{ id: "initiative", statement: "[SIMULADO PARA PRUEBA] iniciativa" }],
+    kpi_specs: [{ id: "kpi", objective_id: "objective", version: 1, status: "approved" }],
+    quarterly_followups: [{ id: "follow", cycle_id: "cycle", plan_id: "plan", quarter_key: "2027-Q1",
+      revision: 1, plan_version: 1, kpi_id: "kpi", kpi_version: 1,
+      kpi_rule_json: JSON.stringify({ formula: "A / B", target: "10", requires_denominator: 1 }),
+      measurement: "ocho", measured_denominator: "0", progress_note: "[SIMULADO PARA PRUEBA] avance",
+      evidence_json: '[{"type":"note","note":"sin marca"}]', milestone_checks_json: "[]",
+      provenance: "simulated" }] };
+  const problems = quarterIssues("2027-Q1", cycle, rows).join(" ");
+  assert.match(problems, /Medición numérica válida/);
+  assert.match(problems, /denominador/);
+  assert.match(problems, /Evidencia/);
+  rows.quarterly_followups[0].measurement = "8";
+  rows.quarterly_followups[0].measured_denominator = "100";
+  rows.quarterly_followups[0].evidence_json = '[{"type":"note","note":"[SIMULADO PARA PRUEBA] observación"}]';
+  assert.deepEqual(quarterIssues("2027-Q1", cycle, rows), []);
+});
+
 test("el corte no arrastra planes fuera del período ni evidencias de otro ciclo", () => {
   const rows = { execution_plans: [{ id: "future", status: "approved", start_date: "2027-07-01",
     end_date: "2027-12-31" }], quarterly_followups: [] };

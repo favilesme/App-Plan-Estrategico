@@ -1,4 +1,4 @@
-import { quarterBounds } from "./sprint8-policy.mts";
+import { quarterBounds, validMeasurement } from "./sprint8-policy.mts";
 import { reviewVoteState, sameReviewSource } from "./sprint6-review-policy.mts";
 import { sprint7ReviewBlockers, sprint7ReviewSubject, sprint7ReviewTokens,
   type ReviewPackage } from "./sprint7-review-policy.mts";
@@ -153,17 +153,23 @@ export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: Source
       row.objective_id === plan.objective_id && row.status === "approved");
     if (!spec || number(current.kpi_version) !== number(spec.version))
       issues.push(`[FALTA] KPI aprobado y versión congelada de ${label}.`);
-    if (!string(current.measurement)) issues.push(`[FALTA] Medición de ${label}.`);
+    if (!validMeasurement(string(current.measurement))) issues.push(`[FALTA] Medición numérica válida de ${label}.`);
     let rule: SourceRow = {};
     try { rule = JSON.parse(string(current.kpi_rule_json)) as SourceRow; } catch { /* issue below */ }
     if (!string(rule.formula) || !string(rule.target) ||
-      (Boolean(rule.requires_denominator) || /[/÷]/.test(string(rule.formula))) && !string(current.measured_denominator))
+      (Boolean(rule.requires_denominator) || /[/÷]/.test(string(rule.formula))) &&
+      (!validMeasurement(string(current.measured_denominator)) ||
+        Number(string(current.measured_denominator).replace(",", ".")) <= 0))
       issues.push(`[FALTA] Regla KPI o denominador congelado de ${label}.`);
     if (!string(current.progress_note)) issues.push(`[FALTA] Avance de ${label}.`);
     let evidence: unknown;
     try { evidence = JSON.parse(string(current.evidence_json)); } catch { /* issue below */ }
     if (!Array.isArray(evidence) || !evidence.length || evidence.some((item) => !item || typeof item !== "object" ||
-      (item as SourceRow).type === "file" && !(rows.evidence_files ?? []).some((file) => file.id === (item as SourceRow).id)))
+      (item as SourceRow).type === "file" && !(rows.evidence_files ?? []).some((file) => file.id === (item as SourceRow).id) ||
+      (item as SourceRow).type === "note" && !string((item as SourceRow).note) ||
+      !["file", "note"].includes(string((item as SourceRow).type))) ||
+      string(current.provenance) === "simulated" && !evidence.some((item) => item && typeof item === "object" &&
+        string((item as SourceRow).note).includes("[SIMULADO PARA PRUEBA]")))
       issues.push(`[FALTA] Evidencia de ${label}.`);
     let checks: unknown;
     try { checks = JSON.parse(string(current.milestone_checks_json)); } catch { /* issue below */ }
@@ -177,7 +183,8 @@ export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: Source
         !due.some((milestone) => (milestone as SourceRow).date === (item as SourceRow).date &&
           (milestone as SourceRow).name === (item as SourceRow).name)))
       issues.push(`[FALTA] Estado o evidencia de hitos de ${label}.`);
-    if (!string(current.provenance)) issues.push(`[FALTA] Procedencia de ${label}.`);
+    if (!["simulated", "real"].includes(string(current.provenance)))
+      issues.push(`[FALTA] Procedencia de ${label}.`);
   }
   return issues;
 }
