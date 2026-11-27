@@ -13,6 +13,33 @@ export const REQUIRED_PLANNING_SOURCES = ["project_profiles", "philosophy_answer
   "mdep_direction_briefs", "strategic_objectives", "strategic_initiatives", "execution_plans",
   "kpi_specs", "budget_entries", "area_scorecards"] as const;
 
+export const SOURCE_LABELS: Record<string, string> = {
+  project_profiles: "alcance, calendario y fuentes del proyecto",
+  philosophy_answers: "respuestas de filosofía",
+  philosophy_statements: "declaraciones de filosofía",
+  value_behaviors: "valores y conductas",
+  diagnostic_inputs: "diagnóstico con fuentes",
+  foda_sets: "conjunto FODA",
+  foda_factors: "factores FODA",
+  foda_set_snapshots: "versión congelada del FODA",
+  foda_matrix_versions: "matriz FODA versionada",
+  strategic_action_sets: "conjunto de acciones estratégicas",
+  strategic_actions: "acciones estratégicas",
+  mdep_assessments: "evaluación MDEP",
+  mdep_direction_briefs: "análisis de alternativas MDEP",
+  strategic_objectives: "objetivos estratégicos",
+  strategic_initiatives: "iniciativas estratégicas",
+  execution_plans: "planes de ejecución",
+  kpi_specs: "definiciones KPI",
+  budget_entries: "presupuesto previsto",
+  area_scorecards: "cuadros de mando por área",
+};
+const MODULE_LABELS: Record<string, string> = { organizacion: "información de la empresa",
+  diagnostico: "diagnóstico estratégico", "analisis-interno": "análisis interno",
+  "analisis-externo": "análisis externo", foda: "FODA", formulacion: "formulación estratégica",
+  porter: "estrategia competitiva", objetivos: "objetivos estratégicos", iniciativas: "iniciativas",
+  ejecucion: "plan de ejecución", kpis: "KPI" };
+
 const string = (value: unknown) => String(value ?? "").trim();
 const number = (value: unknown) => Number(value ?? 0);
 
@@ -25,10 +52,10 @@ export function planningIssues(organization: SourceRow, cycle: SourceRow, rows: 
     issues.push("[FALTA] Identidad, fechas o metodología del ciclo.");
   for (const slug of PLANNING_MODULES) {
     if (!(rows.module_progress ?? []).some((row) => row.module_slug === slug && row.status === "approved"))
-      issues.push(`[FALTA] Módulo ${slug} aprobado.`);
+      issues.push(`[FALTA] Aprobación del módulo ${MODULE_LABELS[slug]}.`);
   }
   for (const table of REQUIRED_PLANNING_SOURCES) {
-    if (!(rows[table] ?? []).length) issues.push(`[FALTA] Fuente ${table}.`);
+    if (!(rows[table] ?? []).length) issues.push(`[FALTA] Información de ${SOURCE_LABELS[table]}.`);
   }
   const profile = (rows.project_profiles ?? [])[0];
   if (profile && (!string(profile.scope) || !string(profile.calendar_notes) ||
@@ -44,7 +71,7 @@ export function planningIssues(organization: SourceRow, cycle: SourceRow, rows: 
     issues.push("[FALTA] Elección humana MDEP aprobada y fundamentada.");
   for (const table of ["strategic_objectives", "strategic_initiatives", "execution_plans", "kpi_specs", "budget_entries", "area_scorecards"])
     if ((rows[table] ?? []).some((row) => row.status !== "approved"))
-      issues.push(`[FALTA] Resolver borradores o estados no aprobados en ${table}.`);
+      issues.push(`[FALTA] Resolver borradores o estados no aprobados en ${SOURCE_LABELS[table]}.`);
   return issues;
 }
 
@@ -75,7 +102,8 @@ export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: Source
   for (const plan of plans) {
     const revisions = followups.filter((row) => row.plan_id === plan.id).sort((a, b) => number(b.revision) - number(a.revision));
     const current = revisions[0];
-    const label = `plan ${string(plan.id)}`;
+    const initiative = (rows.strategic_initiatives ?? []).find((item) => item.id === plan.initiative_id);
+    const label = string(initiative?.statement) ? `plan «${string(initiative?.statement).slice(0, 80)}»` : "plan sin iniciativa identificable";
     if (!current) { issues.push(`[FALTA] Seguimiento de ${label}.`); continue; }
     if (string(current.cycle_id) !== string(cycle.id) || number(current.plan_version) !== number(plan.version))
       issues.push(`[FALTA] Versión vigente y ciclo de ${label}.`);

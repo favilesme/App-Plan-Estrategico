@@ -27,13 +27,19 @@ No se usaron `11`, `12`, `13` ni `14` como fuente de producción. No se alteraro
 
 | Prueba | Resultado | Límite |
 | --- | --- | --- |
-| Regresión Node | **60/60** con Node 24.22.3, incluidos cinco casos Sprint 10 de cobertura y separación histórica. | Política pura y local, sin cuentas reales. |
+| Regresión Node | **61/61** con Node 24.22.3, incluidos seis casos Sprint 10 de cobertura, separación histórica y mensajes sin UUID. | Política pura y local, sin cuentas reales. |
 | SQLite | **6/6**: cuatro concurrencias de Sprint 8 y dos casos Sprint 10; las 36 consultas de fuente ejecutaron sobre migraciones 0000–0012 y la evidencia quedó aislada por organización/ciclo. | SQLite local, no D1 alojada nueva. |
 | TypeScript dirigido | `tsc --noEmit -p tsconfig.sprint10-check.json` pasó. | No equivale a todos los flujos UI. |
 | Build | Vinext/Vite completó cinco fases y reconoció `/modulos/exportaciones`. | La ruta aparece con clasificación estática `?`; falta abrirla en Site QA autenticado. |
 
+### Ensayo alojado posterior en QA existente
+
+La fuente de `09` se copió desde el commit `814296c` a un checkout separado `15_SPRINT_10_QA_SITE_SOURCE/.sites-checkout`; solo `.openai/hosting.json` cambió al ID del proyecto QA. No se tomó código de `11`–`14` como fuente. El repositorio propio del QA guardó SHA `d2226eb4ca19f2ffb374702b941239a952d9867c`. Se guardó **v18** `appgprj_6af863fffdd08191830114dde0e411ff~appgver_f10c46bfd3a88191bafc5b2ba8d68519` y se desplegó con resultado `succeeded`, ID `appgdep_6b09989129b08191a044cf3379a088b3`, en el mismo Site QA. Se conservó el acceso `custom`; no se añadieron visitantes.
+
+En una sesión autenticada se abrió `/modulos/exportaciones`: aparecieron la organización y el ciclo `[SIMULADO PARA PRUEBA]`, **ocho** condiciones faltantes de planificación y un manifiesto preliminar de 140 filas/38 familias sin ofrecer descarga. El formulario `2026-Q4` devolvió falta de planes activos; `2027-Q1` detectó cinco planes sin seguimiento. La captura visual mostró jerarquía y legibilidad en el viewport de escritorio observado. Se encontró un defecto UX: alertas con nombres de tablas y UUID; la rama fuente se corrigió para mostrar nombres de negocio e iniciativa, con una prueba que impide revelar el UUID en el mensaje. Esta corrección requiere nueva versión QA y comprobación visual antes de considerarla verificada en Sites.
+
 ## Dictamen y pendientes
 
-**Listo para revisión de código:** diagnóstico de fuentes/eligibilidad y documentación de las decisiones. **No listo para uso de cliente:** aprobación de línea base, cierre/reapertura trimestral, inmutabilidad, PDF de los dos informes, permisos y descargas históricas, aislamiento entre instancias/ciclos y prueba completa accesible. Falta la instancia nueva de propietario independiente y su comprobación de API/coste. No se creó, no se amplió acceso, no se usaron datos reales y no se publicó Sprint 10 en el Site comercial.
+**Listo para revisión de código y ensayo QA parcial:** diagnóstico de fuentes/eligibilidad y documentación de las decisiones. **No listo para uso de cliente:** aprobación de línea base, cierre/reapertura trimestral, inmutabilidad, PDF de los dos informes, permisos y descargas históricas, aislamiento entre instancias/ciclos y prueba completa accesible. Falta la instancia nueva de propietario independiente y su comprobación de API/coste. No se creó, no se amplió acceso, no se usaron datos reales y no se publicó Sprint 10 en el Site comercial.
 
 La propuesta de retener abierto un trimestre con un dato indispensable `[FALTA]` y de conservar el corte previo tras reapertura necesita prueba de concurrencia y decisión sobre excepciones. La lectura/descarga por dirección y consultor permanece pendiente de ratificación. El siguiente ensayo alojado debe usar un Site QA privado, fuente exacta de esta rama, D1 propia y datos ficticios; no sustituye la prueba independiente aplazada.

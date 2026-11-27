@@ -28,8 +28,8 @@ test("la cobertura preliminar bloquea módulos, contexto y fuentes faltantes sin
   rows.module_progress = rows.module_progress.filter((row) => row.module_slug !== "kpis");
   rows.project_profiles[0].scope = "";
   const issues = planningIssues(organization, cycle, rows).join(" ");
-  assert.match(issues, /diagnostic_inputs/);
-  assert.match(issues, /Módulo kpis/);
+  assert.match(issues, /diagnóstico con fuentes/);
+  assert.match(issues, /módulo KPI/);
   assert.match(issues, /Alcance/);
   assert.match(planningIssues({ ...organization, sector: "" }, cycle, rows).join(" "), /sector/);
 });
@@ -40,7 +40,7 @@ test("la aprobación de demostración es prerequisito, nunca aprobación de lín
   assert.match(planningIssues(organization, cycle, rows).join(" "), /no equivale a línea base/);
   rows.approvals = [{ id: "sprint7-final", gate_key: "sprint7.demo.final", status: "approved" }];
   rows.kpi_specs[0].status = "draft";
-  assert.match(planningIssues(organization, cycle, rows).join(" "), /kpi_specs/);
+  assert.match(planningIssues(organization, cycle, rows).join(" "), /definiciones KPI/);
 });
 
 test("el manifiesto es estable y excluye mediciones y revisión anual", () => {
@@ -76,5 +76,15 @@ test("el corte no arrastra planes fuera del período ni evidencias de otro ciclo
   const rows = { execution_plans: [{ id: "future", status: "approved", start_date: "2027-07-01",
     end_date: "2027-12-31" }], quarterly_followups: [] };
   assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Planes aprobados/);
-  assert.doesNotMatch(quarterIssues("2027-Q1", cycle, rows).join(" "), /Seguimiento de plan future/);
+  assert.doesNotMatch(quarterIssues("2027-Q1", cycle, rows).join(" "), /Seguimiento de plan sin iniciativa identificable/);
+});
+
+test("el problema de seguimiento identifica la iniciativa sin exponer su UUID", () => {
+  const rows = { execution_plans: [{ id: "425e4108-f465-4bcf-bb7b-59edf92b80db", initiative_id: "i",
+    status: "approved", start_date: "2027-01-01", end_date: "2027-12-31" }],
+  strategic_initiatives: [{ id: "i", statement: "[SIMULADO PARA PRUEBA] abrir canal de servicio" }],
+  quarterly_followups: [] };
+  const message = quarterIssues("2027-Q1", cycle, rows).join(" ");
+  assert.match(message, /abrir canal de servicio/);
+  assert.doesNotMatch(message, /425e4108/);
 });
