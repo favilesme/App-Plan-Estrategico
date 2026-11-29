@@ -51,6 +51,18 @@ class BaselineWrites(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.insert("wrong-prior", 2, 1, "hash-2", None)
 
+    def test_owner_identity_must_bind_before_nominal_approval(self):
+        self.db.execute("INSERT INTO members (id,organization_id,auth_user_id,email,display_name,role,is_leader,is_director) VALUES ('owner-member','org',NULL,'owner@example.invalid','Propietario','owner',1,1)")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.insert("unbound", 1, 0, "owner-hash", member="owner-member", user="owner-user")
+        self.assertEqual(self.db.execute("UPDATE members SET auth_user_id = ? WHERE id = ? AND auth_user_id IS NULL",
+                                         ("owner-user", "owner-member")).rowcount, 1)
+        self.assertEqual(self.db.execute("UPDATE members SET auth_user_id = ? WHERE id = ? AND auth_user_id IS NULL",
+                                         ("another-user", "owner-member")).rowcount, 0)
+        self.assertEqual(self.insert("bound", 1, 0, "owner-hash", member="owner-member", user="owner-user"), 1)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.insert("other-session", 2, 1, "next-hash", "bound", member="owner-member", user="another-user")
+
     def test_approved_snapshot_cannot_be_edited_or_deleted(self):
         self.assertEqual(self.insert("lb1", 1, 0, "hash-1"), 1)
         with self.assertRaises(sqlite3.IntegrityError):
