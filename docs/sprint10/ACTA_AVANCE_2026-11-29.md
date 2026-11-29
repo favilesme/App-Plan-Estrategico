@@ -36,6 +36,8 @@ Tras desplegar, la D1 QA pasó de **42 a 44 tablas**: `planning_baselines` y `fo
 
 La política de acceso del Site QA continuó en `custom` revisión 1, con dos visitantes externos; no se añadieron visitantes. El comercial continuó en v38, acceso `custom` revisión 8. No se usaron datos reales ni se publicó Sprint 10 en comercial.
 
+**Regresión alojada de lectura:** el informe ejecutivo Sprint 9 cargó su vista vigente y la captura histórica del 18 nov 2026, 3:51 p. m. (Guayaquil), identificada por `ed2e9c29-ac36-4ed5-8a34-731863bdbcb0`; la captura se presentó como histórica y mantuvo `[FALTA]` y la marca sintética. El seguimiento Sprint 8 cargó `2026-Q4` con seis tarjetas de planes y un historial de dos revisiones en una de ellas. Estas aperturas prueban lectura puntual, no todas las operaciones de Sprints 7–9 ni sus permisos con otros roles.
+
 ## Pendientes de salida
 
 - `[FALTA]` ensayo alojado de aprobación/cierre/reapertura con datos ficticios completos, dos cuentas nominales, concurrencia, persistencia, historial y reversión. Las tablas y disparadores están alojados, pero no contienen eventos porque el piloto actual tiene faltantes indispensables. Formalizar también un entorno de instalación con dependencias propias, sin el enlace local de `node_modules` usado para este build.
