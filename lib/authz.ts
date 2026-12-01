@@ -56,6 +56,10 @@ export async function getActor(): Promise<Actor | null> {
   if (!member.auth_user_id) {
     await db.prepare("UPDATE members SET auth_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND auth_user_id IS NULL")
       .bind(user.userId, member.id).run();
+    const bound = await db.prepare("SELECT auth_user_id FROM members WHERE id = ?")
+      .bind(member.id).first<{ auth_user_id: string | null }>();
+    if (bound?.auth_user_id !== user.userId)
+      return { user, role: "none", organizationId: organization.id, memberId: null };
   }
   const role = ["admin", "leader", "consultant", "observer"].includes(member.role) ? member.role : "none";
   return { user, role, organizationId: organization.id, memberId: member.id };
