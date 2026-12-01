@@ -1,6 +1,6 @@
 # Sprint 10 · Acta de la etapa 1 QA de decisiones
 
-**Corte:** 30 de noviembre de 2026, America/Guayaquil. **Estado:** instancia interna QA creada y recorrida hasta organización, ciclo y encuadre. Aprobación de línea base, cierre y reapertura siguen `[FALTA]`. La instancia no es la prueba aplazada con propietario independiente.
+**Corte:** 30 de noviembre de 2026, America/Guayaquil. **Estado:** instancia interna QA creada y recorrida hasta la primera respuesta de filosofía con dos líderes nominales. Aprobación de línea base, cierre y reapertura siguen `[FALTA]`. La instancia no es la prueba aplazada con propietario independiente.
 
 ## Revalidación y elección del escenario
 
@@ -23,7 +23,7 @@ El QA informe no permite probar legítimamente el cierre ahora: su ciclo visible
 
 El propietario autenticado creó desde la UI la organización **`[SIMULADO PARA PRUEBA] Brújula Talleres S.A.`** (ID `68d9f734-406a-452a-a37d-5dab40c2a445`), el ciclo **`[SIMULADO PARA PRUEBA] Plan 2026-2027`** (ID `5dbb2426-8011-4a17-810a-4d9b36e68197`, 2026-01-01 a 2027-12-31, método `AP-PE-2026.09-MDEP-1.1`) y se registró como dirección activa (miembro `75dec395-acf1-4c5a-9c4d-8093735e9882`). Guardó el encuadre sintético de alcance, calendario y fuentes (perfil `9bae0d16-5e23-46e5-a645-1fdd58f78903`). La UI confirmó `created=1` y `saved=1`; lectura posterior de D1 mostró exactamente una organización, un ciclo, un miembro activo y un perfil. `planning_baselines`, `followup_period_events` y `quarterly_followups` seguían vacías. El trimestre objetivo `2026-Q3` terminó antes de este ensayo; no se modificó el reloj del servidor.
 
-La ruta de filosofía abrió con **0/10 respuestas** y los borradores de misión y visión deshabilitados hasta completarlas. Las preguntas piden una respuesta acordada por el equipo; no se cargó una respuesta unilateral del propietario como si existiera tal acuerdo. Queda pendiente el equipo nominal de ensayo.
+La ruta de filosofía abrió inicialmente con **0/10 respuestas** y los borradores de misión y visión deshabilitados hasta completarlas. Las preguntas piden una respuesta acordada por el equipo; no se cargó una respuesta unilateral del propietario como si existiera tal acuerdo. El ensayo nominal posterior se registra al final de esta acta.
 
 ## Invitación nominal y próximo tramo
 
@@ -38,3 +38,7 @@ Lectura posterior reveló que esas mismas dos cuentas ya figuraban como visitant
 Al inspeccionar `getActor()` se observó una carrera en la primera vinculación de un miembro no propietario: la actualización condicional impedía reemplazar `auth_user_id`, pero el servidor devolvía el rol sin releer qué identidad había quedado asociada. En `09/lib/authz.ts` se añadió la relectura y denegación si otra sesión ganó la vinculación, siguiendo el control ya aplicado al propietario. **Validación local:** `tsc --noEmit -p tsconfig.sprint10-check.json` aprobó, `tests/sprint10_baseline_concurrency.py` pasó 5/5 y `tests/sprint10.test.mjs` pasó 9/9; `git diff --check` no mostró errores. El `tsc --noEmit` general se interrumpió tras más de dos minutos sin salida; no se presenta como prueba aprobada. La corrección **no está en el Site QA v1 ni en comercial**; la seguridad frente a la carrera en el alojamiento sigue `[FALTA]` hasta enviar, desplegar y ensayar esta versión.
 
 La respuesta de filosofía vigente comprueba `expected_version` al leer, antes del `UPSERT`, pero la actualización SQL no condiciona el guardado a esa versión. Una prueba de formulario obsoleto secuencial puede pasar; dos escrituras simultáneas siguen siendo un riesgo de pérdida de actualización. No usar el resultado secuencial para declarar aprobada la concurrencia. La corrección transaccional de ese flujo y su ensayo alojado siguen pendientes.
+
+## Resultado nominal posterior
+
+Francisco informó que las dos cuentas ejecutaron el procedimiento y que el formulario obsoleto mostró el aviso previsto. La D1 QA confirmó dos guardados `philosophy.answer_saved` sobre `mission_who`: primero `mainesmo1946@gmail.com`, luego `helenitaarevalo235@gmail.com`; la segunda auditoría conserva el texto y la versión 1 anteriores. La UI autenticada del propietario mostró **1/10 respondidas**, última editora `helenitaarevalo235` y **versión 2**. No apareció una tercera escritura para el intento obsoleto. Ver IDs, textos y horas en `PRUEBA_NOMINAL_FILOSOFIA_2026-11-30.md`. La aparición del aviso es testimonio directo de Francisco, no una captura observada por Codex. `approvals`, `planning_baselines` y `followup_period_events` siguen vacías. El éxito de esta prueba secuencial no resuelve la carrera simultánea identificada arriba ni cierra Sprint 10.
