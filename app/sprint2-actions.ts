@@ -94,16 +94,32 @@ export async function savePhilosophyAnswer(form: FormData) {
   const questionIndex = philosophyQuestions.findIndex((item) => item.key === key);
   const answer = clean(form, "answer");
   if (questionIndex < 0 || answer.length < 3 || answer.length > 2000) redirect(`/organizacion/filosofia?q=${encodeURIComponent(key)}&error=invalid`);
+  const expectedRaw = clean(form, "expected_version");
+  const expectedVersion = Number(expectedRaw);
+  if (!/^(0|[1-9]\d*)$/.test(expectedRaw) || !Number.isSafeInteger(expectedVersion)) redirect(`/organizacion/filosofia?q=${encodeURIComponent(key)}&error=stale`);
   const prior = await db.prepare("SELECT id, answer, version FROM philosophy_answers WHERE cycle_id = ? AND question_key = ?").bind(cycle.id, key).first<{ id: string; answer: string; version: number }>();
-  if (Number(clean(form, "expected_version")) !== (prior?.version ?? 0)) redirect(`/organizacion/filosofia?q=${encodeURIComponent(key)}&error=stale`);
+  if (expectedVersion !== (prior?.version ?? 0)) redirect(`/organizacion/filosofia?q=${encodeURIComponent(key)}&error=stale`);
   const id = prior?.id ?? crypto.randomUUID();
-  const writes = [db.prepare("INSERT INTO philosophy_answers (id, cycle_id, question_key, answer, updated_by_user_id) VALUES (?, ?, ?, ?, ?) ON CONFLICT(cycle_id, question_key) DO UPDATE SET answer = excluded.answer, version = philosophy_answers.version + 1, updated_by_user_id = excluded.updated_by_user_id, updated_at = CURRENT_TIMESTAMP")
-    .bind(id, cycle.id, key, answer, actor.user.userId)];
+  const auditId = crypto.randomUUID();
+  // The version check belongs to the write: two sessions can read the same prior version.
+  const answerWriteSql = `INSERT INTO philosophy_answers (id, cycle_id, question_key, answer, updated_by_user_id)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(cycle_id, question_key) DO UPDATE SET
+      answer = excluded.answer, version = philosophy_answers.version + 1,
+      updated_by_user_id = excluded.updated_by_user_id, updated_at = CURRENT_TIMESTAMP
+    WHERE philosophy_answers.version = ?`;
+  const auditWriteSql = `INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1`;
+  const writes = [
+    db.prepare(answerWriteSql).bind(id, cycle.id, key, answer, actor.user.userId, expectedVersion),
+    db.prepare(auditWriteSql).bind(auditId, actor.organizationId!, cycle.id, actor.user.userId, actor.user.email.toLowerCase(),
+      "philosophy.answer_saved", "philosophy_answer", id, JSON.stringify({ key, previous: prior, answer })),
+  ];
   // A changed workshop answer invalidates approval of a statement drafted from it.
-  if (prior?.answer !== answer) writes.push(db.prepare("UPDATE philosophy_statements SET version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE cycle_id = ? AND kind = ?")
-    .bind(cycle.id, philosophyQuestions[questionIndex].group));
-  writes.push(auditStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.answer_saved", "philosophy_answer", id, { key, previous: prior, answer }));
-  await db.batch(writes);
+  if (prior?.answer !== answer) writes.push(db.prepare("UPDATE philosophy_statements SET version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE cycle_id = ? AND kind = ? AND EXISTS (SELECT 1 FROM audit_events WHERE id = ?)")
+    .bind(cycle.id, philosophyQuestions[questionIndex].group, auditId));
+  const [saved] = await db.batch(writes);
+  if (saved.meta.changes !== 1) redirect(`/organizacion/filosofia?q=${encodeURIComponent(key)}&error=stale`);
   await updateProfileProgress(cycle.id, actor.user.userId); refresh();
   redirect(`/organizacion/filosofia?q=${philosophyQuestions[Math.min(questionIndex + 1, philosophyQuestions.length - 1)].key}&saved=1`);
 }
