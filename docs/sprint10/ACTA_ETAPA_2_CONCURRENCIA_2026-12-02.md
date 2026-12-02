@@ -1,0 +1,33 @@
+# Sprint 10 · Etapa 2: escritura concurrente de filosofía
+
+**Corte:** 2 de diciembre de 2026, America/Guayaquil. **Estado:** corrección implementada, probada localmente y desplegada en el Site QA privado v2. La prueba alojada con dos envíos realmente simultáneos sigue `[FALTA]`. Sprint 10 permanece abierto.
+
+## Revalidación anterior al cambio
+
+| Superficie | Estado observado |
+| --- | --- |
+| Fuente principal `09` | `codex/sprint10-qa-entrega` limpio, SHA `94180c26cafc3623d580c86a42bd3dbe8eeff741`, árbol `e95caa5b8b51d1c6d83e5b797c3419bb60c052e3`. GitHub privado: rama Sprint 10 `466d0f59a88f98f9ec1435d6fa2b9daa95faa697`, `main` `696e071fe293d652198682c0fa4fc10ef90cf1cf`. |
+| Referencia comercial `10` | `main` limpio, SHA `28f81a91a36c90667b6b597e041037b54f46fb26`, árbol `20529f9133bb1eaa4f4216fb0503c956c0441b3c`. |
+| Site comercial | Proyecto `appgprj_6abc6d91fa28819199f0ffb91eaa5a00`, v38, acceso `custom` revisión 8, D1 `DB` con 42 tablas. Se conservan los accesos preexistentes conforme a la decisión de Francisco; no se modificó este Site. |
+| Site QA de decisiones | Proyecto `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v1, acceso `custom` revisión 1: propietario y los dos visitantes nominales autorizados, sin grupos; D1 `DB` con 44 tablas. La fuente QA `16` estaba limpia en SHA `66e7860746efad7a93b3f2f7190c61a8ee6127dc`, árbol `10ecbe391d88b0280c6a39609ce1efde1485a88b`. |
+| D1 QA antes del cambio | Una respuesta `mission_who` versión 2, escrita por `helenitaarevalo235@gmail.com`; tres miembros activos vinculados. `approvals`, `planning_baselines` y `followup_period_events` con cero filas. |
+
+## Defecto y corrección
+
+El formulario secuencial obsoleto del 30 nov había sido rechazado, pero `savePhilosophyAnswer` comprobaba `expected_version` **antes** de escribir. Dos peticiones podían leer la misma versión y luego ambas ejecutar el `UPSERT`, perdiendo una actualización. La fuente principal ahora exige la versión esperada en el propio `UPSERT` de SQLite. Dentro de un `D1Database.batch()` ordenado y transaccional, la auditoría se inserta solo cuando la escritura cambió una fila; la invalidación de un enunciado derivado depende de ese evento. Si no cambió la fila, el servidor devuelve `error=stale` y no genera auditoría ni invalidación. También rechaza una versión oculta ausente, mal formada o fuera del rango seguro de enteros.
+
+La [documentación oficial de D1](https://developers.cloudflare.com/d1/worker-api/d1-database/) indica que `batch()` ejecuta las sentencias en orden en una transacción. Su [guía de actualizaciones atómicas](https://developers.cloudflare.com/d1/best-practices/query-d1/#conditional-atomic-updates-update--where--returning) identifica la carrera entre una lectura y una escritura separadas. Este cambio aplica la condición a la escritura; el ensayo alojado específico sigue pendiente.
+
+## Validación y publicación QA
+
+- `tests/sprint10_philosophy_concurrency.py`: **2/2** casos con dos conexiones SQLite que leen la misma versión antes de competir. Tanto en creación como en edición, solo una escritura avanza la versión y registra auditoría; en edición, solo una invalidación afecta al enunciado.
+- Regresión local: **13/13** pruebas SQLite Sprint 10; **64/64** pruebas Node; `tsc --noEmit -p tsconfig.sprint10-check.json` sin errores; `git diff --check` sin errores. Build Vinext de la fuente QA completó **5/5** fases.
+- Después del despliegue se añadió `tests/sprint10_d1_batch.test.mjs` para resolver un riesgo concreto del uso de `changes()` entre sentencias de `D1Database.batch()`. **1/1** caso pasó contra Miniflare/D1 local: versión vigente = escritura y auditoría; versión obsoleta = cero escrituras y cero auditorías; siguiente versión vigente = escritura y auditoría. El primer intento no arrancó porque el sandbox denegó el puerto loopback; la misma prueba se ejecutó con aprobación del entorno local y pasó. Este archivo de prueba es posterior a la fuente exacta de la v2, por lo que aún no está en su repositorio de fuente QA.
+- Fuente principal enviada a GitHub privado en `codex/sprint10-qa-entrega`: SHA `69d37eeac01384d494a70cf35302c3dc8d1ada5a`, árbol `e9023c0cd376ba6f77ff15de5628b61c58e5dc06`. `main` remoto permaneció en `696e071fe293d652198682c0fa4fc10ef90cf1cf` al revalidar. La fuente QA coincidía archivo por archivo con `09` en el commit base `abee01421acca5cc313eb01e712295b5244022db`, excepto su `hosting.json`; luego se sincronizaron los nueve archivos cambiados hasta `69d37ee`, preservando el ID QA. Comparación posterior: **260 archivos por lado, cero faltantes, cero extras y cero diferencias de contenido** fuera de `hosting.json`.
+- Repositorio de fuente QA: SHA `4d497618904c98bdc93ef8ae59375ca97b52c0c6`, árbol `20740485c78d2794ed7a7f38bb297b8afe4578b9`; el flujo Sites confirmó envío y empaquetó `/private/tmp/anima-sprint10-qa-v2-20261202.tar.gz` (SHA-256 local `9fc6e2c5adba58065b03802bc454b34ea41ac85e6cbfcce190f3a48643989f05`). El archivo contiene `.openai/hosting.json` y `dist/server/index.js`.
+- Versión QA **v2** `appgprj_6b0de6e68e708191a2781e4bb16177b6~appgver_76133086ac5481919e68ae2be23b642a`, fuente SHA QA exacta anterior, archivo registrado por Sites con hash `sha256:203ff2edf91d9128fee410d50f42efdd7d1d966a1dc91a6335181299a1e8d91c`. Despliegue `appgdep_6b109156b6608191be5d009c76d5c1c7` **succeeded** a las 21:45:04 UTC, URL `https://anima-praxis-qa-decisiones-20261130.favilesme.chatgpt.site`, entorno revisión 1.
+- Después del despliegue, Sites conservó acceso `custom` revisión 1 y exactamente el propietario y los dos visitantes autorizados. D1 conservó la respuesta `mission_who` versión 2, los tres miembros activos y cero aprobaciones/líneas base/eventos trimestrales. La cuenta propietaria abrió la ruta de filosofía en v2: la UI mostró **1/10**, el texto existente y la última editora con versión 2. Esto verifica lectura y persistencia, **no** dos escrituras simultáneas alojadas.
+
+## Próximo tramo y límites
+
+El guion de las otras nueve respuestas está en `GUION_NUEVE_RESPUESTAS_QA_2026-12-02.md`, marcado como **borrador**. La dirección y los dos líderes deben acordar sus textos antes de guardarlos en la app. El procedimiento de guardado casi simultáneo está en `ENSAYO_SIMULTANEO_QA_2026-12-02.md`; no se ha ejecutado en Sites. Un consultor nominal distinto de los tres líderes es necesario para las revisiones metodológicas que preceden a la línea base; su cuenta y la autorización para invitarla solo a QA están `[FALTA]`. No se amplió ningún acceso en esta etapa. Aún faltan las restantes familias de planificación, puertas de revisión, votos Sprint 7, aprobación de dirección, seguimiento de un trimestre completo, cierre, reapertura y segundo cierre. No se generó ni ofreció PDF.

@@ -2,6 +2,8 @@
 
 **Estado:** diseño para revisión, originado el 26 de noviembre y actualizado el 30 de noviembre de 2026. Las migraciones y acciones de línea base y cierre están desplegadas solo en Site QA v20, sin eventos registrados; no habilita generación ni descarga. **Ámbito:** una instancia privada por organización, metodología AP-PE-2026.09-MDEP-1.1. Las maquetas de `EJEMPLOS_EXPORTACION_2026-11-26` están marcadas `[SIMULADO PARA PRUEBA]` y no proceden de Sites/D1.
 
+**Actualización del 2 de diciembre:** la instancia QA de decisiones está en v2 con las mismas tablas de línea base y cierre, todavía sin eventos. Esta versión corrigió la carrera de escritura de respuestas de filosofía, no implementó PDF ni cambió la elegibilidad de los dos informes. Ver `ACTA_ETAPA_2_CONCURRENCIA_2026-12-02.md`.
+
 ## Decisiones previas a implementar
 
 1. **Línea base:** decisión de Francisco del 27 de noviembre de 2026: la **dirección del cliente** aprueba la línea base. Se preparó en la rama Sprint 10 un evento expreso `sprint10.planning_baseline.approved`, asociado a una persona nominal con facultad de dirección activa y a un snapshot JSON con huella SHA-256. Está desplegado **solo en QA v20**, aún sin aprobación ensayada; su elegibilidad todavía usa la puerta sintética `sprint7.demo.final` y requiere una auditoría de integridad de versiones y ensayo alojado antes de activarlo para clientes. Esa puerta acredita solo la demostración; nunca sustituye por sí misma la decisión de línea base. Los campos de identidad y encuadre sin aprobación propia se conservan como *registrados*.
