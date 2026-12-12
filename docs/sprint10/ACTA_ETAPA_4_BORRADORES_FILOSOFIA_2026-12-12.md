@@ -1,6 +1,6 @@
 # Sprint 10 · Etapa 4: borradores nominales de misión y visión
 
-**Corte:** 12 de diciembre de 2026, America/Guayaquil. **Ámbito:** Site QA privado y ciclo `[SIMULADO PARA PRUEBA] Plan 2026-2027`. **Dictamen:** las propuestas de las tres personas del Equipo de Alto Nivel se guardaron como revisiones sucesivas de dos enunciados; todavía no consta la elección humana de una pareja final ni la revisión del consultor.
+**Corte:** 12 de diciembre de 2026, America/Guayaquil. **Ámbito:** Site QA privado y ciclo `[SIMULADO PARA PRUEBA] Plan 2026-2027`. **Dictamen:** las propuestas de las tres personas del Equipo de Alto Nivel se guardaron como revisiones sucesivas de dos enunciados. Dirección y líderes eligieron después las versiones vigentes de Helenita para revisión; aún falta la decisión nominal del consultor.
 
 ## Superficies verificadas antes de registrar el resultado
 
@@ -26,7 +26,7 @@ La misión vigente tiene ID `364167a4-caa1-4beb-b6d0-0965009fd7c1`, versión **3
 
 ## Interpretación y siguiente puerta
 
-- Las tres propuestas fueron ejercitadas como **versiones sucesivas**; el último guardado no es una votación ni una decisión de dirección. **[FALTA]** que dirección y líderes elijan expresamente la pareja final o una síntesis, indicando texto exacto de misión y visión.
-- Si eligen las versiones vigentes de Helenita, no es necesario volver a guardarlas; el consultor puede revisar **esas versiones exactas** después de la decisión humana. Si eligen otro texto, un miembro del Equipo de Alto Nivel debe guardarlo y registrar las nuevas versiones antes de la revisión.
+- Las tres propuestas fueron ejercitadas como **versiones sucesivas**; el último guardado por sí solo no era una votación ni una decisión de dirección. **Actualización de decisión humana:** Francisco confirmó en el chat: «Dirección y líderes eligen la misión v3 y la visión v4 de Helenita para revisión del consultor». D1 reconsultada después de esa confirmación muestra exactamente misión ID `364167a4-caa1-4beb-b6d0-0965009fd7c1` v3 y visión ID `df8258a0-251a-4e78-bfbe-72fbe1050762` v4, sin ninguna fila en `approvals`. La selección procede de la declaración humana; las versiones y el estado proceden de D1.
+- No es necesario volver a guardar los dos textos elegidos. El consultor debe leer esas versiones exactas y registrar su propia revisión fundada desde `faviles@animapraxis.org`. Si alguna versión cambia antes de revisar, se detiene el ensayo y se vuelve a confirmar la elección sobre el texto nuevo.
 - La forma actual no almacena una propuesta paralela por persona. Para futuras comparaciones, el equipo debe deliberar fuera de ese formulario y guardar solo el texto acordado; la auditoría mantiene el historial de cambios, pero no sustituye una decisión humana explícita.
 - Aún no se aprobaron misión, visión ni valores. No se modificó el Site comercial ni se ofreció exportación.
