@@ -179,11 +179,24 @@ export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: Source
     try { milestones = JSON.parse(string(plan.milestones_json)); } catch { /* issue below */ }
     const due = Array.isArray(milestones) ? milestones.filter((item) => item && typeof item === "object" &&
       string((item as SourceRow).date) <= bounds.end) : [];
+    const milestoneKey = (item: SourceRow) => canonicalJson([item.date, item.name]);
+    const dueCounts = new Map<string, number>();
+    for (const item of due) {
+      const key = milestoneKey(item as SourceRow);
+      dueCounts.set(key, (dueCounts.get(key) ?? 0) + 1);
+    }
+    const checkCounts = new Map<string, number>();
+    if (Array.isArray(checks)) for (const item of checks) {
+      if (!item || typeof item !== "object") continue;
+      const key = milestoneKey(item as SourceRow);
+      checkCounts.set(key, (checkCounts.get(key) ?? 0) + 1);
+    }
     if (!Array.isArray(checks) || !Array.isArray(milestones) || checks.length !== due.length ||
       checks.some((item) => !item || typeof item !== "object" ||
-        (item as SourceRow).result === "completed" && !string((item as SourceRow).evidence) ||
-        !due.some((milestone) => (milestone as SourceRow).date === (item as SourceRow).date &&
-          (milestone as SourceRow).name === (item as SourceRow).name)))
+        !["completed", "pending"].includes(string((item as SourceRow).result)) ||
+        (item as SourceRow).result === "completed" && !string((item as SourceRow).evidence)) ||
+      dueCounts.size !== checkCounts.size ||
+      [...dueCounts].some(([key, count]) => checkCounts.get(key) !== count))
       issues.push(`[FALTA] Estado o evidencia de hitos de ${label}.`);
     if (!["simulated", "real"].includes(string(current.provenance)))
       issues.push(`[FALTA] Procedencia de ${label}.`);

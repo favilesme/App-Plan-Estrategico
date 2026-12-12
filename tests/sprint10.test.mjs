@@ -150,6 +150,37 @@ test("el corte bloquea medición no numérica, denominador cero y evidencia sint
   assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Evidencia/);
 });
 
+test("el cierre exige una comprobación válida por cada hito exigible", () => {
+  const milestones = [
+    { date: "2027-01-31", name: "[SIMULADO PARA PRUEBA] Hito A" },
+    { date: "2027-02-28", name: "[SIMULADO PARA PRUEBA] Hito B" },
+  ];
+  const rows = {
+    execution_plans: [{ id: "plan", cycle_id: "cycle", objective_id: "objective", version: 1,
+      status: "approved", start_date: "2027-01-01", end_date: "2027-12-31",
+      milestones_json: JSON.stringify(milestones) }],
+    kpi_specs: [{ id: "kpi", objective_id: "objective", version: 1, status: "approved" }],
+    quarterly_followups: [{ id: "follow", cycle_id: "cycle", plan_id: "plan", quarter_key: "2027-Q1",
+      revision: 1, plan_version: 1, kpi_id: "kpi", kpi_version: 1,
+      kpi_rule_json: JSON.stringify({ formula: "Total", target: "10", requires_denominator: 0 }),
+      measurement: "8", progress_note: "[SIMULADO PARA PRUEBA] avance",
+      evidence_json: '[{"type":"note","note":"[SIMULADO PARA PRUEBA] observación"}]',
+      milestone_checks_json: JSON.stringify(milestones.map((item) => ({ ...item, result: "pending", evidence: "" }))),
+      provenance: "simulated" }],
+  };
+  assert.deepEqual(quarterIssues("2027-Q1", cycle, rows), []);
+  const followup = rows.quarterly_followups[0];
+  followup.milestone_checks_json = JSON.stringify([milestones[0], milestones[0]].map((item) =>
+    ({ ...item, result: "pending", evidence: "" })));
+  assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Estado o evidencia de hitos/);
+  followup.milestone_checks_json = JSON.stringify(milestones.map((item) =>
+    ({ ...item, result: "desconocido", evidence: "" })));
+  assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Estado o evidencia de hitos/);
+  followup.milestone_checks_json = JSON.stringify(milestones.map((item) =>
+    ({ ...item, result: "completed", evidence: "" })));
+  assert.match(quarterIssues("2027-Q1", cycle, rows).join(" "), /Estado o evidencia de hitos/);
+});
+
 test("el corte no arrastra planes fuera del período ni evidencias de otro ciclo", () => {
   const rows = { execution_plans: [{ id: "future", status: "approved", start_date: "2027-07-01",
     end_date: "2027-12-31" }], quarterly_followups: [] };
