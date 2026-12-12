@@ -1,6 +1,6 @@
 # Sprint 10 · Etapa 3: nueve respuestas de filosofía en QA
 
-**Corte:** 12 de diciembre de 2026, America/Guayaquil. **Ámbito:** Site QA privado, organización y ciclo `[SIMULADO PARA PRUEBA]`. **Dictamen:** captura nominal y coincidencia textual de las nueve respuestas verificadas en D1; el acuerdo humano previo no quedó documentado expresamente y las declaraciones de misión/visión siguen sin crear ni aprobar.
+**Corte:** 12 de diciembre de 2026, America/Guayaquil. **Ámbito:** Site QA privado, organización y ciclo `[SIMULADO PARA PRUEBA]`. **Dictamen:** captura nominal y coincidencia textual de las nueve respuestas verificadas en D1; Francisco confirmó el acuerdo humano previo en el chat, mientras que las declaraciones de misión/visión siguen sin crear ni aprobar.
 
 ## Estado de superficies antes de redactar
 
@@ -10,7 +10,7 @@
 
 ## Procedencia y verificación
 
-Francisco informó: «los nueve textos se usaron tal como aparecen en el guion y fueron ingresados por los líderes». Esta es una **declaración del usuario** sobre la ejecución. La lectura de D1 confirmó de forma independiente diez filas en `philosophy_answers`: `mission_who` conserva texto y versión **3** del ensayo anterior, y las otras nueve son nuevas, cada una en versión **1**. La comparación exacta, carácter por carácter, de estas nueve filas con `GUION_NUEVE_RESPUESTAS_QA_2026-12-02.md` dio **9/9 coincidencias**. Todas empiezan con `[SIMULADO PARA PRUEBA]`.
+Francisco informó: «los nueve textos se usaron tal como aparecen en el guion y fueron ingresados por los líderes». Ante una pregunta específica, confirmó después: «Si hubo acuerdo previo», referido al acuerdo de dirección y ambos líderes sobre esos nueve textos antes de ingresarlos. Ambas afirmaciones son **declaraciones del usuario**; el acuerdo humano no se infiere de D1. La lectura de D1 confirmó de forma independiente diez filas en `philosophy_answers`: `mission_who` conserva texto y versión **3** del ensayo anterior, y las otras nueve son nuevas, cada una en versión **1**. La comparación exacta, carácter por carácter, de estas nueve filas con `GUION_NUEVE_RESPUESTAS_QA_2026-12-02.md` dio **9/9 coincidencias**. Todas empiezan con `[SIMULADO PARA PRUEBA]`.
 
 | Clave | ID de respuesta | Autor nominal vinculado | Hora local de guardado |
 | --- | --- | --- | --- |
@@ -28,6 +28,6 @@ Las nueve filas tienen un evento `philosophy.answer_saved` correspondiente, con 
 
 ## Límite y siguiente puerta
 
-- **[FALTA] constancia expresa de que dirección y ambos líderes acordaron los nueve textos antes de guardarlos.** La coincidencia entre guion y D1 demuestra qué se registró, pero no acredita por sí sola el acuerdo humano indicado por el campo de la interfaz.
+- El acuerdo previo de dirección y ambos líderes quedó **confirmado por Francisco en el chat**. Esta constancia identifica la fuente humana de la decisión; D1 acredita por separado texto, autor y versión de cada guardado.
 - El guion de 2 de diciembre menciona `mission_who` versión 2 como condición histórica; el ensayo de 12 de diciembre la llevó a versión 3 sin cambiar su texto. La presente verificación toma la versión 3 como vigente.
 - **10/10 respuestas no equivale a filosofía aprobada.** Antes de avanzar la puerta de esta sección, el equipo debe redactar los enunciados de misión y visión, incorporar valores y conductas, y obtener revisión nominal del consultor. La cuenta y autorización para invitar al consultor solo a QA siguen `[FALTA]`.
