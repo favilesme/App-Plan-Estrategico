@@ -19,3 +19,7 @@
 ## Límite y siguiente paso
 
 El rol interno y la admisión al Site son controles distintos. El alta nominal no aprueba por sí sola la filosofía ni demuestra que el consultor haya entrado. Francisco debe iniciar sesión con `faviles@animapraxis.org` en el Site QA; entonces se comprobarán la vinculación, la vista de consultor y una revisión metodológica sobre borradores sintéticos. Esta cuenta pertenece a Francisco, igual que la cuenta propietaria: el ensayo separa **identidades de acceso y facultades**, pero no constituye independencia entre personas.
+
+## Actualización posterior: ingreso confirmado
+
+Francisco informó que el consultor ingresó. En la relectura de D1 del 12 de diciembre a las 18:58 UTC, el mismo miembro `b8bd3157-6c01-4cf3-82b8-1574a6b415c3` conservaba `role=consultant`, `status=active`, `is_leader=0` e `is_director=0`, y ahora tenía un `auth_user_id` no vacío. El Site QA seguía en v2 con los mismos cuatro usuarios permitidos; el Site comercial seguía en v38, acceso revisión 8, D1 con 42 tablas y la misma audiencia. La vinculación demuestra ingreso autenticado de esta cuenta al flujo de la app. `philosophy_statements` continuaba con cero filas y no había evento de auditoría cuyo actor fuera `faviles@animapraxis.org`: **[FALTA]** observar la vista de consultor y una revisión metodológica efectiva desde esa sesión. La necesidad de ingreso indicada en el párrafo anterior quedó satisfecha; las pruebas de facultades siguen pendientes.
