@@ -31,6 +31,11 @@ function auditStatement(db: D1Database, organizationId: string, cycleId: string,
     .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId, actor.user.email.toLowerCase(), eventType, subjectType, subjectId, JSON.stringify(payload));
 }
 
+function auditChangedStatement(db: D1Database, organizationId: string, cycleId: string, actor: NonNullable<Awaited<ReturnType<typeof getActor>>>, eventType: string, subjectType: string, subjectId: string, payload: unknown) {
+  return db.prepare("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1")
+    .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId, actor.user.email.toLowerCase(), eventType, subjectType, subjectId, JSON.stringify(payload));
+}
+
 async function updateProfileProgress(cycleId: string, actorUserId: string) {
   const [profile, answers, statements, values, valueReviews] = await Promise.all([
     getProjectProfile(cycleId), getPhilosophyAnswers(cycleId), getPhilosophyStatements(cycleId), getValueBehaviors(cycleId), getValueReviewRecords(cycleId),
@@ -170,16 +175,18 @@ export async function saveValueBehavior(form: FormData) {
   if (name.length < 2 || name.length > 120 || behavior.length < 10 || behavior.length > 1500 || (!mission && !vision) || mission.length > 500 || vision.length > 500) redirect("/organizacion/filosofia?error=invalid");
   const prior = await db.prepare("SELECT * FROM value_behaviors WHERE id = ? AND cycle_id = ?").bind(id, cycle.id).first();
   if (clean(form, "id") && !prior) redirect("/organizacion/filosofia?error=missing");
-  if (Number(clean(form, "expected_version")) !== Number(prior?.version ?? 0)) redirect(`/organizacion/filosofia?editValue=${encodeURIComponent(id)}&error=stale#valores`);
+  const expectedRaw = clean(form, "expected_version"), expectedVersion = Number(expectedRaw);
+  if (!/^(0|[1-9]\d*)$/.test(expectedRaw) || !Number.isSafeInteger(expectedVersion) || expectedVersion !== (prior?.version ?? 0)) redirect(`/organizacion/filosofia?editValue=${encodeURIComponent(id)}&error=stale#valores`);
   if (prior && prior.value_name === name && prior.behavior === behavior && (prior.mission_link ?? "") === mission && (prior.vision_link ?? "") === vision) {
     redirect(`/organizacion/filosofia?editValue=${encodeURIComponent(id)}&saved=1#valores`);
   }
   const change = prior
-    ? db.prepare("UPDATE value_behaviors SET value_name = ?, behavior = ?, mission_link = ?, vision_link = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ?")
-      .bind(name, behavior, mission || null, vision || null, actor.user.userId, id, cycle.id)
+    ? db.prepare("UPDATE value_behaviors SET value_name = ?, behavior = ?, mission_link = ?, vision_link = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ?")
+      .bind(name, behavior, mission || null, vision || null, actor.user.userId, id, cycle.id, expectedVersion)
     : db.prepare("INSERT INTO value_behaviors (id, cycle_id, value_name, behavior, mission_link, vision_link, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?)")
       .bind(id, cycle.id, name, behavior, mission || null, vision || null, actor.user.userId);
-  await db.batch([change, auditStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.value_saved", "value_behavior", id, { previous: prior, current: { name, behavior, mission, vision } })]);
+  const [saved] = await db.batch([change, auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.value_saved", "value_behavior", id, { previous: prior, current: { name, behavior, mission, vision } })]);
+  if (saved.meta.changes !== 1) redirect(`/organizacion/filosofia?editValue=${encodeURIComponent(id)}&error=stale#valores`);
   await updateProfileProgress(cycle.id, actor.user.userId); refresh(); redirect("/organizacion/filosofia?saved=1#valores");
 }
 
@@ -211,12 +218,15 @@ export async function saveDiagnosticInput(form: FormData) {
   if (!allowedAreas.includes(area) || !allowedClasses.includes(classification) || !allowedSources.includes(sourceType) || statement.length < 5 || statement.length > 3000 || sourceDetail.length > 1000 || period.length > 120 || (classification === "dato" && (!sourceDetail || sourceType === "sin_fuente"))) redirect("/diagnostico?error=invalid");
   const prior = await db.prepare("SELECT * FROM diagnostic_inputs WHERE id = ? AND cycle_id = ?").bind(id, cycle.id).first();
   if (clean(form, "id") && !prior) redirect("/diagnostico?error=missing");
+  const expectedRaw = clean(form, "expected_version"), expectedVersion = Number(expectedRaw);
+  if (!/^(0|[1-9]\d*)$/.test(expectedRaw) || !Number.isSafeInteger(expectedVersion) || expectedVersion !== (prior?.version ?? 0)) redirect(`/diagnostico?area=${encodeURIComponent(area)}&edit=${encodeURIComponent(id)}&error=stale`);
   const change = prior
-    ? db.prepare("UPDATE diagnostic_inputs SET area = ?, classification = ?, statement = ?, source_type = ?, source_detail = ?, period = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ?")
-      .bind(area, classification, statement, sourceType, sourceDetail, period, actor.user.userId, id, cycle.id)
+    ? db.prepare("UPDATE diagnostic_inputs SET area = ?, classification = ?, statement = ?, source_type = ?, source_detail = ?, period = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ?")
+      .bind(area, classification, statement, sourceType, sourceDetail, period, actor.user.userId, id, cycle.id, expectedVersion)
     : db.prepare("INSERT INTO diagnostic_inputs (id, cycle_id, area, classification, statement, source_type, source_detail, period, created_by_user_id, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(id, cycle.id, area, classification, statement, sourceType, sourceDetail, period, actor.user.userId, actor.user.userId);
-  await db.batch([change, auditStatement(db, actor.organizationId!, cycle.id, actor, "diagnostic.input_saved", "diagnostic_input", id, { previous: prior, current: { area, classification, statement, sourceType, sourceDetail, period } })]);
+  const [saved] = await db.batch([change, auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "diagnostic.input_saved", "diagnostic_input", id, { previous: prior, current: { area, classification, statement, sourceType, sourceDetail, period } })]);
+  if (saved.meta.changes !== 1) redirect(`/diagnostico?area=${encodeURIComponent(area)}&edit=${encodeURIComponent(id)}&error=stale`);
   await updateDiagnosticProgress(cycle.id, actor.user.userId); refresh(); redirect("/diagnostico?saved=1");
 }
 
