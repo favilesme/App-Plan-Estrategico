@@ -279,16 +279,35 @@ export async function freezeFodaSet(form: FormData) {
   const snapshot = { setId: set.id, version: set.version, revision: set.revision, diagnosticSubject: diagnosticKey,
     factors: frozenFactors.map((factor) => ({ ...factor, evidence: evidence.filter((item) => item.factor_id === factor.id) })),
     validation: q.current, consultantReview: review ?? null };
-  const result = await db.prepare("UPDATE foda_sets SET status = 'frozen', frozen_at = CURRENT_TIMESTAMP, frozen_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'draft' AND revision = ?")
-    .bind(actor.user.userId, set.id, set.revision).run();
-  if (result.meta.changes !== 1) redirect(`${path}?error=stale`);
-  await db.batch([
-    db.prepare("UPDATE foda_factors SET status = 'approved' WHERE set_id = ? AND status = 'proposed'").bind(set.id),
-    db.prepare("INSERT INTO foda_set_snapshots (id, set_id, version, snapshot_json, validation_ids_json, consultant_approval_id, methodology_version, frozen_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(snapshotId, set.id, set.version, JSON.stringify(snapshot), JSON.stringify(q.current.map((item) => item.id)), review?.id ?? null, METHODOLOGY_VERSION, actor.user.userId),
-    audit(db, actor, cycle.id, "foda.list_frozen", "foda_set", set.id,
-      { version: set.version, revision: set.revision, snapshotId, factors: frozenFactors.filter((item) => item.status === "approved").map((item) => `${item.code}:v${item.version}`), validationIds: q.current.map((item) => item.id), consultantReviewId: review?.id ?? null }),
-  ]);
+  const frozenPayload = { version: set.version, revision: set.revision, snapshotId,
+    factors: frozenFactors.filter((item) => item.status === "approved").map((item) => `${item.code}:v${item.version}`),
+    validationIds: q.current.map((item) => item.id), consultantReviewId: review?.id ?? null };
+  let frozen: D1Result[];
+  try {
+    frozen = await db.batch([
+      db.prepare("UPDATE foda_sets SET status = 'frozen', frozen_at = CURRENT_TIMESTAMP, frozen_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'draft' AND revision = ? AND version = ?")
+        .bind(actor.user.userId, set.id, set.revision, set.version),
+      db.prepare(`INSERT INTO foda_set_snapshots (id, set_id, version, snapshot_json, validation_ids_json,
+        consultant_approval_id, methodology_version, frozen_by_user_id)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS
+          (SELECT 1 FROM foda_sets WHERE id = ? AND status = 'frozen' AND revision = ? AND version = ?)`)
+        .bind(snapshotId, set.id, set.version, JSON.stringify(snapshot), JSON.stringify(q.current.map((item) => item.id)),
+          review?.id ?? null, METHODOLOGY_VERSION, actor.user.userId, set.id, set.revision, set.version),
+      db.prepare("UPDATE foda_factors SET status = 'approved' WHERE set_id = ? AND status = 'proposed' AND EXISTS (SELECT 1 FROM foda_set_snapshots WHERE id = ?)")
+        .bind(set.id, snapshotId),
+      db.prepare(`INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email,
+        event_type, subject_type, subject_id, payload_json)
+        SELECT ?, ?, ?, ?, ?, 'foda.list_frozen', 'foda_set', ?, ?
+        WHERE EXISTS (SELECT 1 FROM foda_set_snapshots WHERE id = ?)`)
+        .bind(crypto.randomUUID(), actor.organizationId, cycle.id, actor.user.userId,
+          actor.user.email.toLowerCase(), set.id, JSON.stringify(frozenPayload), snapshotId),
+    ]);
+  } catch (error) {
+    if (/UNIQUE constraint/.test(String(error))) redirect(`${path}?error=stale`);
+    throw error;
+  }
+  if (frozen[0].meta.changes !== 1 || frozen[1].meta.changes !== 1 || frozen[3].meta.changes !== 1)
+    redirect(`${path}?error=stale`);
   await updateProgress(cycle.id, actor.user.userId); refresh(); redirect(`${path}?frozen=1`);
 }
 
@@ -302,14 +321,24 @@ export async function reopenFodaSet(form: FormData) {
   if (reason.length < 10 || reason.length > 1500) redirect(`${path}?error=invalid`);
   const relatedRequests = await db.prepare("SELECT id FROM foda_change_requests WHERE set_id = ? AND set_version = ? ORDER BY created_at")
     .bind(set.id, set.version).all<{ id: string }>();
-  await db.batch([
+  const reopened = await db.batch([
     db.prepare("UPDATE foda_sets SET version = version + 1, revision = 0, status = 'draft', frozen_at = NULL, frozen_by_user_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'frozen' AND version = ?")
       .bind(set.id, set.version),
-    db.prepare("UPDATE foda_factors SET status = 'proposed' WHERE set_id = ? AND status = 'approved'").bind(set.id),
-    audit(db, actor, cycle.id, "foda.list_reopened", "foda_set", set.id,
-      { previousVersion: set.version, newVersion: set.version + 1, reason,
-        correctionRequestIds: relatedRequests.results?.map((item) => item.id) ?? [] }),
+    db.prepare("UPDATE foda_factors SET status = 'proposed' WHERE set_id = ? AND status = 'approved' AND EXISTS (SELECT 1 FROM foda_sets WHERE id = ? AND status = 'draft' AND version = ? AND revision = 0)")
+      .bind(set.id, set.id, set.version + 1),
+    db.prepare(`INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email,
+      event_type, subject_type, subject_id, payload_json)
+      SELECT ?, ?, ?, ?, ?, 'foda.list_reopened', 'foda_set', ?, ?
+      WHERE EXISTS (SELECT 1 FROM foda_sets WHERE id = ? AND status = 'draft' AND version = ? AND revision = 0)
+        AND NOT EXISTS (SELECT 1 FROM audit_events WHERE event_type = 'foda.list_reopened'
+          AND subject_id = ? AND json_extract(payload_json, '$.newVersion') = ?)`)
+      .bind(crypto.randomUUID(), actor.organizationId, cycle.id, actor.user.userId,
+        actor.user.email.toLowerCase(), set.id,
+        JSON.stringify({ previousVersion: set.version, newVersion: set.version + 1, reason,
+          correctionRequestIds: relatedRequests.results?.map((item) => item.id) ?? [] }),
+        set.id, set.version + 1, set.id, set.version + 1),
   ]);
+  if (reopened[0].meta.changes !== 1 || reopened[2].meta.changes !== 1) redirect(`${path}?error=stale`);
   await db.prepare("UPDATE module_progress SET status = 'in_progress', percent = 0, summary = ?, approved_by_user_id = NULL, approved_at = NULL, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE cycle_id = ? AND module_slug = 'foda'")
     .bind(`Lista FODA v${set.version + 1} reabierta; matriz pendiente`, actor.user.userId, cycle.id).run();
   await updateProgress(cycle.id, actor.user.userId); refresh(); redirect(`${path}?reopened=1`);
