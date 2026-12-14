@@ -1,0 +1,40 @@
+# Sprint 10 · Manual breve por rol para el piloto
+
+**Versión:** borrador de formación, 26 de noviembre de 2026. Aplicar en instancia ficticia marcada `[SIMULADO PARA PRUEBA]`; no usarlo como constancia de entrega a clientes. Las facultades efectivas se verifican en cada Site y D1.
+
+## Antes de entrar
+
+El propietario comparte el **Site privado** con cada cuenta nominal y registra por separado al integrante en **Equipo de Alto Nivel** con el mismo correo. Una invitación de Sites no asigna un rol interno; un miembro interno sin acceso a Sites tampoco puede entrar. Cada persona inicia sesión con su propia cuenta ChatGPT. No intercambiar sesiones ni credenciales. El propietario verifica que la D1 está vacía antes de crear la única organización de esa instancia.
+
+## Cliente propietario
+
+1. En **Información de la empresa**, registrar nombre, sector, ciclo, fechas y si será director. Completar alcance, calendario, fuentes y equipo. No completar con inferencias un campo `[FALTA]`.
+2. Invitar al director y líderes nominales en Sites y luego en el equipo. Para validar se necesitan al menos tres líderes activos, incluido el director, en las puertas que exigen quórum.
+3. Conducir las etapas desde filosofía hasta presupuesto y CMI. Verificar dependencias y estados en portada; 100% de captura no significa estrategia aprobada ni resultados empresariales.
+4. Revisar accesos, copias y costes de IA de su propia cuenta. La IA sugiere borradores; el equipo/consultor revisa y dirección decide.
+
+## Administrador del Equipo de Alto Nivel
+
+Puede gestionar líderes y observadores dentro de los permisos de la app. Coordina participantes, verifica correos y estado activo, y reúne evidencia y fuentes. No se adjudica facultad de dirección por ser administrador. La modificación de membresía y la ampliación de acceso al Site son controles distintos; el propietario conserva la política externa de Sites.
+
+## Líder y director
+
+El líder registra insumos, valida la versión exacta que muestra cada puerta y corrige cambios solicitados. En FODA comprueba evidencia de factores y cruces; en MDEP justifica `Pᵢ`, afinidades y viabilidad, sin cambiar puntajes FODA. En Sprint 8 el líder designado registra seguimientos y observaciones anuales; cada corrección crea revisión y exige motivo. Si aparece conflicto de versión, recarga y concilia explícitamente; no reenvía un formulario antiguo.
+
+Cuando se ensaye el flujo candidato de Sprint 10, un trimestre cerrado dejará de admitir nuevas revisiones de seguimiento. El líder solicita a dirección una reapertura motivada si identifica un dato indispensable ausente; después registra la corrección y dirección vuelve a revisar el cierre. La decisión y el histórico anterior permanecen visibles.
+
+El director ejerce las decisiones reservadas: dirección MDEP, aprobaciones finales de objetivos/iniciativas y conjunto de planes/KPI, y aprobación o reapertura de la revisión anual. Francisco decidió el 27 de noviembre de 2026 que dirección aprueba la línea base de planificación, confirma el cierre trimestral preparado por el líder y puede reabrir el período si falta un dato indispensable. La regla de diseño propuesta deja abierto el trimestre cuando el dato falta antes del cierre; si la omisión aparece después, registra motivo y emite una nueva revisión sin borrar el histórico. Comprueba el fundamento y las fuentes antes de decidir. Una decisión propuesta, una observación del consultor o una captura de informe no aprueban nada. Los eventos de línea base, cierre y reapertura están desplegados **solo en Sites QA** como candidatos a validar; las tablas alojadas siguen sin eventos y el flujo no está validado para clientes.
+
+## Consultor Francisco o consultor designado
+
+Revisa método y trazabilidad donde la app lo exige: filosofía, diagnóstico, FODA, prioridades/afinidades/notas MDEP, objetivos, iniciativas y conjunto Sprint 7. Puede aportar observaciones a un borrador anual y leer el informe ejecutivo si su membresía está activa. La revisión del consultor no sustituye la decisión del director. Antes de registrar una revisión, verificar que la versión, el ciclo y el nombre de la organización corresponden a la invitación nominal recibida.
+
+## Observador
+
+Puede leer lo permitido por su rol, incluidos seguimientos cuando corresponda; no puede editar, aprobar ni abrir el informe ejecutivo de dirección/consultor. Ante una denegación, consultar al propietario. No pedir una cuenta de mayor privilegio solo para evitar la prueba de permisos.
+
+## Lectura de estados y ayuda
+
+`Dato registrado` indica captura; `Cálculo` indica regla aplicada; `Interpretación` es juicio; `Borrador` y `Propuesta` esperan decisión; `Aprobado` exige puerta y versión; `Decisión humana` identifica al responsable. `[FALTA]` significa información indispensable ausente. Todo dato del ensayo debe contener `[SIMULADO PARA PRUEBA]`. En KPI, meta y tolerancia son definiciones; medición y clasificación pertenecen al seguimiento. En presupuesto, importe previsto no es gasto real. Los cortes históricos del informe Sprint 9 son lectura congelada, no PDF ni nueva aprobación.
+
+Si hay error, registrar pantalla, operación, hora local, rol, ciclo y versión sin incluir credenciales ni datos privados. No repetir una aprobación o cambio de acceso hasta comprobar si la operación anterior se guardó.

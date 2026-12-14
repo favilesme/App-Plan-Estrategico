@@ -2,7 +2,7 @@
 
 Archivos fuente de la Aplicacion de Plan Estrategico creada en Sites.
 
-Aplicación privada de planificación estratégica de Anima Praxis. Este repositorio conserva el código fuente; cada instalación del Site mantiene sus propios usuarios, datos y configuración de entorno. El Site publicado contiene objetivos e iniciativas aprobados y permite registrar borradores de ejecución, KPI, presupuesto y CMI. Los datos del cliente y la aprobación de Sprint 7 siguen pendientes. Consulte `SPRINT_7_ALCANCE_Y_CONTROLES.md` para el alcance exacto.
+Aplicación privada de planificación estratégica de Anima Praxis. Este repositorio conserva el código fuente; cada instalación del Site debe mantener sus propios usuarios, datos y configuración. El piloto comercial sintético estaba en v38 al iniciar Sprint 10 el 26 de noviembre de 2026; los Sprints 7–9 están cerrados solo para ese piloto. Hay seguimiento e informe web con cortes históricos, pero no hay exportación PDF/Word ni entrega de cliente verificada. Consulte `docs/sprint10/QA_Y_DICTAMEN_INICIAL.md` para el estado vigente de este trabajo.
 
 ## Estructura
 
@@ -35,25 +35,18 @@ export SITE_OWNER_EMAIL=seedy@sites.test
 npm run build
 ```
 
-Para una base D1 local nueva, aplicar las migraciones una sola vez y en orden:
+Para una base D1 local **nueva**, aplicar todas las migraciones una sola vez y en orden. La rama Sprint 10 incorpora las migraciones candidatas `0013` de líneas base y `0014` de decisiones trimestrales; no repetir este bucle sobre una D1 que ya tenga tablas:
 
 ```sh
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_loose_moon_knight.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_careful_skaar.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_careless_george_stacy.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0003_nebulous_medusa.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0004_grey_jean_grey.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0005_dark_silvermane.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0006_greedy_eternals.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0007_unique_blob.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0008_round_union_jack.sql
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0009_tiny_shocker.sql
+for migration in drizzle/[0-9][0-9][0-9][0-9]_*.sql; do
+  node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file "$migration" || exit 1
+done
 npm run dev
 ```
 
 Abrir la dirección local que muestra Vite y entrar por `/signin-with-chatgpt?return_to=/`. El modo portable simula la identidad `seedy@sites.test` **solo en desarrollo local**. Si se usa otro correo de prueba, ponerlo también en `SITE_OWNER_EMAIL`. No usar información empresarial real en la base de prueba.
 
-`npm run build` verifica que el Worker pueda generarse; `npm run test:foda`, `npm run test:mdep`, `npm run test:sprint6` y `npm run test:sprint7` comprueban las reglas metodológicas. `npm run lint` ejecuta el análisis estático. El archivo `.env.example` enumera los nombres de variables; el ejemplo no carga variables automáticamente. Para desarrollo local, exportar `OPENAI_API_KEY` en el shell si se quiere probar la propuesta IA. Para producción, configurar `SITE_OWNER_EMAIL` y el secreto `OPENAI_API_KEY` en las variables del Site, sin guardar valores en Git.
+`npm run build` verifica que el Worker pueda generarse; `node --experimental-strip-types --test tests/*.test.mjs` y `python3 -m unittest tests/sprint8_concurrency.py tests/sprint10_sources.py tests/sprint10_baseline_concurrency.py tests/sprint10_period_concurrency.py` ejecutan la regresión actual. `npm run lint` ejecuta el análisis estático. El archivo `.env.example` enumera nombres de variables; no carga valores automáticamente. Para desarrollo local, exportar `OPENAI_API_KEY` en el shell si se quiere probar la propuesta IA. Para un Site, configurar `SITE_OWNER_EMAIL` y el secreto `OPENAI_API_KEY` en las variables de esa instancia, sin guardar valores en Git.
 
 La generación IA se solicita cruce por cruce y consume el proyecto OpenAI del propietario. Su nota se guarda separada de la decisión final del equipo. Cada cruce requiere una sugerencia IA registrada antes de la calificación final. Si falta la clave o falla el servicio, el cruce queda pendiente hasta restablecerlo.
 
@@ -74,4 +67,4 @@ Sites mantiene además su propio repositorio de origen para generar las versione
 
 ## Seguridad del repositorio
 
-`.gitignore` excluye dependencias, builds, bases locales, cachés, logs y archivos de entorno. No añadir tokens, claves, credenciales, respaldos con datos empresariales ni exportaciones D1/R2. El repositorio de GitHub indicado es actualmente público; conservar allí solo código y documentación aptos para ese nivel de visibilidad.
+`.gitignore` excluye dependencias, builds, bases locales, cachés, logs y archivos de entorno. No añadir tokens, claves, credenciales, respaldos con datos empresariales ni exportaciones D1/R2. El repositorio de GitHub indicado se comprobó **privado** el 26 de noviembre de 2026. Verificar su visibilidad antes de cada respaldo; conservar allí solo código y documentación sin secretos ni datos de cliente.

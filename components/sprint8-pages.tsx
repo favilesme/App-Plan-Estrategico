@@ -5,6 +5,7 @@ import { saveQuarterlyFollowup, saveAnnualReview, approveAnnualReview, reopenAnn
 import { chatGPTSignInPath } from "@/app/chatgpt-auth";
 import { AccessNotice } from "@/components/access-notice";
 import { AppShell } from "@/components/app-shell";
+import { getD1 } from "@/db";
 import { canRead, getActor } from "@/lib/authz";
 import { getCurrentCycle, getMembers } from "@/lib/workspace";
 import { getExecutionPlans, getKpiSpecs, type ExecutionPlan, type KpiSpec } from "@/lib/sprint7";
@@ -119,7 +120,10 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
   const { cycle, plans, kpis, followups, initiatives, members, evidence, approved, canEdit } = data;
   const available = cycle ? quarters(cycle.start_date, cycle.end_date) : [];
   const selected = available.includes(query.quarter ?? "") ? query.quarter! : available[0];
-  return <AppShell active="seguimiento"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  const periodEvent = cycle && selected ? await getD1().prepare("SELECT revision, status, created_at FROM followup_period_events WHERE cycle_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 1")
+    .bind(cycle.id, selected).first<{ revision: number; status: string; created_at: string }>() : null;
+  const periodClosed = periodEvent?.status === "closed";
+  return <AppShell active="seguimiento"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/kpis" className="text-sm font-semibold underline">← KPI aprobados</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 8 · Ensayo</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Seguimiento trimestral</h1>
@@ -129,6 +133,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
     {!approved && <section className={card}>[FALTA] Cierre aprobado de planes y KPI para este ciclo.</section>}
     {cycle && <form method="get" className={card}><label className="text-sm font-semibold">Trimestre<select name="quarter" defaultValue={selected} className={input}>
       {available.map((key) => <option key={key} value={key}>{key}</option>)}</select></label><button className={`${button} mt-3`}>Ver período</button></form>}
+    {periodEvent && <p role="status" className="rounded-lg bg-[#FAF8F4] p-3 text-sm">Período {periodClosed ? "cerrado por dirección" : "reabierto para corrección"} · evento v{periodEvent.revision} · {periodEvent.created_at} UTC. {periodClosed ? "El histórico se conserva y no se admiten nuevas revisiones hasta la reapertura." : "El líder puede preparar la corrección."} {(data.actor.role === "owner" || data.actor.role === "consultant" || data.isDirector) && <Link href={`/modulos/exportaciones?quarter=${encodeURIComponent(selected)}`} className="font-semibold underline">Ver decisión</Link>}</p>}
     {approved && plans.filter((p) => p.status === "approved").map((plan) => {
       const history = followups.filter((f) => f.plan_id === plan.id && f.quarter_key === selected);
       const current = history[0], spec = kpis.find((k) => k.objective_id === plan.objective_id && k.status === "approved");
@@ -142,7 +147,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
           <strong>Ejecución:</strong> {state ? actionLabels[state.action] : "Pendiente"}</p>
         {spec && <p className="mt-1 text-xs text-[#5A626F]">Meta: {spec.target} · Sentido: {spec.direction} · Límite de atención: {spec.tolerance}. La frecuencia {spec.frequency} no prorratea la meta.</p>}
         {current && <p className="mt-2 text-sm">Último registro v{current.revision} · {current.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "Dato real con archivo"} · {current.created_at}</p>}
-        {canEdit && <details className="mt-4 border-t border-[#E6DFD6] pt-4"><summary className="cursor-pointer font-semibold underline">{current ? "Corregir con nueva revisión" : "Registrar seguimiento"}</summary>
+        {canEdit && !periodClosed && <details className="mt-4 border-t border-[#E6DFD6] pt-4"><summary className="cursor-pointer font-semibold underline">{current ? "Corregir con nueva revisión" : "Registrar seguimiento"}</summary>
           <form action={saveQuarterlyFollowup} className="mt-4 grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="plan_id" value={plan.id}/><input type="hidden" name="quarter_key" value={selected}/>
             <input type="hidden" name="expected_revision" value={current?.revision ?? 0}/>
@@ -169,7 +174,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
       </section>;
     })}
     <Link href="/modulos/revision" className="inline-block text-sm font-semibold underline">Revisión estratégica integral →</Link>
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 export async function AnnualReviewPage({ searchParams }: { searchParams: Query }) {
@@ -181,7 +186,7 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
   const history = reviews.filter((r) => r.period_start === selected?.start), current = history[0];
   const currentObservations = observations.filter((o) => o.review_id === current?.id);
   const linked = jsonArray<string>(current?.source_followups_json ?? "[]");
-  return <AppShell active="revision"><main className="mx-auto max-w-5xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="revision"><div className="mx-auto max-w-5xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/seguimiento" className="text-sm font-semibold underline">← Seguimiento trimestral</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 8 · Ensayo</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Revisión estratégica integral</h1>
@@ -235,5 +240,5 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
           {row.summary}{row.correction_reason && <span className="block">Fundamento / reapertura: {row.correction_reason}</span>}</li>)}</ol></details>}
     </section>}
     <p className="text-xs text-[#5A626F]">Gobierno de este ensayo: el director decide y reabre; equipo y consultor pueden registrar observaciones sin voto ni quórum. La reapertura de registros de otros sprints conserva su regla propia. Este ensayo no altera aprobaciones del Sprint 7.</p>
-  </main></AppShell>;
+  </div></AppShell>;
 }

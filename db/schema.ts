@@ -642,3 +642,47 @@ export const annualReviewObservations = sqliteTable("annual_review_observations"
   provenance: text("provenance").notNull(),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [index("idx_annual_observations_review").on(table.reviewId, table.createdAt)]);
+
+// Sprint 10: a director approves an exact, immutable planning snapshot.
+// This event does not itself generate or authorize a downloadable report.
+export const planningBaselines = sqliteTable("planning_baselines", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  version: integer("version").notNull(),
+  priorId: text("prior_id"),
+  snapshotJson: text("snapshot_json").notNull(),
+  snapshotSha256: text("snapshot_sha256").notNull(),
+  manifestJson: text("manifest_json").notNull(),
+  methodologyVersion: text("methodology_version").notNull(),
+  approvedByMemberId: text("approved_by_member_id").notNull().references(() => members.id),
+  approvedByUserId: text("approved_by_user_id").notNull(),
+  rationale: text("rationale").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_planning_baselines_cycle_version").on(table.cycleId, table.version),
+  index("idx_planning_baselines_org_cycle").on(table.organizationId, table.cycleId),
+]);
+
+// Sprint 10: append-only quarter decisions. The closed event contains the
+// exact followup revisions and approved planning baseline for a future report.
+export const followupPeriodEvents = sqliteTable("followup_period_events", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  quarterKey: text("quarter_key").notNull(),
+  revision: integer("revision").notNull(),
+  priorId: text("prior_id"),
+  status: text("status").notNull(),
+  planningBaselineId: text("planning_baseline_id").references(() => planningBaselines.id),
+  sourceFollowupsJson: text("source_followups_json").notNull().default("[]"),
+  snapshotJson: text("snapshot_json").notNull().default("{}"),
+  snapshotSha256: text("snapshot_sha256").notNull().default(""),
+  rationale: text("rationale").notNull(),
+  decidedByMemberId: text("decided_by_member_id").notNull().references(() => members.id),
+  decidedByUserId: text("decided_by_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_followup_period_revision").on(table.cycleId, table.quarterKey, table.revision),
+  index("idx_followup_period_org_cycle").on(table.organizationId, table.cycleId, table.quarterKey),
+]);
