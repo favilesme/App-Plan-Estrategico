@@ -72,3 +72,11 @@ Solo después de completar esos registros aparece «Registrar mi revisión». En
 4. Los tres nuevos textos carecen de la marca literal `[SIMULADO PARA PRUEBA]` dentro del campo, aunque el proyecto y los factores están marcados. Para conservar la procedencia en futuras exportaciones, añadirla al corregir los textos.
 
 La presencia de FA, DO y vulnerabilidad satisface la **completitud estructural** que la app exige para mostrar «Registrar mi revisión», pero no resuelve estos hallazgos de fidelidad. Dirección debería corregirlos antes de los votos, porque cada edición incrementa la revisión de la matriz y deja obsoletos los votos anteriores. Sprint 10 sigue abierto.
+
+## Verificación posterior de las tres correcciones
+
+**Lectura D1:** 14 de diciembre de 2026, después del aviso «Listo revisa». La cuenta de dirección `favilesme@gmail.com` guardó FA v2 (evento `554c2dce-eb50-4d8e-9104-189c4ba94b6`, `2026-12-14 14:14:18` UTC), DO v2 (`7f56a37f-fba1-45e8-b4ac-08150dec4539`, `14:14:39` UTC) y vulnerabilidad D1 v2 (`b229e0e5-fcc2-45f5-afa1-6860f0538000`, `14:15:06` UTC). Los eventos incluyen el contenido previo y la revisión nueva. La matriz pasó a revisión **12**, sigue `draft`, sin votos ni aprobación.
+
+Los tres campos ya incluyen `[SIMULADO PARA PRUEBA]`. FA describe correctamente a F1 como preparación y cierre documentados que **podrían** mitigar el plazo ficticio A1; DO presenta O1 como posibilidad condicionada por la falta de consolidación de D1, sin afirmar demanda ni adjudicación. La vulnerabilidad distingue actas dispersas de ausencia de registros; impacto alto, probabilidad media y capacidad alta permanecen como estimaciones humanas, con una evidencia de D1 vinculada. La app calcula grado **75** y zona **Crítico**. **Las tres correcciones superan esta revisión de contenido y trazabilidad.**
+
+Las observaciones anteriores sobre los fundamentos de **FO y DA** siguen vigentes: esos dos textos aún mencionan demanda de servicios o cambios de mercado que las fichas sintéticas no acreditan. Corregirlos antes de los votos evitaría invalidarlos luego. La completitud técnica de la matriz permite abrir la revisión nominal, pero esta acta no equipara esa puerta con aprobación metodológica. Sprint 10 continúa abierto.
