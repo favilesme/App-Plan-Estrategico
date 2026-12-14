@@ -24,3 +24,18 @@ En ambos registros, `final_score` y `final_rationale` permanecen **nulos**, `fin
 **Criterio parcial superado:** la clave configurada como secreto en QA fue aplicada al despliegue; las dos propuestas sintéticas se generaron, mostraron, persistieron y auditaron como provisionales. Esto acredita ejecución de llamadas IA desde este Site, pero **no acredita el coste facturado, saldo, límites ni titularidad de la cuenta API**; ese control corresponde al propietario desde su cuenta, sin compartir claves.
 
 La dirección y los líderes deben **elegir las dos calificaciones finales** con fundamento y evidencia desde sus sesiones nominales; luego se completan FA/DO, votaciones, revisión del consultor y aprobación de dirección. El asistente no tomará esas decisiones humanas por ellos. Los módulos posteriores, los PDF y la accesibilidad completa aún requieren ensayo. El Site comercial no se modificó y Sprint 10 sigue abierto.
+
+## Actualización posterior: calificaciones finales y consumo reportado
+
+**Consulta D1:** 14 de diciembre de 2026, después de la notificación del usuario. Esta actualización conserva el estado anterior como corte histórico; las afirmaciones de los apartados previos describen el momento de generación de las propuestas.
+
+| Cruce | Decisión guardada en QA | Evidencia de autoría y versión |
+| --- | --- | --- |
+| FO, F1 × O1 | Nota final **3**; fundamento: «[SIMULADO PARA PRUEBA] Los criterios y la recomendación de IA son acertados.»; dos evidencias del par vinculadas. | `foda_cross_scores` `f42f2104-f87e-4769-b395-0bff7d02b2d8`, versión 2, actualizado `2026-12-14 13:35:55` UTC. Evento `foda.cross_scored` `0c2fac63-d15c-468e-a2a0-fc6eb856da1b`, actor `favilesme@gmail.com`. |
+| DA, D1 × A1 | Nota final **9**; mismo fundamento sintético y dos evidencias del par vinculadas. | `foda_cross_scores` `021e520a-10fc-40b7-af74-df5f00288769`, versión 2, actualizado `2026-12-14 13:37:11` UTC. Evento `foda.cross_scored` `7e6d9765-21c3-40f1-b285-8ba646b4a993`, actor `favilesme@gmail.com`. |
+
+**Distinción de autoría:** el usuario informó que dirección y líderes acordaron las notas y actuaron desde sesiones nominales. La D1 acredita **dos guardados realizados por la cuenta de dirección/propietario** `favilesme@gmail.com`; no registra una acción de guardado de `mainesmo1946@gmail.com` ni de `helenitaarevalo235@gmail.com` para estos dos puntajes. Un acuerdo previo entre personas no se puede inferir de esos dos eventos. La matriz está en revisión **4**, `status=draft`; `foda_matrix_votes` y `foda_qualitative_notes` tienen **cero filas**, y no existe aprobación de la matriz. La elección guardada no equivale a voto o aprobación de los líderes.
+
+**Uso de IA:** el propietario informó **1234 tokens** y **USD 0** por el ensayo. Es un dato aportado por el usuario, no una lectura independiente de la cuenta API, de sus cargos o de su saldo; `[FALTA]` un comprobante de uso/coste del período si se requiere cerrar ese criterio con evidencia de cuenta. D1 acredita las dos propuestas y el modelo registrado, pero no almacena aquí el coste facturado.
+
+**Siguiente puerta:** completar las interpretaciones humanas FA y DO, después los votos nominales de los tres líderes, la revisión del consultor y la decisión de dirección. Mantener separadas propuesta IA, nota final, voto, revisión y aprobación. Sprint 10 sigue abierto. El usuario autorizó expresamente publicar **esta acta** en GitHub; esa autorización no incluye el Site comercial.
