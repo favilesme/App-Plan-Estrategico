@@ -1,6 +1,6 @@
 # Sprint 10 · Antecedente verificable de propuesta IA en Site comercial
 
-**Consulta:** 13 de diciembre de 2026, America/Guayaquil. **Propósito:** delimitar la aclaración de Francisco sobre una prueba de propuesta IA realizada previamente en el Site comercial. Consulta **solo de lectura**; no se llamó a OpenAI, no se consumió IA ni se modificó un Site o una D1.
+**Consulta:** 13 de diciembre de 2026, America/Guayaquil. **Propósito:** delimitar la aclaración de Francisco sobre una prueba de propuesta IA realizada previamente en el Site comercial. La consulta de esa evidencia fue **solo de lectura**: no llamó a OpenAI, no consumió IA ni escribió en D1. La posterior corrección de accesibilidad y su despliegue **solo en QA** se registran por separado en el acta v6 enlazada abajo.
 
 ## Evidencia observada
 
