@@ -123,3 +123,17 @@ Se guardaron cuatro **borradores propuestos para QA**, uno por cuadrante, todos 
 | DO, D1 × O1 | Consolidar compromisos en una tabla para diseñar el seguimiento de los talleres de la convocatoria ficticia; Pᵢ propuesta **3**. No acredita participación ni adjudicación. | `strategic_actions.id=79ee24ad-06db-4aa0-81ed-b35ff12a16b0`; evento `strategy.action_created` `585d5bfb-b6ea-4aa2-a4a9-b340bc501fcc`, `15:31:24` UTC. |
 
 Los cinco eventos anteriores registran `actor_email=favilesme@gmail.com` porque la comprobación se ejecutó en la sesión propietaria. La propuesta de textos y prioridades fue preparada durante este ensayo asistido: **no representa una decisión humana nominal de dirección**, aunque D1 identifique esa cuenta como sesión de guardado. El conjunto `7c8b9901-64d2-4098-96bc-8f7e1234f73d` quedó en revisión **5**, `status=draft`, sin aprobador ni fecha; `strategic_action_votes` tiene **cero filas**. Las cuatro acciones aparecieron en la pantalla alojada y persistieron en D1. **Observación de contenido:** DA y DO proponen consolidar las mismas actas con fines distintos; el equipo debe evaluar si son acciones separadas o una duplicación antes de validar la lista. Los líderes deben revisar y, si corresponde, corregir alcance, acciones y Pᵢ en sus propias sesiones; después se aplican los votos, revisión del consultor y cierre de dirección. El ensayo aún no acredita MDEP ni etapas posteriores.
+
+## Ajuste DO y tres revisiones nominales de formulación
+
+**Lectura D1:** 14 de diciembre de 2026, después del aviso del usuario. Dirección `favilesme@gmail.com` guardó una nueva versión de la acción DO (`id=79ee24ad-06db-4aa0-81ed-b35ff12a16b0`, versión **2**) a las `15:44:03` UTC. El evento `strategy.action_updated` `cd2bb3b7-5e62-47d3-b5a4-8a62263ff6a6` conserva el texto anterior. La acción ahora propone **diseñar un procedimiento de seguimiento** que usaría la tabla consolidada *si se implementa* y si se participa en la convocatoria ficticia. DA sigue proponiendo **consolidar las actas para preparar la respuesta al plazo reducido**. Se conservan los factores D1/O1, sus dos evidencias y Pᵢ=3 para DO. El conjunto llegó a revisión **6** y permanece `draft`.
+
+`strategic_action_votes` registra exactamente tres votos `validated`, todos `set_revision=6`, sin duplicación de miembro:
+
+| Participante nominal | Voto | Auditoría UTC |
+| --- | --- | --- |
+| Dirección `favilesme@gmail.com` | `9ccb6396-3caa-4bf2-9bac-f44cf4edcb26` | `strategy.actions_voted` `f7804ab5-1b8f-4d53-b277-910844d8d3f3`, `15:45:15` |
+| Líder `mainesmo1946@gmail.com` | `a06148df-a6fa-441b-930c-25d6dc9e38fe` | `strategy.actions_voted` `a4a3e549-4fd8-4944-ab6b-d226b5f4ab6f`, `15:45:56` |
+| Líder `helenitaarevalo235@gmail.com` | `af90b1fa-748e-4ce1-9571-93411260c076` | `strategy.actions_voted` `53b6011b-9759-4be9-9ec0-14cc32587222`, `15:46:28` |
+
+Los tres fundamentos están marcados `[SIMULADO PARA PRUEBA]` y contienen el mismo texto sugerido. D1 y auditoría acreditan **tres acciones nominales distintas** sobre la revisión vigente; el texto idéntico por sí solo no demuestra la profundidad de la revisión independiente. El quórum de participación está completo. La tabla `approvals` aún no tiene `gate_key=strategy.actions` y el conjunto carece de `approved_by_user_id` y `approved_at`. **Siguiente puerta:** el consultor `faviles@animapraxis.org` revisa el alcance, las cuatro acciones, evidencias y Pᵢ de la revisión 6 y registra su decisión metodológica; después dirección decide la aprobación y cierre. Ninguno de los votos ejecuta estas dos puertas.
