@@ -132,7 +132,7 @@ export async function ObjectivesPage({ searchParams }: { searchParams: Query }) 
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { actor, strategy, actions, objectives, members, conditions, evidence, canEdit, reviewState } = data;
   const coverage = bscCoverage(objectives);
-  return <AppShell active="objetivos"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="objetivos"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/porter" className="text-sm font-semibold underline">← Dirección competitiva</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 6 · Formulación</p><h1 className="mt-2 font-serif text-3xl text-[#192538]">Objetivos estratégicos</h1>
       <p className="mt-2 text-sm text-[#5A626F]">{reviewState?.approved ? "Objetivos aprobados tras la participación del equipo, la revisión del consultor y la decisión final del director." : "Los borradores los formula el cliente desde la decisión aprobada. El consultor revisará el contenido antes de su aprobación final."}</p></header>
@@ -170,7 +170,7 @@ export async function ObjectivesPage({ searchParams }: { searchParams: Query }) 
       {canEdit && reviewState?.review?.status !== "approved" && <section className={card}><h2 className="text-lg font-semibold">Añadir objetivo</h2><ObjectiveForm actions={actions}/></section>}
       {coverage.count === 4 && <Link href="/modulos/iniciativas" className="inline-block text-sm font-semibold underline">{reviewState?.approved ? "Continuar a iniciativas →" : "Preparar borradores de iniciativas →"}</Link>}
     </>}
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 function InitiativeForm({ item, objectives, actions, members }: { item?: StrategicInitiative; objectives: StrategicObjective[]; actions: StrategicAction[]; members: Member[] }) {
@@ -190,7 +190,7 @@ export async function InitiativesPage({ searchParams }: { searchParams: Query })
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { actor, strategy, objectives, actions, initiatives, members, conditions, evidence, canEdit, reviewState } = data;
   const coverage = bscCoverage(objectives);
-  return <AppShell active="iniciativas"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9"><Link href="/modulos/objetivos" className="text-sm font-semibold underline">← Objetivos estratégicos</Link>
+  return <AppShell active="iniciativas"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9"><Link href="/modulos/objetivos" className="text-sm font-semibold underline">← Objetivos estratégicos</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 6 · Despliegue</p><h1 className="mt-2 font-serif text-3xl text-[#192538]">Iniciativas</h1><p className="mt-2 text-sm text-[#5A626F]">{reviewState?.approved ? "Iniciativas aprobadas tras la participación del equipo, la revisión del consultor y la decisión final del director." : "Cada iniciativa se vincula a un objetivo, una acción estratégica y un responsable. Permanecerá en borrador hasta revisión humana."}</p></header>
     {query.error && <p role="alert" className="rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{query.error === "coverage" ? "Completa un objetivo en cada una de las cuatro perspectivas BSC antes de formular iniciativas."
       : query.error === "stale" ? "Esta versión cambió. Actualiza la página antes de guardar o decidir."
@@ -219,5 +219,5 @@ export async function InitiativesPage({ searchParams }: { searchParams: Query })
         </section>; })}
       {canEdit && coverage.count === 4 && reviewState?.review?.status !== "approved" && <section className={card}><h2 className="text-lg font-semibold">Añadir iniciativa</h2><InitiativeForm objectives={objectives} actions={actions} members={members}/></section>}
     </>}
-  </main></AppShell>;
+  </div></AppShell>;
 }

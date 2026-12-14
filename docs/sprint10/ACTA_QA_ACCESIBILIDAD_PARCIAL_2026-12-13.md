@@ -14,3 +14,5 @@
 Faltan recorrido completo con teclado y foco visible, contraste calculado por estado, zoom, lector de pantalla, errores de todos los formularios, tamaños adicionales y cuentas de los distintos roles. El Site comercial no se modificó. Sprint 10 sigue abierto.
 
 **Avance posterior:** la [matriz FODA cuantitativa en QA v6](ACTA_QA_ACCESIBILIDAD_MATRIZ_V6_2026-12-13.md) ya expone nombres distintos para las interpretaciones FA y DO. Esta corrección puntual no completa el criterio de accesibilidad.
+
+**Corte posterior:** el [recorrido y la muestra ampliada de accesibilidad en QA v10](ACTA_RECORRIDO_POSTERIOR_Y_ACCESIBILIDAD_QA_V10_2026-12-13.md) cubren 19 rutas visibles y documentan tanto las correcciones alojadas como las pruebas que siguen pendientes.

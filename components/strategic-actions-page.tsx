@@ -48,7 +48,7 @@ export async function StrategicActionsPage({ searchParams }: { searchParams: Pro
   const zones = new Map(vulnerabilities.map((v) => [v.weakness_factor_id, vulnerabilityResult(v)?.zone]));
   const factorById = new Map(source?.data.factors.map((f) => [f.id, f]) ?? []);
   const evidence = source?.data.factors.flatMap((f) => f.evidence.map((e) => ({ ...e, factor: f.code }))) ?? [];
-  return <AppShell active="formulacion"><main className="mx-auto max-w-6xl space-y-6 px-5 py-8 lg:px-9">
+  return <AppShell active="formulacion"><div className="mx-auto max-w-6xl space-y-6 px-5 py-8 lg:px-9">
     <Link href="/modulos/foda/matriz" className="text-sm font-semibold text-[#192538] underline">← FODA cuantitativa</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 5 · Puente FODA–MDEP</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Formulación estratégica</h1>
@@ -94,7 +94,7 @@ export async function StrategicActionsPage({ searchParams }: { searchParams: Pro
           <button className={button}>Abrir nueva revisión</button></form>}
         {set.status === "approved" && mdep && conflicts.length > 0 && <p className="mt-4 text-sm text-[#933F34]">La MDEP ya utiliza esta lista. La corrección requiere revisar primero la evaluación posterior; no se modificará una prioridad aprobada en silencio.</p>}</section>
     </>}
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 function ActionCard({ item, index, setId, revision, canEdit, factors, evidence, priority, zones, factorById }: {

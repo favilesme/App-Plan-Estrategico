@@ -123,7 +123,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
   const periodEvent = cycle && selected ? await getD1().prepare("SELECT revision, status, created_at FROM followup_period_events WHERE cycle_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 1")
     .bind(cycle.id, selected).first<{ revision: number; status: string; created_at: string }>() : null;
   const periodClosed = periodEvent?.status === "closed";
-  return <AppShell active="seguimiento"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="seguimiento"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/kpis" className="text-sm font-semibold underline">← KPI aprobados</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 8 · Ensayo</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Seguimiento trimestral</h1>
@@ -174,7 +174,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
       </section>;
     })}
     <Link href="/modulos/revision" className="inline-block text-sm font-semibold underline">Revisión estratégica integral →</Link>
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 export async function AnnualReviewPage({ searchParams }: { searchParams: Query }) {
@@ -186,7 +186,7 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
   const history = reviews.filter((r) => r.period_start === selected?.start), current = history[0];
   const currentObservations = observations.filter((o) => o.review_id === current?.id);
   const linked = jsonArray<string>(current?.source_followups_json ?? "[]");
-  return <AppShell active="revision"><main className="mx-auto max-w-5xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="revision"><div className="mx-auto max-w-5xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/seguimiento" className="text-sm font-semibold underline">← Seguimiento trimestral</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 8 · Ensayo</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Revisión estratégica integral</h1>
@@ -240,5 +240,5 @@ export async function AnnualReviewPage({ searchParams }: { searchParams: Query }
           {row.summary}{row.correction_reason && <span className="block">Fundamento / reapertura: {row.correction_reason}</span>}</li>)}</ol></details>}
     </section>}
     <p className="text-xs text-[#5A626F]">Gobierno de este ensayo: el director decide y reabre; equipo y consultor pueden registrar observaciones sin voto ni quórum. La reapertura de registros de otros sprints conserva su regla propia. Este ensayo no altera aprobaciones del Sprint 7.</p>
-  </main></AppShell>;
+  </div></AppShell>;
 }

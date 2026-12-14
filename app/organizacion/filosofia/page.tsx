@@ -79,7 +79,7 @@ export default async function PhilosophyPage({ searchParams }: {
   const completed = philosophyQuestions.filter((item) => answers.some((response) => response.question_key === item.key && response.answer)).length;
   const error = params.error ? errors[params.error] : null;
 
-  return <AppShell active="organizacion"><div className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-9 lg:py-10">
+  return <AppShell active="organizacion"><div className="mx-auto w-full min-w-0 max-w-6xl [overflow-wrap:anywhere] px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/organizacion" className="inline-flex items-center gap-2 text-[14px] font-medium text-[#192538] hover:text-[#192538]"><ArrowLeft className="size-4" /> Información de la empresa</Link>
     <div className="mt-6">
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#192538]">Módulo 01 · Filosofía empresarial</p>
@@ -89,7 +89,7 @@ export default async function PhilosophyPage({ searchParams }: {
     {error && <p role="alert" className="mt-6 rounded-xl border border-[#e5bcbc] bg-[#fff4f2] p-4 text-[14px] text-[#9d3737]">{error}</p>}
     {(params.saved || params.reviewed) && <p role="status" className="mt-6 flex items-center gap-2 rounded-xl border border-[#E6C99F] bg-[#eaf8f4] p-4 text-[14px] text-[#286a61]"><CircleCheck className="size-5" /> {params.reviewed ? "Revisión registrada." : "Información guardada."}</p>}
 
-    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <section className="rounded-2xl border border-[#E6DFD6] bg-white p-6 lg:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

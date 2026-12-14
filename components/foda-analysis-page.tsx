@@ -71,7 +71,7 @@ export async function FodaAnalysisPage({ side, searchParams }: { side: "internal
   const facts = diagnostic.filter((item) => item.classification === "dato" && item.source_detail);
   const error = params.error ? errors[params.error] : null;
 
-  return <AppShell active={side === "internal" ? "analisis-interno" : "analisis-externo"}><div className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-9 lg:py-10">
+  return <AppShell active={side === "internal" ? "analisis-interno" : "analisis-externo"}><div className="mx-auto w-full min-w-0 max-w-6xl [overflow-wrap:anywhere] px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-[#192538]"><ArrowLeft className="size-4" /> Volver al plan</Link>
     <div className="mt-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#5A626F]">Módulo {side === "internal" ? "03" : "04"} · Diagnóstico</p><h1 className="mt-2 text-3xl font-semibold text-[#192538]">Análisis {side === "internal" ? "interno" : "externo"}</h1><p className="mt-3 max-w-3xl text-[15px] leading-7 text-[#5A626F]">{side === "internal" ? "Identifica fortalezas y debilidades que la organización puede modificar. ¿Favorecen o perjudican los resultados?" : "Identifica oportunidades y amenazas del entorno que la organización no controla. ¿Qué efecto podrían tener?"} Describe un factor concreto y vincúlalo con una evidencia del cliente.</p></div><span className="text-2xl font-semibold text-[#192538]">{progress}%</span></div>
     <Progress value={progress} className="mt-6 h-2 bg-[#EEE8DF]" />

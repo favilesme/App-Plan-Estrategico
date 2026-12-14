@@ -79,7 +79,7 @@ export async function MdepPage({ searchParams }: { searchParams: Promise<{ error
   const focusRecorded = Boolean(mdep?.focus_segment && mdep.focus_advantage && mdep.focus_exclusions);
   const segmentCriteria = criteria.filter((c) => c.scope === "segment");
   const segmentScores = { costes: viabilityScore(segmentCriteria, "costes"), diferenciacion: viabilityScore(segmentCriteria, "diferenciacion") };
-  return <AppShell active="porter"><main className="mx-auto max-w-6xl space-y-6 px-5 py-8 lg:px-9">
+  return <AppShell active="porter"><div className="mx-auto max-w-6xl space-y-6 px-5 py-8 lg:px-9">
     <Link href="/modulos/formulacion" className="text-sm font-semibold text-[#192538] underline">← Acciones estratégicas</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 5 · MDEP piloto 1.1</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Dirección competitiva</h1>
@@ -167,7 +167,7 @@ export async function MdepPage({ searchParams }: { searchParams: Promise<{ error
         {mdep.status === "approved" && <p className="mt-4 rounded-lg bg-[#EAF3EC] p-3 text-sm font-semibold">Decisión del cliente: {DIRECTION_LABELS[mdep.choice_direction!]} · {mdep.choice_rationale}</p>}
       </section>
     </>}
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 function AffinityForm({ mdep, action, direction, current, draft, evidenceById, canEdit }: { mdep: MdepAssessment; action: StrategicAction;

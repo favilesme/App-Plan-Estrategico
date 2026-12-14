@@ -43,7 +43,7 @@ export async function ExecutiveReportPage({ searchParams }: { searchParams: Prom
   const frozenOrganizationName = report.organizationName || report.sections.find((section) => section.id === "contexto")?.lines.find((item) => item.label === "Organización")?.value || "[FALTA]";
   const frozenCycleName = report.cycleName || report.sections.find((section) => section.id === "contexto")?.lines.find((item) => item.label === "Ciclo y período")?.value.split(" · ")[0] || "[FALTA]";
   const isSyntheticPilot = frozenOrganizationName.includes("[SIMULADO PARA PRUEBA]") || frozenCycleName.includes("[SIMULADO PARA PRUEBA]");
-  return <AppShell active="informe"><main className="mx-auto max-w-6xl space-y-6 px-5 py-8 lg:px-9 lg:py-10">
+  return <AppShell active="informe"><div className="mx-auto w-full min-w-0 max-w-6xl [overflow-wrap:anywhere] space-y-6 px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/" className="text-sm font-semibold underline">← Volver al plan</Link>
     <header className="rounded-2xl bg-[#192538] p-6 text-white lg:p-8">
       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#E4C8A2]">Sprint 9 · Informe ejecutivo</p>
@@ -79,5 +79,5 @@ export async function ExecutiveReportPage({ searchParams }: { searchParams: Prom
       </article>})}</div>
     </section>)}
     <p className="text-xs text-[#5A626F]">[FALTA] Mediciones y resultados reales de cliente. La procedencia marcada [SIMULADO PARA PRUEBA] describe únicamente un ensayo. Las fechas técnicas de procedencia se muestran en UTC.</p>
-  </main></AppShell>;
+  </div></AppShell>;
 }

@@ -135,7 +135,7 @@ export async function ExecutionPage({ searchParams }: { searchParams: Query }) {
     review_locked: "Esta decisión ya se registró o requiere una nueva versión del conjunto.",
     invalid: "Revisa el fundamento o los campos de la ficha.",
     final_unavailable: "No se pudo registrar la decisión final. Recarga la página, comprueba el estado del conjunto y vuelve a intentarlo." };
-  return <AppShell active="ejecucion"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="ejecucion"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/iniciativas" className="text-sm font-semibold underline">← Iniciativas aprobadas</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Piloto comercial</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Plan de ejecución</h1><p className="mt-2 text-sm text-[#5A626F]">Cada plan nace de una iniciativa aprobada y conserva la versión del objetivo. Los responsables, hitos, fechas, recursos y riesgos de este conjunto son ficticios y se revisan para la demostración.</p></header>
@@ -172,7 +172,7 @@ export async function ExecutionPage({ searchParams }: { searchParams: Query }) {
         {plan && <BudgetPanel plan={plan} entries={budgets.filter((item) => item.plan_id === plan.id)} canEdit={canEdit && sourceCurrent}/>}
       </section>; })}
     <Link href="/modulos/kpis" className="inline-block text-sm font-semibold underline">Continuar a fichas KPI →</Link>
-  </main></AppShell>;
+  </div></AppShell>;
 }
 
 function KpiForm({ objectiveId, spec, members }: { objectiveId: string; spec?: KpiSpec; members: Member[] }) {
@@ -251,7 +251,7 @@ export async function KpisPage({ searchParams }: { searchParams: Query }) {
   const query = await searchParams, data = await pageData("kpis");
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { objectives, kpis, areas, members, sourcesApproved, canEdit, reviewState } = data;
-  return <AppShell active="kpis"><main className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="kpis"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/ejecucion" className="text-sm font-semibold underline">← Plan de ejecución</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Fichas operativas</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">KPIs por objetivo</h1><p className="mt-2 text-sm text-[#5A626F]">La identidad y unidad de cada indicador proceden del objetivo aprobado. Completa fórmula, fuente, base, meta, frecuencia, responsable, sentido y tolerancia propia.</p></header>
@@ -285,5 +285,5 @@ export async function KpisPage({ searchParams }: { searchParams: Query }) {
           <p className="text-xs text-[#5A626F]">{issues.length ? `Pendiente: ${issues.join(", ")}.` : spec.status === "approved" ? "Ficha ficticia y tolerancia aprobadas para demostración comercial." : "Ficha completa en formato; tolerancia pendiente de revisión humana."} Última edición: {spec.updated_at}.</p></div>}
         {canEdit && sourceCurrent && <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold underline">{spec ? "Editar borrador" : "Crear ficha"}</summary><KpiForm objectiveId={objective.id} spec={spec} members={members}/></details>}
       </section>; })}
-  </main></AppShell>;
+  </div></AppShell>;
 }

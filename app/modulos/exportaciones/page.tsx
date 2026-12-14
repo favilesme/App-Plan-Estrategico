@@ -62,7 +62,7 @@ export default async function ExportacionesPage({ searchParams }: {
     locked: "El trimestre ya está cerrado. Dirección debe reabrirlo con un motivo antes de registrar correcciones.",
   };
   const errorText = params.error ? errors[params.error] ?? "No se pudo registrar la decisión. Revisa la vista vigente." : "";
-  return <AppShell active="informe"><main className="mx-auto max-w-5xl space-y-6 px-5 py-8 lg:px-9 lg:py-10">
+  return <AppShell active="informe"><div className="mx-auto max-w-5xl space-y-6 px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/modulos/informe" className="text-sm font-semibold underline">← Volver al informe ejecutivo</Link>
     <header className="rounded-2xl bg-[#192538] p-6 text-white lg:p-8">
       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#E4C8A2]">Sprint 10 · Preparación de exportaciones</p>
@@ -128,5 +128,5 @@ export default async function ExportacionesPage({ searchParams }: {
       <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">{sourceCounts.map((item) => <li key={item.table}>{item.table}: {item.count}</li>)}</ul>
     </details>
     <p className="text-xs text-[#5A626F]">La cobertura es un control preliminar, no una validación de contenido ni una decisión humana. No se muestran mediciones dentro del informe de planificación.</p>
-  </main></AppShell>;
+  </div></AppShell>;
 }
