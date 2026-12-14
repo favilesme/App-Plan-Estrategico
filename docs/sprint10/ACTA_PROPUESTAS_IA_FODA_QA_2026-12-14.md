@@ -57,3 +57,18 @@ Solo después de completar esos registros aparece «Registrar mi revisión». En
 **Evaluación de contenido:** ambos fundamentos relacionan ahora factores del par, lo que mejora la frase genérica anterior. Sin embargo, FO habla de empresas que «requieren nuestros servicios», mientras O1 y su evidencia solo describen una **convocatoria ficticia**, sin demostrar demanda real. DA menciona «cambios en el mercado», aunque A1 y su evidencia describen únicamente un **acortamiento ficticio del calendario**. Los textos tampoco explican expresamente por qué la relación FO es media (3) y la DA alta (9). Se recomienda una precisión de cada fundamento antes del voto, sin cambiar las notas por inferencia del asistente.
 
 `foda_qualitative_notes`, `foda_vulnerabilities` y `foda_matrix_votes` siguen con **cero filas** en esta lectura. Dirección, Helenita y Mainesmo aún no tienen votos de validación de la revisión 6. El criterio de matriz aprobada permanece pendiente; ninguna aprobación previa se modificó.
+
+## Nueva revisión: FA, DO y vulnerabilidad registrados por dirección
+
+**Lectura D1:** 14 de diciembre de 2026, posterior al aviso del usuario. La dirección `favilesme@gmail.com` guardó la vulnerabilidad D1 (`foda.vulnerability_saved`, evento `a47c73fa-ec69-4977-9192-03c051e4defc`, `2026-12-14 14:06:02` UTC), FA (`foda.qualitative_note_saved`, `6cad5749-7568-47b1-a11d-051a08ea83df`, `14:07:12` UTC) y DO (`foda.qualitative_note_saved`, `bd5de58e-afab-41b0-ac47-e4c90d4d7e7e`, `14:09:09` UTC). La matriz está en revisión **9**, `draft`, sin votos ni aprobación. Los registros enlazan D1 a su evidencia, FA a F1 y A1, y DO a D1 y O1.
+
+**Cálculo de vulnerabilidad:** impacto `Alta` = 100, probabilidad `Media` = 75 y capacidad de acción `Alta` = 75 según la regla de la app; grado **75** (`100 × 75 ÷ 100`) y zona **Crítico** (grado >65 y capacidad >35). Es un cálculo metodológico a partir de tres elecciones humanas, no una medición real.
+
+**Hallazgos de contenido antes del voto:**
+
+1. FA dice «Una falta de preparación y documentación...», pero F1 es precisamente la **preparación y el cierre documentados** que podrían mitigar el plazo menor de A1. El texto invierte el sentido de la fortaleza vinculada.
+2. DO concluye que la convocatoria «no sería aprovechada». La D1 documenta una limitación del seguimiento, no que sea imposible participar; la convocatoria O1 es ficticia y no acredita demanda. Conviene formular un riesgo o condición de mejora, no un resultado cierto.
+3. En vulnerabilidad se afirma «falta de registro» y «mal hábito desarrollado». D1 sí tiene **actas separadas**; falta consolidación, y el supuesto hábito no está documentado en la evidencia vinculada. El fundamento de probabilidad media requiere una justificación que distinga hipótesis de dato.
+4. Los tres nuevos textos carecen de la marca literal `[SIMULADO PARA PRUEBA]` dentro del campo, aunque el proyecto y los factores están marcados. Para conservar la procedencia en futuras exportaciones, añadirla al corregir los textos.
+
+La presencia de FA, DO y vulnerabilidad satisface la **completitud estructural** que la app exige para mostrar «Registrar mi revisión», pero no resuelve estos hallazgos de fidelidad. Dirección debería corregirlos antes de los votos, porque cada edición incrementa la revisión de la matriz y deja obsoletos los votos anteriores. Sprint 10 sigue abierto.
