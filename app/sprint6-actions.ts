@@ -42,7 +42,8 @@ async function context(path: string) {
   const progress = await ctx.db.prepare("SELECT status FROM module_progress WHERE cycle_id = ? AND module_slug = ?")
     .bind(ctx.cycle.id, moduleSlug).first<{ status: string }>();
   if (progress?.status === "approved") redirect(`${path}?error=closed`);
-  if (ctx.state.review?.status === "approved") redirect(`${path}?error=review_locked#revision-sprint6`);
+  if (ctx.state.review?.status === "approved" && ctx.state.finalDecision?.status !== "changes_requested")
+    redirect(`${path}?error=review_locked#revision-sprint6`);
   return ctx;
 }
 
@@ -233,8 +234,10 @@ async function approveStage(stage: ReviewStage, form: FormData) {
     WHERE ${where} AND status = 'draft'
       AND (SELECT COUNT(*) FROM ${table} WHERE ${where}) = ?
       AND (SELECT COUNT(*) FROM ${table} WHERE ${where} AND status = 'draft'
-        AND ${tokenExpression} IN (${placeholders})) = ?`)
-    .bind(...filters, ...filters, count, ...filters, ...state.tokens, count).run();
+        AND ${tokenExpression} IN (${placeholders})) = ?
+      AND NOT EXISTS (SELECT 1 FROM approvals WHERE cycle_id = ? AND gate_key = ? AND subject_id = ?)`)
+    .bind(...filters, ...filters, count, ...filters, ...state.tokens, count,
+      cycle.id, stageGate(stage, "final"), state.subject).run();
   if (result.meta.changes !== count) redirect(`${path}?error=stale#revision-sprint6`);
   const id = crypto.randomUUID(), voteIds = state.votes.current.map((vote) => vote.id);
   await db.batch([
@@ -257,9 +260,52 @@ async function approveStage(stage: ReviewStage, form: FormData) {
   refresh(); redirect(`${path}?approved=1#revision-sprint6`);
 }
 
+async function requestStageChanges(stage: ReviewStage, form: FormData) {
+  const path = stagePath(stage), ctx = await stageContext(stage);
+  const { actor, cycle, db, member, state, objectives, initiatives } = ctx;
+  if (field(form, "expected_subject") !== state.subject) redirect(`${path}?error=stale#revision-sprint6`);
+  if (!member.is_director || !member.is_leader || !["owner", "admin", "leader"].includes(member.role))
+    redirect(`${path}?error=permission#revision-sprint6`);
+  if (!state.readyForFinal || !state.review) redirect(`${path}?error=review#revision-sprint6`);
+  const rationale = field(form, "rationale");
+  if (!valid(rationale, 20, 2000)) redirect(`${path}?error=decision#revision-sprint6`);
+  const table = stage === "objectives" ? "strategic_objectives" : "strategic_initiatives";
+  const where = stage === "objectives" ? "assessment_id = ? AND cycle_id = ?" : "cycle_id = ?";
+  const filters = stage === "objectives" ? [ctx.strategy.id, cycle.id] : [cycle.id];
+  const tokenExpression = stage === "objectives" ? "'o:' || id || ':v' || version"
+    : "'i:' || id || ':v' || version || ':o:' || objective_id || ':v' || objective_version";
+  const count = stage === "objectives" ? objectives.length : initiatives.length;
+  const placeholders = state.tokens.map(() => "?").join(", ");
+  const id = crypto.randomUUID(), gate = stageGate(stage, "final");
+  const sourceIds = JSON.stringify([state.review.id, ...state.tokens]);
+  const inserted = await db.prepare(`INSERT INTO approvals (id, cycle_id, gate_key, subject_id, status,
+      reviewer_user_id, rationale, source_ids_json, methodology_version)
+    SELECT ?, ?, ?, ?, 'changes_requested', ?, ?, ?, ?
+    WHERE (SELECT COUNT(*) FROM ${table} WHERE ${where}) = ?
+      AND (SELECT COUNT(*) FROM ${table} WHERE ${where} AND status = 'draft'
+        AND ${tokenExpression} IN (${placeholders})) = ?
+      AND NOT EXISTS (SELECT 1 FROM approvals WHERE cycle_id = ? AND gate_key = ? AND subject_id = ?)`)
+    .bind(id, cycle.id, gate, state.subject, actor.user.userId, rationale, sourceIds,
+      cycle.methodology_version, ...filters, count, ...filters, ...state.tokens, count,
+      cycle.id, gate, state.subject).run();
+  if (inserted.meta.changes !== 1) redirect(`${path}?error=stale#revision-sprint6`);
+  await audit(db, ctx, `sprint6.${stage}.changes_requested`, `strategic_${stage}`, state.subject,
+    { decisionId: id, reviewId: state.review.id, rationale, sourceVersions: state.tokens }).run();
+  await progress(db, cycle.id, stageSlug(stage), stage === "objectives" ? 80 : 40,
+    "Dirección solicitó cambios · nueva versión, participación y revisión requeridas", actor.user.userId);
+  refresh(); redirect(`${path}?changes_requested=1#revision-sprint6`);
+}
+
+async function decideStage(stage: ReviewStage, form: FormData) {
+  const decision = field(form, "decision");
+  if (decision === "approved") return approveStage(stage, form);
+  if (decision === "changes_requested") return requestStageChanges(stage, form);
+  redirect(`${stagePath(stage)}?error=decision#revision-sprint6`);
+}
+
 export async function voteObjectives(form: FormData) { return voteStage("objectives", form); }
 export async function reviewObjectives(form: FormData) { return reviewStage("objectives", form); }
-export async function approveObjectives(form: FormData) { return approveStage("objectives", form); }
+export async function decideObjectives(form: FormData) { return decideStage("objectives", form); }
 export async function voteInitiatives(form: FormData) { return voteStage("initiatives", form); }
 export async function reviewInitiatives(form: FormData) { return reviewStage("initiatives", form); }
-export async function approveInitiatives(form: FormData) { return approveStage("initiatives", form); }
+export async function decideInitiatives(form: FormData) { return decideStage("initiatives", form); }

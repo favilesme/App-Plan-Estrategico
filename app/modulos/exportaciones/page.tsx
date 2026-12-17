@@ -7,8 +7,8 @@ import { AppShell } from "@/components/app-shell";
 import { getD1 } from "@/db";
 import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
 import { executiveReportContext } from "@/lib/sprint9";
-import { canonicalJson, planningApprovalIssues, planningManifest, planningSnapshotRows, quarterIssues,
-  sha256 } from "@/lib/sprint10-policy.mts";
+import { canonicalJson, planningApprovalIssues, planningBaselineIntegrity, planningManifest,
+  planningSnapshotRows, quarterIssues, sha256, type PlanningBaselineRecord } from "@/lib/sprint10-policy.mts";
 import { loadSprint10Sources } from "@/lib/sprint10-sources";
 
 export default async function ExportacionesPage({ searchParams }: {
@@ -29,7 +29,12 @@ export default async function ExportacionesPage({ searchParams }: {
   const baselines = (await getD1().prepare("SELECT id, version, snapshot_sha256, approved_by_user_id, created_at FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 20")
     .bind(context.cycle.id, context.organization.id).all<{ id: string; version: number; snapshot_sha256: string;
       approved_by_user_id: string; created_at: string }>()).results ?? [];
-  const currentBaseline = baselines[0]?.snapshot_sha256 === fingerprint ? baselines[0] : null;
+  const latestBaseline = baselines[0] ? await getD1().prepare("SELECT id, organization_id, cycle_id, version, snapshot_json, snapshot_sha256, manifest_json FROM planning_baselines WHERE id = ? AND cycle_id = ? AND organization_id = ?")
+    .bind(baselines[0].id, context.cycle.id, context.organization.id).first<PlanningBaselineRecord>() : null;
+  const baselineIntegrity = latestBaseline ? await planningBaselineIntegrity(latestBaseline) : false;
+  if (baselines.length && !baselineIntegrity)
+    issues.push("[FALTA] La línea base guardada no supera la verificación de snapshot, huella y manifiesto.");
+  const currentBaseline = baselineIntegrity && baselines[0]?.snapshot_sha256 === fingerprint ? baselines[0] : null;
   const member = context.actor.memberId ? await getD1().prepare("SELECT role, status, is_leader, is_director FROM members WHERE id = ? AND organization_id = ?")
     .bind(context.actor.memberId, context.organization.id).first<{ role: string; status: string;
       is_leader: number; is_director: number }>() : null;
@@ -57,6 +62,7 @@ export default async function ExportacionesPage({ searchParams }: {
     reason: "Explica el fundamento en al menos 20 caracteres; en el piloto añade [SIMULADO PARA PRUEBA] y una explicación concreta.",
     source: "No se encontró el ciclo vigente autorizado.",
     baseline: "El trimestre requiere una línea base aprobada que coincida con la planificación vigente.",
+    integrity: "La línea base guardada no supera la verificación de integridad; no puede usarse para un corte.",
     period: "El trimestre debe pertenecer al ciclo vigente.",
     period_open: "El último día del trimestre aún no ha transcurrido por completo.",
     locked: "El trimestre ya está cerrado. Dirección debe reabrirlo con un motivo antes de registrar correcciones.",
@@ -78,7 +84,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {issues.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
       {params.error && !periodError && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errorText}</p>}
       {params.approved && baselines.some((item) => String(item.version) === params.approved) && <p role="status" className="mt-4 rounded-lg bg-[#E9F4EC] p-3 text-sm">Línea base v{params.approved} registrada. Su aprobación no genera todavía un PDF.</p>}
-      {currentBaseline && <p className="mt-4 text-sm font-semibold">Línea base vigente aprobada: v{currentBaseline.version}. La huella de la planificación coincide con esa versión.</p>}
+      {currentBaseline && <p className="mt-4 text-sm font-semibold">Línea base vigente aprobada: v{currentBaseline.version}. Snapshot, huella y manifiesto verificados; la planificación actual coincide con esa versión.</p>}
       {!currentBaseline && baselines.length > 0 && <p className="mt-4 text-sm">Existe una línea base anterior v{baselines[0].version}; la planificación vigente cambió y necesita una nueva revisión de dirección.</p>}
       {!issues.length && !currentBaseline && mayApprove && <form action={approvePlanningBaseline} className="mt-5 space-y-3 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="expected_fingerprint" value={fingerprint} />

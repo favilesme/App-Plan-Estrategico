@@ -23,9 +23,9 @@ export function Sprint7ReviewPanel({ state, members, actorRole, actorMemberId }:
   const canDecide = Boolean(canVote && member?.is_director);
   const alreadyVoted = state.votes.current.some((vote) => vote.reviewer_user_id === member?.auth_user_id);
   return <section id="revision-sprint7" className="rounded-2xl border border-[#D6A871] bg-white p-5">
-    <p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Control del piloto comercial</p>
+    <p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Revisión del conjunto de demostración</p>
     <h2 className="mt-2 text-lg font-semibold">Confirmación y aprobación del conjunto de demostración</h2>
-    <p className="mt-2 text-sm text-[#5A626F]">Este conjunto contiene datos ficticios definitivos para presentar la aplicación. La decisión confirma su coherencia como demostración; no acredita resultados ni compromisos de un cliente real. Cada participación queda ligada a las versiones visibles de los seis planes, 84 importes, cinco KPI y tres CMI de área.</p>
+    <p className="mt-2 text-sm text-[#5A626F]">Este conjunto contiene datos ficticios para probar la aplicación. La decisión confirma su coherencia como demostración; no acredita resultados ni compromisos de un cliente real. Cada participación queda ligada a las versiones vigentes de los planes, importes previstos, KPI y CMI de área de este ciclo.</p>
     {state.approved ? <p role="status" className="mt-3 rounded-lg bg-[#EAF3EC] p-3 text-sm font-semibold text-[#31523B]">Conjunto ficticio aprobado para demostración comercial. Versiones fijadas y módulos del Sprint 7 cerrados.</p>
       : <p className="mt-3 text-sm"><strong>Participación vigente:</strong> {state.votes.count}/3 · director {state.votes.hasDirector ? "incluido" : "pendiente"} · {state.votes.ready ? "quórum alcanzado" : "quórum pendiente"}. {state.blockers.length ? "El conjunto aún tiene bloqueos de formato o trazabilidad." : "Conjunto completo para confirmación humana."}</p>}
     {state.blockers.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#7E3527]">{state.blockers.map((item) => <li key={item}>{item}</li>)}</ul>}

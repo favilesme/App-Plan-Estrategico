@@ -137,7 +137,7 @@ export async function ExecutionPage({ searchParams }: { searchParams: Query }) {
     final_unavailable: "No se pudo registrar la decisión final. Recarga la página, comprueba el estado del conjunto y vuelve a intentarlo." };
   return <AppShell active="ejecucion"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/iniciativas" className="text-sm font-semibold underline">← Iniciativas aprobadas</Link>
-    <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Piloto comercial</p>
+    <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 7 · Planificación de demostración</p>
       <h1 className="mt-2 font-serif text-3xl text-[#192538]">Plan de ejecución</h1><p className="mt-2 text-sm text-[#5A626F]">Cada plan nace de una iniciativa aprobada y conserva la versión del objetivo. Los responsables, hitos, fechas, recursos y riesgos de este conjunto son ficticios y se revisan para la demostración.</p></header>
     {query.error && <p role="alert" className="rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errors[query.error] ?? "Revisa fechas, hitos y límites de texto."}</p>}
     {query.saved && <p role="status" className="rounded-lg bg-[#EAF3EC] p-3 text-sm">Borrador guardado con versión y auditoría.</p>}
@@ -145,7 +145,7 @@ export async function ExecutionPage({ searchParams }: { searchParams: Query }) {
     {!sourcesApproved && <section className={card}>[FALTA] Aprobación vigente de objetivos e iniciativas para este ciclo.</section>}
     {sourcesApproved && <section className={card}><h2 className="font-semibold">Cobertura de ejecución · {plans.length}/{initiatives.length}</h2>
       <p className="mt-2 text-sm text-[#5A626F]">{completePlans}/{initiatives.length} fichas completas en formato · {completeBudgets}/{initiatives.length} presupuestos con 14 períodos completos. {reviewState?.approved ? "Conjunto ficticio aprobado para demostración comercial." : `Participación del equipo: ${reviewState?.votes.count ?? 0}/3; revisión del consultor y decisión final según el panel siguiente.`}</p>
-      <p className="mt-2 text-xs text-[#5A626F]">Las cifras y fechas son ficticias y definitivas para el piloto comercial. La cobertura y el formato no equivalen a una aprobación humana.</p></section>}
+      <p className="mt-2 text-xs text-[#5A626F]">Las cifras y fechas son ficticias y quedan sujetas a revisión hasta la decisión final. La cobertura y el formato no equivalen a una aprobación humana.</p></section>}
     {sourcesApproved && reviewState && <Sprint7ReviewPanel state={reviewState} members={members}
       actorRole={actor.role} actorMemberId={actor.memberId}/>}
     {sourcesApproved && initiatives.map((initiative) => { const objective = objectives.find((item) => item.id === initiative.objective_id);

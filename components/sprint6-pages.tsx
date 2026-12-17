@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { chatGPTSignInPath } from "@/app/chatgpt-auth";
-import { approveInitiatives, approveObjectives, reviewInitiatives, reviewObjectives,
+import { decideInitiatives, decideObjectives, reviewInitiatives, reviewObjectives,
   saveInitiative, voteInitiatives, voteObjectives } from "@/app/sprint6-actions";
 import { AccessNotice } from "@/components/access-notice";
 import { AppShell } from "@/components/app-shell";
@@ -22,7 +22,7 @@ const input = "mt-1 w-full rounded-lg border border-[#C9C5BF] bg-white px-3 py-2
 const button = "rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white hover:bg-[#344052]";
 const card = "rounded-2xl border border-[#E6DFD6] bg-white p-5";
 
-type Query = Promise<{ error?: string; saved?: string; voted?: string; reviewed?: string; approved?: string }>;
+type Query = Promise<{ error?: string; saved?: string; voted?: string; reviewed?: string; approved?: string; changes_requested?: string }>;
 type SourceEvidence = { id: string; statement: string; source_detail: string; factorCode: string };
 
 async function pageData(slug: "objetivos" | "iniciativas") {
@@ -64,7 +64,7 @@ function StrategyContext({ strategy, condition }: { strategy: ApprovedStrategy; 
 }
 
 function SourceList({ ids, actions, evidence }: { ids: string[]; actions: StrategicAction[]; evidence: Map<string, SourceEvidence> }) {
-  return <div className="mt-3 rounded-lg bg-[#FAF8F4] p-3 text-xs text-[#5A626F]">
+  return <div className="mt-3 break-words rounded-lg bg-[#FAF8F4] p-3 text-xs text-[#5A626F]">
     <p className="font-semibold text-[#192538]">Trazabilidad de origen</p>
     {ids.map((id) => { const action = actions.find((item) => item.id === id); if (!action) return null;
       return <div key={id} className="mt-2"><p><strong>Acción {action.quadrant}, v{action.version}:</strong> {action.statement}</p>
@@ -89,7 +89,7 @@ function ReviewPanel({ stage, state, members, actorRole, actorMemberId }: { stag
   const canDecide = Boolean(canVote && member?.is_director);
   const voteAction = stage === "objectives" ? voteObjectives : voteInitiatives;
   const reviewAction = stage === "objectives" ? reviewObjectives : reviewInitiatives;
-  const finalAction = stage === "objectives" ? approveObjectives : approveInitiatives;
+  const finalAction = stage === "objectives" ? decideObjectives : decideInitiatives;
   const noun = stage === "objectives" ? "objetivos" : "iniciativas";
   const label = (status: string) => status === "validated" ? "Validado" : status === "doubt" ? "Duda" : "Cambios solicitados";
   return <section id="revision-sprint6" className={`${card} border-[#D6A871]`}>
@@ -110,6 +110,7 @@ function ReviewPanel({ stage, state, members, actorRole, actorMemberId }: { stag
         <button className={button} name="decision" value="changes_requested" disabled={state.blockers.length > 0}>Solicitar cambios</button></div>
     </form>}
     {state.review && <div className="mt-4 rounded-lg bg-[#FAF8F4] p-3 text-sm"><strong>Revisión del consultor:</strong> {state.review.status === "approved" ? "favorable" : "cambios solicitados"} · {editorName(state.review.reviewer_user_id, members)} · {state.review.created_at}<p className="mt-1 whitespace-pre-wrap text-[#5A626F]">{state.review.rationale}</p></div>}
+    {state.finalDecision?.status === "changes_requested" && <div role="status" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]"><strong>Dirección no aprobó estas versiones y solicitó cambios</strong> · {editorName(state.finalDecision.reviewer_user_id, members)} · {state.finalDecision.created_at}<p className="mt-1 whitespace-pre-wrap">{state.finalDecision.rationale}</p><p className="mt-2">Corrige el borrador. La nueva versión requerirá participación del equipo y revisión del consultor antes de otra decisión final.</p></div>}
     {state.approved && (state.final ? <div className="mt-3 rounded-lg bg-[#EAF3EC] p-3 text-sm"><strong>Decisión final del director:</strong> aprobada · {editorName(state.final.reviewer_user_id, members)} · {state.final.created_at}<p className="mt-1 whitespace-pre-wrap text-[#31523B]">{state.final.rationale}</p></div>
       : <p role="alert" className="mt-3 text-sm text-[#7E3527]">[FALTA] Registro verificable de la decisión final para estas versiones.</p>)}
     {actorRole === "consultant" && !state.approved && !state.reviewRecorded && <form action={reviewAction} className="mt-5 space-y-3 border-t border-[#E6DFD6] pt-4">
@@ -119,10 +120,11 @@ function ReviewPanel({ stage, state, members, actorRole, actorMemberId }: { stag
       <div className="flex flex-wrap gap-2"><button className={button} name="decision" value="approved" disabled={!state.readyForReview}>Aprobar revisión</button>
         <button className={button} name="decision" value="changes_requested" disabled={!state.readyForReview}>Solicitar cambios</button></div>
     </form>}
-    {canDecide && !state.approved && <form action={finalAction} className="mt-5 space-y-3 border-t border-[#E6DFD6] pt-4">
+    {canDecide && !state.approved && !state.finalDecision && <form action={finalAction} className="mt-5 space-y-3 border-t border-[#E6DFD6] pt-4">
       <input type="hidden" name="expected_subject" value={state.subject}/><h3 className="font-semibold">Decisión final del director</h3><p className="text-sm text-[#5A626F]">{state.readyForFinal ? "La revisión favorable del consultor corresponde a estas versiones." : "Se habilitará tras la revisión favorable del consultor."}</p>
       <label className="block text-sm">Fundamento de la decisión<textarea name="rationale" required minLength={20} maxLength={2000} className={input}/></label>
-      <button className={button} disabled={!state.readyForFinal}>Aprobar {noun} y cerrar esta etapa</button>
+      <div className="flex flex-wrap gap-2"><button className={button} name="decision" value="approved" disabled={!state.readyForFinal}>Aprobar {noun} y cerrar esta etapa</button>
+        <button className="rounded-lg border border-[#7E3527] px-4 py-2 text-sm font-semibold text-[#7E3527] hover:bg-[#FBF0EA]" name="decision" value="changes_requested" disabled={!state.readyForFinal}>No aprobar y solicitar cambios</button></div>
     </form>}
   </section>;
 }
@@ -132,7 +134,7 @@ export async function ObjectivesPage({ searchParams }: { searchParams: Query }) 
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { actor, strategy, actions, objectives, members, conditions, evidence, canEdit, reviewState } = data;
   const coverage = bscCoverage(objectives);
-  return <AppShell active="objetivos"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9">
+  return <AppShell active="objetivos"><div className="mx-auto w-full min-w-0 max-w-6xl space-y-5 px-5 py-8 lg:px-9">
     <Link href="/modulos/porter" className="text-sm font-semibold underline">← Dirección competitiva</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 6 · Formulación</p><h1 className="mt-2 font-serif text-3xl text-[#192538]">Objetivos estratégicos</h1>
       <p className="mt-2 text-sm text-[#5A626F]">{reviewState?.approved ? "Objetivos aprobados tras la participación del equipo, la revisión del consultor y la decisión final del director." : "Los borradores los formula el cliente desde la decisión aprobada. El consultor revisará el contenido antes de su aprobación final."}</p></header>
@@ -153,11 +155,12 @@ export async function ObjectivesPage({ searchParams }: { searchParams: Query }) 
       : query.error === "source" ? "No hay una dirección competitiva aprobada para este ciclo."
       : "No se guardó el objetivo. Revisa los campos y las acciones vinculadas."}</p>}
     {(query.saved || query.voted || query.reviewed || query.approved) && <p role="status" className="rounded-lg bg-[#EAF3EC] p-3 text-sm">{query.approved ? "Objetivos aprobados por el director." : query.reviewed ? "Revisión del consultor registrada." : query.voted ? "Participación del equipo registrada." : "Objetivo guardado en borrador con trazabilidad y versión."}</p>}
+    {query.changes_requested && <p role="status" className="rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">Dirección no aprobó las versiones actuales. Corrige el borrador y reinicia la revisión sobre la nueva versión.</p>}
     {!strategy ? <section className={card}><h2 className="font-semibold">Dependencia pendiente</h2><p className="mt-2 text-sm">Primero debe quedar aprobada la dirección competitiva del ciclo.</p></section> : <>
       <StrategyContext strategy={strategy} condition={conditions.find((item) => item.direction === strategy.choice_direction)}/>
       <section className={card}><h2 className="text-lg font-semibold">Cobertura Balanced Scorecard · {coverage.count}/4</h2><p className="mt-2 text-sm">Para completar la propuesta debe existir al menos un objetivo en cada perspectiva. Estado actual: {reviewState?.approved ? "aprobado" : "borrador en revisión"}.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">{PERSPECTIVES.map((key) => <div key={key} className="rounded-lg bg-[#FAF8F4] p-3 text-sm"><strong>{PERSPECTIVE_LABELS[key]}:</strong> {objectives.filter((item) => item.perspective === key).length || "[FALTA]"}</div>)}</div>
-        {coverage.missing.length === 0 && <p className="mt-3 text-sm font-semibold text-[#31523B]">Las cuatro perspectivas tienen objetivos. {reviewState?.approved ? "Revisión humana y decisión del director registradas." : "Revisión humana pendiente."}</p>}
+        {coverage.missing.length === 0 && <p className="mt-3 text-sm font-semibold text-[#31523B]">Las cuatro perspectivas tienen objetivos. {reviewState?.approved ? "Revisión humana y decisión del director registradas." : reviewState?.finalDecision?.status === "changes_requested" ? "Dirección solicitó cambios en estas versiones." : "Revisión humana pendiente."}</p>}
       </section>
       {reviewState && <ReviewPanel stage="objectives" state={reviewState} members={members} actorRole={actor.role} actorMemberId={actor.memberId}/>}
       {objectives.map((item) => <section key={item.id} id={`objetivo-${item.id}`} className={card}><div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-semibold">{item.statement}</h2><span className="text-xs text-[#5A626F]">{PERSPECTIVE_LABELS[item.perspective]} · {item.status === "approved" ? "aprobado" : "borrador"} v{item.version}</span></div>
@@ -165,9 +168,9 @@ export async function ObjectivesPage({ searchParams }: { searchParams: Query }) 
         <p className="mt-1 text-sm"><strong>Fundamento y límites:</strong> {item.evidence_note}</p><p className="mt-1 text-sm"><strong>KPI propio:</strong> {item.kpi_name} ({item.kpi_unit}) · {item.kpi_definition}</p>
         <SourceList ids={parseIds(item.source_action_ids_json)} actions={actions} evidence={evidence}/>
         <p className="mt-2 text-xs text-[#5A626F]">Autor de última edición: {editorName(item.updated_by_user_id, members)} · {item.updated_at}</p>
-        {canEdit && item.status === "draft" && reviewState?.review?.status !== "approved" && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Editar borrador</summary><ObjectiveForm item={item} actions={actions}/></details>}
+        {canEdit && item.status === "draft" && (reviewState?.review?.status !== "approved" || reviewState?.finalDecision?.status === "changes_requested") && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Editar borrador</summary><ObjectiveForm item={item} actions={actions}/></details>}
       </section>)}
-      {canEdit && reviewState?.review?.status !== "approved" && <section className={card}><h2 className="text-lg font-semibold">Añadir objetivo</h2><ObjectiveForm actions={actions}/></section>}
+      {canEdit && (reviewState?.review?.status !== "approved" || reviewState?.finalDecision?.status === "changes_requested") && <section className={card}><h2 className="text-lg font-semibold">Añadir objetivo</h2><ObjectiveForm actions={actions}/></section>}
       {coverage.count === 4 && <Link href="/modulos/iniciativas" className="inline-block text-sm font-semibold underline">{reviewState?.approved ? "Continuar a iniciativas →" : "Preparar borradores de iniciativas →"}</Link>}
     </>}
   </div></AppShell>;
@@ -190,7 +193,7 @@ export async function InitiativesPage({ searchParams }: { searchParams: Query })
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { actor, strategy, objectives, actions, initiatives, members, conditions, evidence, canEdit, reviewState } = data;
   const coverage = bscCoverage(objectives);
-  return <AppShell active="iniciativas"><div className="mx-auto max-w-6xl space-y-5 px-5 py-8 lg:px-9"><Link href="/modulos/objetivos" className="text-sm font-semibold underline">← Objetivos estratégicos</Link>
+  return <AppShell active="iniciativas"><div className="mx-auto w-full min-w-0 max-w-6xl space-y-5 px-5 py-8 lg:px-9"><Link href="/modulos/objetivos" className="text-sm font-semibold underline">← Objetivos estratégicos</Link>
     <header><p className="text-xs font-semibold uppercase tracking-widest text-[#5A626F]">Sprint 6 · Despliegue</p><h1 className="mt-2 font-serif text-3xl text-[#192538]">Iniciativas</h1><p className="mt-2 text-sm text-[#5A626F]">{reviewState?.approved ? "Iniciativas aprobadas tras la participación del equipo, la revisión del consultor y la decisión final del director." : "Cada iniciativa se vincula a un objetivo, una acción estratégica y un responsable. Permanecerá en borrador hasta revisión humana."}</p></header>
     {query.error && <p role="alert" className="rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{query.error === "coverage" ? "Completa un objetivo en cada una de las cuatro perspectivas BSC antes de formular iniciativas."
       : query.error === "stale" ? "Esta versión cambió. Actualiza la página antes de guardar o decidir."
@@ -204,6 +207,7 @@ export async function InitiativesPage({ searchParams }: { searchParams: Query })
       : query.error === "decision" ? "Fundamenta la decisión del director en 20 a 2000 caracteres."
       : "No se guardó la iniciativa. Comprueba objetivo, acción vinculada, responsable y fundamento."}</p>}
     {(query.saved || query.voted || query.reviewed || query.approved) && <p role="status" className="rounded-lg bg-[#EAF3EC] p-3 text-sm">{query.approved ? "Iniciativas aprobadas por el director." : query.reviewed ? "Revisión del consultor registrada." : query.voted ? "Participación del equipo registrada." : "Iniciativa guardada en borrador con trazabilidad y versión."}</p>}
+    {query.changes_requested && <p role="status" className="rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">Dirección no aprobó las versiones actuales. Corrige el borrador y reinicia la revisión sobre la nueva versión.</p>}
     {!strategy ? <section className={card}>Primero debe aprobarse la dirección competitiva del ciclo.</section> : <>
       <StrategyContext strategy={strategy} condition={conditions.find((item) => item.direction === strategy.choice_direction)}/>
       {coverage.count !== 4 && <section className={card}>La formulación de iniciativas se habilita cuando exista al menos un objetivo en cada perspectiva BSC. Cobertura actual: {coverage.count}/4. <Link href="/modulos/objetivos" className="underline">Abrir objetivos</Link>.</section>}
@@ -215,9 +219,9 @@ export async function InitiativesPage({ searchParams }: { searchParams: Query })
           <p className="mt-1 text-sm"><strong>Fundamento:</strong> {item.evidence_note}</p><p className="mt-1 text-sm"><strong>KPI del objetivo:</strong> {objective?.kpi_name ?? "[FALTA]"}</p>
           <SourceList ids={[item.source_action_id]} actions={actions} evidence={evidence}/>
           <p className="mt-2 text-xs text-[#5A626F]">Autor de última edición: {editorName(item.updated_by_user_id, members)} · {item.updated_at}</p>
-          {canEdit && item.status === "draft" && reviewState?.review?.status !== "approved" && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Editar borrador</summary><InitiativeForm item={item} objectives={objectives} actions={actions} members={members}/></details>}
+          {canEdit && item.status === "draft" && (reviewState?.review?.status !== "approved" || reviewState?.finalDecision?.status === "changes_requested") && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Editar borrador</summary><InitiativeForm item={item} objectives={objectives} actions={actions} members={members}/></details>}
         </section>; })}
-      {canEdit && coverage.count === 4 && reviewState?.review?.status !== "approved" && <section className={card}><h2 className="text-lg font-semibold">Añadir iniciativa</h2><InitiativeForm objectives={objectives} actions={actions} members={members}/></section>}
+      {canEdit && coverage.count === 4 && (reviewState?.review?.status !== "approved" || reviewState?.finalDecision?.status === "changes_requested") && <section className={card}><h2 className="text-lg font-semibold">Añadir iniciativa</h2><InitiativeForm objectives={objectives} actions={actions} members={members}/></section>}
     </>}
   </div></AppShell>;
 }

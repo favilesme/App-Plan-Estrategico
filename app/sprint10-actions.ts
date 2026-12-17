@@ -6,8 +6,8 @@ import { getD1 } from "@/db";
 import { getActor } from "@/lib/authz";
 import { getCurrentCycle } from "@/lib/workspace";
 import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
-import { canonicalJson, planningApprovalIssues, planningManifest, planningSnapshotRows,
-  quarterIssues, sha256, type SourceRow } from "@/lib/sprint10-policy.mts";
+import { canonicalJson, planningApprovalIssues, planningBaselineIntegrity, planningManifest, planningSnapshotRows,
+  quarterIssues, sha256, type PlanningBaselineRecord, type SourceRow } from "@/lib/sprint10-policy.mts";
 import { loadSprint10Sources } from "@/lib/sprint10-sources";
 
 const path = "/modulos/exportaciones";
@@ -39,8 +39,9 @@ export async function approvePlanningBaseline(form: FormData) {
   if (String(form.get("expected_fingerprint") ?? "") !== fingerprint) fail("stale");
   const rationale = String(form.get("rationale") ?? "").trim();
   if (!validRationale(rationale, String(rows.organizations[0].name).includes(demoMarker))) fail("reason");
-  const prior = await db.prepare("SELECT id, version, snapshot_sha256 FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 1")
-    .bind(cycle.id, actor.organizationId).first<{ id: string; version: number; snapshot_sha256: string }>();
+  const prior = await db.prepare("SELECT id, organization_id, cycle_id, version, snapshot_json, snapshot_sha256, manifest_json FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 1")
+    .bind(cycle.id, actor.organizationId).first<PlanningBaselineRecord>();
+  if (prior && !await planningBaselineIntegrity(prior)) fail("integrity");
   if (prior?.snapshot_sha256 === fingerprint) redirect(`${path}?approved=${prior.version}`);
   const id = crypto.randomUUID(), version = (prior?.version ?? 0) + 1;
   const manifestJson = canonicalJson(planningManifest(rows));
@@ -111,8 +112,9 @@ export async function closeQuarter(form: FormData) {
   if (quarterIssues(quarterKey, rows.strategy_cycles[0], rows).length) failQuarter(quarterKey, "incomplete");
   const planningJson = canonicalJson(planningSnapshotRows(rows));
   const planningHash = await sha256(planningJson);
-  const baseline = await db.prepare("SELECT id, version, snapshot_sha256 FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 1")
-    .bind(cycle.id, actor.organizationId).first<{ id: string; version: number; snapshot_sha256: string }>();
+  const baseline = await db.prepare("SELECT id, organization_id, cycle_id, version, snapshot_json, snapshot_sha256, manifest_json FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 1")
+    .bind(cycle.id, actor.organizationId).first<PlanningBaselineRecord>();
+  if (baseline && !await planningBaselineIntegrity(baseline)) failQuarter(quarterKey, "integrity");
   if (!baseline || baseline.snapshot_sha256 !== planningHash) failQuarter(quarterKey, "baseline");
   const plans = (rows.execution_plans ?? []).filter((plan) => plan.status === "approved" &&
     (!plan.start_date || String(plan.start_date) <= bounds.end) &&

@@ -83,19 +83,20 @@ export async function saveExecutionPlan(form: FormData) {
   const planId = existing?.id ?? crypto.randomUUID();
   const values = [responsibleId || null, startDate || null, endDate || null,
     JSON.stringify(parsed.milestones), resources, risks];
-  if (existing) {
-    const result = await ctx.db.prepare("UPDATE execution_plans SET responsible_member_id = ?, start_date = ?, end_date = ?, milestones_json = ?, resources = ?, risks = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND initiative_version = ? AND objective_version = ?")
-      .bind(...values, ctx.actor.user.userId, planId, ctx.cycle.id, version, initiative.version, objective.version).run();
-    if (result.meta.changes !== 1) fail(planPath, "stale");
-  } else {
-    await ctx.db.prepare("INSERT INTO execution_plans (id, cycle_id, initiative_id, initiative_version, objective_id, objective_version, responsible_member_id, start_date, end_date, milestones_json, resources, risks, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+  const mutation = existing
+    ? ctx.db.prepare("UPDATE execution_plans SET responsible_member_id = ?, start_date = ?, end_date = ?, milestones_json = ?, resources = ?, risks = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND initiative_version = ? AND objective_version = ?")
+      .bind(...values, ctx.actor.user.userId, planId, ctx.cycle.id, version, initiative.version, objective.version)
+    : ctx.db.prepare("INSERT INTO execution_plans (id, cycle_id, initiative_id, initiative_version, objective_id, objective_version, responsible_member_id, start_date, end_date, milestones_json, resources, risks, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(planId, ctx.cycle.id, initiative.id, initiative.version, objective.id, objective.version,
-        ...values, ctx.actor.user.userId).run();
-  }
-  await audit(ctx, existing ? "sprint7.plan.updated" : "sprint7.plan.created", "execution_plan", planId,
-    { source: { initiativeId, initiativeVersion: initiative.version, objectiveId: objective.id,
-      objectiveVersion: objective.version }, version: existing ? version + 1 : 1,
-      readiness: issues.length ? "pendiente" : "lista_para_revision", fields: values, previous: existing ?? null }).run();
+        ...values, ctx.actor.user.userId);
+  const result = await ctx.db.batch([
+    mutation,
+    audit(ctx, existing ? "sprint7.plan.updated" : "sprint7.plan.created", "execution_plan", planId,
+      { source: { initiativeId, initiativeVersion: initiative.version, objectiveId: objective.id,
+        objectiveVersion: objective.version }, version: existing ? version + 1 : 1,
+        readiness: issues.length ? "pendiente" : "lista_para_revision", fields: values, previous: existing ?? null }),
+  ]);
+  if (result[0].meta.changes !== 1 || result[1].meta.changes !== 1) fail(planPath, "stale");
   await updateProgress(ctx, "ejecucion", "Planes de ejecución en borrador; faltan revisión, presupuesto y CMI.");
   revalidatePath("/"); revalidatePath(planPath);
   redirect(`${planPath}?saved=1#plan-${planId}`);
@@ -132,18 +133,19 @@ export async function saveKpiSpec(form: FormData) {
   const values = [input.formula, input.denominator, input.requiresDenominator ? 1 : 0,
     input.source, input.baseline, input.target, input.frequency, responsibleId || null,
     input.direction, input.tolerance, input.toleranceRationale];
-  if (existing) {
-    const result = await ctx.db.prepare("UPDATE kpi_specs SET formula = ?, denominator = ?, requires_denominator = ?, source = ?, baseline = ?, target = ?, frequency = ?, responsible_member_id = ?, direction = ?, tolerance = ?, tolerance_rationale = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND objective_version = ?")
-      .bind(...values, ctx.actor.user.userId, specId, ctx.cycle.id, version, objective.version).run();
-    if (result.meta.changes !== 1) fail(kpiPath, "stale");
-  } else {
-    await ctx.db.prepare("INSERT INTO kpi_specs (id, cycle_id, objective_id, objective_version, formula, denominator, requires_denominator, source, baseline, target, frequency, responsible_member_id, direction, tolerance, tolerance_rationale, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(specId, ctx.cycle.id, objective.id, objective.version, ...values, ctx.actor.user.userId).run();
-  }
-  await audit(ctx, existing ? "sprint7.kpi.updated" : "sprint7.kpi.created", "kpi_spec", specId,
-    { source: { objectiveId, objectiveVersion: objective.version, name: objective.kpi_name,
-      unit: objective.kpi_unit }, version: existing ? version + 1 : 1,
-      readiness: kpiReadiness(input), fields: values, previous: existing ?? null }).run();
+  const mutation = existing
+    ? ctx.db.prepare("UPDATE kpi_specs SET formula = ?, denominator = ?, requires_denominator = ?, source = ?, baseline = ?, target = ?, frequency = ?, responsible_member_id = ?, direction = ?, tolerance = ?, tolerance_rationale = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND objective_version = ?")
+      .bind(...values, ctx.actor.user.userId, specId, ctx.cycle.id, version, objective.version)
+    : ctx.db.prepare("INSERT INTO kpi_specs (id, cycle_id, objective_id, objective_version, formula, denominator, requires_denominator, source, baseline, target, frequency, responsible_member_id, direction, tolerance, tolerance_rationale, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(specId, ctx.cycle.id, objective.id, objective.version, ...values, ctx.actor.user.userId);
+  const result = await ctx.db.batch([
+    mutation,
+    audit(ctx, existing ? "sprint7.kpi.updated" : "sprint7.kpi.created", "kpi_spec", specId,
+      { source: { objectiveId, objectiveVersion: objective.version, name: objective.kpi_name,
+        unit: objective.kpi_unit }, version: existing ? version + 1 : 1,
+        readiness: kpiReadiness(input), fields: values, previous: existing ?? null }),
+  ]);
+  if (result[0].meta.changes !== 1 || result[1].meta.changes !== 1) fail(kpiPath, "stale");
   await updateProgress(ctx, "kpis", "Fichas KPI en borrador; tolerancias y metas requieren aprobación humana.");
   revalidatePath("/"); revalidatePath(kpiPath);
   redirect(`${kpiPath}?saved=1#kpi-${specId}`);
@@ -169,16 +171,17 @@ export async function saveBudgetEntry(form: FormData) {
   if (id && (!existing || existing.id !== id || existing.version !== version || existing.status !== "draft")) fail(planPath, "stale");
   if (!id && existing) fail(planPath, "stale");
   const budgetId = existing?.id ?? crypto.randomUUID();
-  if (existing) {
-    const result = await ctx.db.prepare("UPDATE budget_entries SET amount = ?, currency = ?, source_note = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND version = ? AND status = 'draft'")
-      .bind(amount, currency, sourceNote, ctx.actor.user.userId, budgetId, version).run();
-    if (result.meta.changes !== 1) fail(planPath, "stale");
-  } else {
-    await ctx.db.prepare("INSERT INTO budget_entries (id, cycle_id, plan_id, period_key, amount, currency, source_note, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(budgetId, ctx.cycle.id, planId, periodKey, amount, currency, sourceNote, ctx.actor.user.userId).run();
-  }
-  await audit(ctx, existing ? "sprint7.budget.updated" : "sprint7.budget.created", "budget_entry", budgetId,
-    { planId, periodKey, version: existing ? version + 1 : 1, amount, currency, sourceNote, previous: existing ?? null }).run();
+  const mutation = existing
+    ? ctx.db.prepare("UPDATE budget_entries SET amount = ?, currency = ?, source_note = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND version = ? AND status = 'draft'")
+      .bind(amount, currency, sourceNote, ctx.actor.user.userId, budgetId, version)
+    : ctx.db.prepare("INSERT INTO budget_entries (id, cycle_id, plan_id, period_key, amount, currency, source_note, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(budgetId, ctx.cycle.id, planId, periodKey, amount, currency, sourceNote, ctx.actor.user.userId);
+  const result = await ctx.db.batch([
+    mutation,
+    audit(ctx, existing ? "sprint7.budget.updated" : "sprint7.budget.created", "budget_entry", budgetId,
+      { planId, periodKey, version: existing ? version + 1 : 1, amount, currency, sourceNote, previous: existing ?? null }),
+  ]);
+  if (result[0].meta.changes !== 1 || result[1].meta.changes !== 1) fail(planPath, "stale");
   await updateProgress(ctx, "ejecucion", "Plan y presupuesto en borrador; revisión humana pendiente.");
   revalidatePath(planPath);
   redirect(`${planPath}?saved=1#budget-${planId}`);
@@ -198,19 +201,19 @@ export async function saveAreaScorecard(form: FormData) {
   if (issues.includes("nombre de área") || issues.includes("área duplicada") || issues.includes("objetivo desconocido"))
     fail(kpiPath, "area");
   const areaId = existing?.id ?? crypto.randomUUID();
-  if (existing) {
-    const result = await ctx.db.prepare("UPDATE area_scorecards SET name = ?, objective_ids_json = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND NOT EXISTS (SELECT 1 FROM area_scorecards other WHERE other.cycle_id = ? AND other.id != ? AND lower(trim(other.name)) = lower(trim(?)))")
+  const mutation = existing
+    ? ctx.db.prepare("UPDATE area_scorecards SET name = ?, objective_ids_json = ?, version = version + 1, updated_by_user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND cycle_id = ? AND version = ? AND status = 'draft' AND NOT EXISTS (SELECT 1 FROM area_scorecards other WHERE other.cycle_id = ? AND other.id != ? AND lower(trim(other.name)) = lower(trim(?)))")
       .bind(name, JSON.stringify(objectiveIds), ctx.actor.user.userId, areaId, ctx.cycle.id, version,
-        ctx.cycle.id, areaId, name).run();
-    if (result.meta.changes !== 1) fail(kpiPath, "stale");
-  } else {
-    const result = await ctx.db.prepare("INSERT INTO area_scorecards (id, cycle_id, name, objective_ids_json, updated_by_user_id) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM area_scorecards WHERE cycle_id = ?) < 3 AND NOT EXISTS (SELECT 1 FROM area_scorecards WHERE cycle_id = ? AND lower(trim(name)) = lower(trim(?)))")
+        ctx.cycle.id, areaId, name)
+    : ctx.db.prepare("INSERT INTO area_scorecards (id, cycle_id, name, objective_ids_json, updated_by_user_id) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM area_scorecards WHERE cycle_id = ?) < 3 AND NOT EXISTS (SELECT 1 FROM area_scorecards WHERE cycle_id = ? AND lower(trim(name)) = lower(trim(?)))")
       .bind(areaId, ctx.cycle.id, name, JSON.stringify(objectiveIds), ctx.actor.user.userId,
-        ctx.cycle.id, ctx.cycle.id, name).run();
-    if (result.meta.changes !== 1) fail(kpiPath, "areas");
-  }
-  await audit(ctx, existing ? "sprint7.area_cmi.updated" : "sprint7.area_cmi.created", "area_scorecard", areaId,
-    { version: existing ? version + 1 : 1, name, objectiveIds, previous: existing ?? null }).run();
+        ctx.cycle.id, ctx.cycle.id, name);
+  const result = await ctx.db.batch([
+    mutation,
+    audit(ctx, existing ? "sprint7.area_cmi.updated" : "sprint7.area_cmi.created", "area_scorecard", areaId,
+      { version: existing ? version + 1 : 1, name, objectiveIds, previous: existing ?? null }),
+  ]);
+  if (result[0].meta.changes !== 1 || result[1].meta.changes !== 1) fail(kpiPath, existing ? "stale" : "areas");
   await updateProgress(ctx, "kpis", "Fichas KPI y CMI en borrador; revisión humana pendiente.");
   revalidatePath(kpiPath);
   redirect(`${kpiPath}?saved=1#cmi-${areaId}`);

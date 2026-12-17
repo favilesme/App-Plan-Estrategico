@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLANNING_MODULES, REQUIRED_PLANNING_SOURCES, canonicalJson, planningIssues, planningManifest,
-  planningApprovalIssues, planningSnapshotRows, quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
+  planningApprovalIssues, planningBaselineIntegrity, planningSnapshotRows, quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
 import { BUDGET_PERIODS } from "../lib/sprint7-policy.mts";
 import { sprint7ReviewSubject, sprint7ReviewTokens } from "../lib/sprint7-review-policy.mts";
 import { reviewSourceIds } from "../lib/sprint6-review-policy.mts";
@@ -65,6 +65,23 @@ test("la huella de planificación es estable, excluye seguimiento y membresía, 
   assert.equal(await sha256(canonicalJson(planningSnapshotRows(rows))), before);
   rows.strategic_objectives[0].version = 2;
   assert.notEqual(await sha256(canonicalJson(planningSnapshotRows(rows))), before);
+});
+
+test("una línea base exige snapshot canónico, huella, manifiesto y ciclo coherentes", async () => {
+  const rows = planningRows();
+  const snapshot = planningSnapshotRows(rows), snapshot_json = canonicalJson(snapshot);
+  const baseline = { id: "baseline", organization_id: "org", cycle_id: "cycle", version: 1,
+    snapshot_json, snapshot_sha256: await sha256(snapshot_json),
+    manifest_json: canonicalJson(planningManifest(snapshot)) };
+  assert.equal(await planningBaselineIntegrity(baseline), true);
+  assert.equal(await planningBaselineIntegrity({ ...baseline, snapshot_sha256: "0".repeat(64) }), false);
+  assert.equal(await planningBaselineIntegrity({ ...baseline, manifest_json: "[]" }), false);
+  assert.equal(await planningBaselineIntegrity({ ...baseline, organization_id: "other" }), false);
+  assert.equal(await planningBaselineIntegrity({ ...baseline, snapshot_json: "{invalid" }), false);
+  const withTracking = { ...snapshot, quarterly_followups: [{ id: "measurement" }] };
+  const trackingJson = canonicalJson(withTracking);
+  assert.equal(await planningBaselineIntegrity({ ...baseline, snapshot_json: trackingJson,
+    snapshot_sha256: await sha256(trackingJson) }), false);
 });
 
 test("la línea base exige la puerta final y la participación ligadas a las versiones exactas", async () => {

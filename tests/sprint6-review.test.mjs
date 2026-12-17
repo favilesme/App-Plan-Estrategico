@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewBlockers, reviewSourceIds, reviewSubject, reviewTokens, reviewVoteState,
+import { currentFinalDecision, reviewBlockers, reviewSourceIds, reviewSubject, reviewTokens, reviewVoteState,
   sameReviewSource } from "../lib/sprint6-review-policy.mts";
 
 const objectives = ["financiera", "cliente", "procesos", "aprendizaje"].map((perspective, index) => ({
@@ -45,4 +45,13 @@ test("revisión queda atada a las versiones y participaciones exactas", () => {
   assert.equal(sameReviewSource(source, tokens, ["v3", "v2", "v1"]), true);
   assert.equal(sameReviewSource(source, reviewTokens("objectives", [{ ...objectives[0], version: 2 }, ...objectives.slice(1)], []), ["v1", "v2", "v3"]), false);
   assert.match(reviewSubject("cycle", "mdep", "objectives", tokens), /^cycle:mdep:objectives:/);
+});
+
+test("una decisión negativa de dirección queda vigente solo para las versiones revisadas", () => {
+  const tokens = reviewTokens("objectives", objectives, []);
+  const review = { id: "consultor", status: "approved" };
+  const final = { status: "changes_requested", source_ids_json: JSON.stringify(reviewSourceIds(tokens, [review.id])) };
+  assert.equal(currentFinalDecision(final, review, tokens), final);
+  assert.equal(currentFinalDecision(final, { ...review, status: "changes_requested" }, tokens), null);
+  assert.equal(currentFinalDecision(final, review, reviewTokens("objectives", [{ ...objectives[0], version: 2 }, ...objectives.slice(1)], [])), null);
 });

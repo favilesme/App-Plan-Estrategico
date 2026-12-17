@@ -5,6 +5,8 @@ import { sprint7ReviewBlockers, sprint7ReviewSubject, sprint7ReviewTokens,
 
 export type SourceRow = Record<string, unknown>;
 export type SourceRows = Record<string, SourceRow[]>;
+export type PlanningBaselineRecord = SourceRow & { id: string; organization_id: string; cycle_id: string;
+  version: number; snapshot_json: string; snapshot_sha256: string; manifest_json: string };
 
 export function planningSnapshotRows(rows: SourceRows): SourceRows {
   return Object.fromEntries(Object.entries(rows).filter(([table]) => ![
@@ -129,6 +131,29 @@ export function planningManifest(rows: SourceRows): SourceManifestEntry[] {
       status: string(row.status || "registrado"), createdAt: string(row.updated_at ?? row.created_at ?? row.frozen_at) };
     }))
     .sort((a, b) => a.table.localeCompare(b.table) || a.id.localeCompare(b.id));
+}
+
+export async function planningBaselineIntegrity(baseline: SourceRow): Promise<boolean> {
+  const snapshotJson = string(baseline.snapshot_json);
+  const manifestJson = string(baseline.manifest_json);
+  if (!snapshotJson || !manifestJson || !/^[a-f0-9]{64}$/.test(string(baseline.snapshot_sha256))) return false;
+  let snapshot: SourceRows;
+  try {
+    const parsed: unknown = JSON.parse(snapshotJson);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return false;
+    snapshot = parsed as SourceRows;
+  } catch { return false; }
+  if (!Array.isArray(snapshot.organizations) || snapshot.organizations.length !== 1 ||
+    !Array.isArray(snapshot.strategy_cycles) || snapshot.strategy_cycles.length !== 1 ||
+    string(snapshot.organizations[0]?.id) !== string(baseline.organization_id) ||
+    string(snapshot.strategy_cycles[0]?.id) !== string(baseline.cycle_id) ||
+    string(snapshot.strategy_cycles[0]?.organization_id) !== string(baseline.organization_id)) return false;
+  try {
+    if (canonicalJson(snapshot) !== snapshotJson ||
+      canonicalJson(planningSnapshotRows(snapshot)) !== snapshotJson ||
+      canonicalJson(planningManifest(snapshot)) !== manifestJson) return false;
+  } catch { return false; }
+  return await sha256(snapshotJson) === string(baseline.snapshot_sha256);
 }
 
 export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: SourceRows): string[] {

@@ -73,3 +73,10 @@ export function sameReviewSource(raw: string, tokens: string[], voteIds: string[
       JSON.stringify([...saved].sort()) === JSON.stringify(reviewSourceIds(tokens, voteIds));
   } catch { return false; }
 }
+
+export function currentFinalDecision<T extends { status: string; source_ids_json: string }>(
+  final: T | null, review: { id: string; status: string } | null, tokens: string[],
+): T | null {
+  return final && review?.status === "approved" &&
+    sameReviewSource(final.source_ids_json, tokens, [review.id]) ? final : null;
+}

@@ -1,7 +1,7 @@
 import { getD1 } from "@/db";
 import type { Member } from "@/lib/workspace";
 import type { StrategicInitiative, StrategicObjective } from "@/lib/sprint6";
-import { reviewBlockers, reviewSubject, reviewTokens, reviewVoteState, sameReviewSource,
+import { currentFinalDecision, reviewBlockers, reviewSubject, reviewTokens, reviewVoteState, sameReviewSource,
   type ReviewStage, type ReviewVote } from "./sprint6-review-policy.mts";
 
 // The existing approvals ledger stores team votes, consultant reviews, and
@@ -30,14 +30,13 @@ export async function getStageState(input: { cycleId: string; assessmentId: stri
   const blockers = reviewBlockers(stage, objectives, initiatives, members, approvedActionIds);
   const reviewCurrent = review && sameReviewSource(review.source_ids_json, tokens, votes.current.map((vote) => vote.id))
     ? review : null;
-  const finalCurrent = final?.status === "approved" && reviewCurrent?.status === "approved" &&
-    sameReviewSource(final.source_ids_json, tokens, [reviewCurrent.id])
-    ? final : null;
+  const finalDecision = currentFinalDecision(final, reviewCurrent, tokens);
+  const finalCurrent = finalDecision?.status === "approved" ? finalDecision : null;
   const approved = stage === "objectives"
     ? objectives.length > 0 && objectives.every((item) => item.status === "approved")
     : initiatives.length > 0 && initiatives.every((item) => item.status === "approved");
   return { stage, tokens, subject, votes, blockers, review: reviewCurrent, reviewRecorded: Boolean(review),
-    final: finalCurrent, approved,
+    final: finalCurrent, finalDecision, approved,
     readyForReview: !blockers.length && votes.ready && !review,
-    readyForFinal: !blockers.length && votes.ready && reviewCurrent?.status === "approved" };
+    readyForFinal: !blockers.length && votes.ready && reviewCurrent?.status === "approved" && !finalDecision };
 }
