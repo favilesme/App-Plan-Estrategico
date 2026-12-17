@@ -1,8 +1,8 @@
 # Sprint 10 · Guion de filosofía para la instalación QA nueva
 
-**Estado:** propuesta del agente, `[SIMULADO PARA PRUEBA]`. No es una respuesta acordada, aprobación ni declaración de una empresa real. Se preparó para el Site QA de instalación nueva, ciclo ficticio 2025–2027. Fuente del escenario: [ficha sintética candidata](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y las diez preguntas vigentes de `lib/sprint2.ts`. No se copian filas, versiones ni auditorías de otros Sites.
+**Estado:** Francisco confirmó el 17-12-2026 que dirección y ambos líderes acordaron las diez respuestas del guion, todas `[SIMULADO PARA PRUEBA]`. El acuerdo fue comunicado en el chat; todavía no es un registro nominal ni una aprobación de la aplicación. Se preparó para el Site QA de instalación nueva, ciclo ficticio 2025–2027. Fuente del escenario: [ficha sintética candidata](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y las diez preguntas vigentes de `lib/sprint2.ts`. No se copian filas, versiones ni auditorías de otros Sites.
 
-Dirección y ambos líderes deben revisar el texto antes de introducirlo en **«Respuesta acordada por el equipo»**. Si discrepan, conservan `[FALTA]` hasta resolverlo. El consultor revisa los enunciados después; su aprobación no se presume.
+El acuerdo comunicado habilita que Líder A registre las cuatro respuestas de misión y Líder B las seis de visión desde sus sesiones en **«Respuesta acordada por el equipo»**. La autoría, versiones y auditoría se verificarán en D1 tras el guardado. El consultor revisa los enunciados después; su aprobación no se presume.
 
 ## Diez respuestas propuestas, listas para copiar
 
