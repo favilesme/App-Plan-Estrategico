@@ -102,6 +102,7 @@ export async function closeQuarter(form: FormData) {
   if (Date.now() < Date.parse(`${bounds.end}T00:00:00Z`) + 36 * 60 * 60 * 1000) failQuarter(quarterKey, "period_open");
   const rationale = String(form.get("rationale") ?? "").trim();
   if (rationale.length < 20 || rationale.length > 2000) failQuarter(quarterKey, "reason");
+  if (String(form.get("reviewed_followup_consistency") ?? "") !== "yes") failQuarter(quarterKey, "review");
   const expected = expectedPeriodRevision(form, quarterKey);
   const prior = await db.prepare("SELECT id, revision, status FROM followup_period_events WHERE cycle_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 1")
     .bind(cycle.id, quarterKey).first<{ id: string; revision: number; status: string }>();

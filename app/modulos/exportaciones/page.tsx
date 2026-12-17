@@ -45,10 +45,12 @@ export default async function ExportacionesPage({ searchParams }: {
   const mayApprove = Boolean(member && canDecideAnnual(member));
   const params = await searchParams;
   const pdfQaEnabled = env.SPRINT10_PDF_QA_ENABLED === "1" && mayApprove && context.actor.role === "owner";
-  const issued = pdfQaEnabled && params.pdf_issued && /^[0-9a-f-]{36}$/i.test(params.pdf_issued) ?
-    await getD1().prepare("SELECT id, report_type, source_id, pdf_sha256, byte_size FROM export_documents WHERE id = ? AND organization_id = ? AND cycle_id = ?")
-      .bind(params.pdf_issued, context.organization.id, context.cycle.id).first<{ id: string;
-        report_type: string; source_id: string; pdf_sha256: string; byte_size: number }>() : null;
+  const archived = pdfQaEnabled ? (await getD1().prepare(`SELECT id, report_type, source_id, source_version,
+    pdf_sha256, byte_size, created_at FROM export_documents WHERE organization_id = ? AND cycle_id = ?
+    ORDER BY created_at DESC LIMIT 25`).bind(context.organization.id, context.cycle.id)
+    .all<{ id: string; report_type: string; source_id: string; source_version: number;
+      pdf_sha256: string; byte_size: number; created_at: string }>()).results ?? [] : [];
+  const issued = params.pdf_issued && archived.some((item) => item.id === params.pdf_issued);
   const quarter = params.quarter?.trim() ?? "";
   const quarterProblems = quarter ? quarterIssues(quarter, rows.strategy_cycles[0], rows) : [];
   const periodEvents = quarter ? (await getD1().prepare("SELECT id, revision, status, planning_baseline_id, snapshot_sha256, rationale, decided_by_user_id, created_at FROM followup_period_events WHERE cycle_id = ? AND organization_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 20")
@@ -75,6 +77,7 @@ export default async function ExportacionesPage({ searchParams }: {
     period: "El trimestre debe pertenecer al ciclo vigente.",
     period_open: "El último día del trimestre aún no ha transcurrido por completo.",
     locked: "El trimestre ya está cerrado. Dirección debe reabrirlo con un motivo antes de registrar correcciones.",
+    review: "Antes de cerrar, compara el avance, el valor KPI, los hitos, las desviaciones, los bloqueos y la evidencia de cada plan. La cobertura automática no comprueba contradicciones de texto.",
   };
   const errorText = params.error ? errors[params.error] ?? "No se pudo registrar la decisión. Revisa la vista vigente." : "";
   return <AppShell active="informe"><div className="mx-auto max-w-5xl space-y-6 px-5 py-8 lg:px-9 lg:py-10">
@@ -88,9 +91,9 @@ export default async function ExportacionesPage({ searchParams }: {
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Datos de Planificación</h2>
       <p className="mt-2 text-sm">{issues.length ? `${issues.length} condición(es) por resolver antes de solicitar la aprobación de dirección.` :
-        currentBaseline ? baselineNominalApproval ? "La planificación coincide con una línea base aprobada nominalmente. La emisión y descarga del informe siguen pendientes de prueba en Sites." :
+        currentBaseline ? baselineNominalApproval ? "La planificación coincide con una línea base aprobada nominalmente. La emisión PDF está disponible solo para el ensayo interno de QA; la disponibilidad comercial requiere validación integral." :
           "La planificación coincide con una captura técnica sin evento de aprobación nominal. No es elegible para el informe aprobado." :
-        "Cobertura mínima registrada. Dirección puede aprobar una línea base; la emisión y descarga siguen pendientes de prueba en Sites."}</p>
+        "Cobertura mínima registrada. Dirección puede aprobar una línea base; el PDF exige elegibilidad y verificación en QA."}</p>
       {issues.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
       {params.error && !periodError && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errorText}</p>}
       {params.approved && baselines.some((item) => String(item.version) === params.approved) && <p role="status" className="mt-4 rounded-lg bg-[#E9F4EC] p-3 text-sm">Línea base v{params.approved} registrada. Su aprobación no genera todavía un PDF.</p>}
@@ -116,7 +119,7 @@ export default async function ExportacionesPage({ searchParams }: {
     </section>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Corte de Seguimiento</h2>
-      <p className="mt-2 text-sm">El cierre exige una línea base aprobada, confirmación de dirección y las últimas revisiones de cada plan fijadas por ID. La emisión y descarga del informe siguen pendientes de prueba en Sites.</p>
+      <p className="mt-2 text-sm">El cierre exige una línea base aprobada, confirmación de dirección y las últimas revisiones de cada plan fijadas por ID. Cada PDF del corte exige además verificar el cierre y su auditoría; la disponibilidad comercial sigue pendiente.</p>
       <form method="get" className="mt-4 flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold" htmlFor="quarter">Trimestre (AAAA-Q1 a AAAA-Q4)<input id="quarter" name="quarter" pattern="[0-9]{4}-Q[1-4]" defaultValue={quarter} className="mt-1 block rounded-lg border border-[#8A9099] px-3 py-2" /></label>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Revisar cobertura</button>
@@ -139,7 +142,8 @@ export default async function ExportacionesPage({ searchParams }: {
         <input type="hidden" name="quarter_key" value={quarter} /><input type="hidden" name="expected_period_revision" value={currentPeriod?.revision ?? 0} />
         <label htmlFor="close-quarter-reason" className="block text-sm font-semibold">Confirmación de dirección y fundamento del cierre</label>
         <textarea id="close-quarter-reason" name="rationale" required minLength={20} maxLength={2000} rows={3} defaultValue={synthetic ? "[SIMULADO PARA PRUEBA] " : ""} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
-        <p className="text-xs text-[#5A626F]">Se fijan la {baselineNominalApproval ? "línea base aprobada" : "captura técnica de QA"} v{currentBaseline.version} y las revisiones actuales de seguimiento. La descarga no se habilita con esta acción.</p>
+        <p className="text-xs text-[#5A626F]">Se fijan la {baselineNominalApproval ? "línea base aprobada" : "captura técnica de QA"} v{currentBaseline.version} y las revisiones actuales de seguimiento. La cobertura automática no comprueba coherencia de texto libre. La descarga no se habilita con esta acción.</p>
+        <label className="flex items-start gap-2 rounded-lg border border-[#D6A871] p-3 text-sm"><input type="checkbox" name="reviewed_followup_consistency" value="yes" required className="mt-1"/><span>Comparé en cada plan el avance, el cálculo y valor KPI, los hitos, las desviaciones, los bloqueos y la evidencia. El fundamento del cierre concuerda con las revisiones que se fijarán.</span></label>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Confirmar cierre del trimestre</button>
       </form>}
       {periodEvents.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Historial de decisiones del período ({periodEvents.length})</summary>
@@ -152,10 +156,14 @@ export default async function ExportacionesPage({ searchParams }: {
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF del corte en QA</button>
       </form>)}
     </section>
-    {issued && <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5" aria-label="PDF archivado en QA">
-      <h2 className="font-serif text-xl">PDF archivado en QA</h2>
-      <p className="mt-2 text-sm">{issued.report_type} · fuente {issued.source_id} · {issued.byte_size} bytes · SHA-256 {issued.pdf_sha256}</p>
-      <a className="mt-3 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${issued.id}`}>Descargar y comprobar bytes</a>
+    {archived.length > 0 && <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5" aria-label="PDF archivados en QA">
+      <h2 className="font-serif text-xl">PDF archivados en QA</h2>
+      {issued && <p role="status" className="mt-2 rounded-lg bg-[#E9F4EC] p-3 text-sm">Emisión registrada en D1 y R2. La descarga volverá a comprobar permisos, fuente y bytes.</p>}
+      <ul className="mt-3 space-y-3">{archived.map((item) => <li key={item.id} className="rounded-lg border border-[#E6DFD6] p-3 text-sm">
+        <p>{item.report_type === "planning" ? "Planificación" : "Corte de seguimiento"} · fuente v{item.source_version} · {item.source_id} · {item.created_at} UTC</p>
+        <p className="mt-1 break-all text-xs">{item.byte_size} bytes · SHA-256 {item.pdf_sha256}</p>
+        <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${item.id}`}>Descargar y comprobar bytes</a>
+      </li>)}</ul>
     </section>}
     <details className="rounded-2xl border border-[#E6DFD6] bg-white p-5"><summary className="cursor-pointer font-semibold">Cobertura de fuentes ({sourceCounts.length} tablas)</summary>
       <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">{sourceCounts.map((item) => <li key={item.table}>{item.table}: {item.count}</li>)}</ul>

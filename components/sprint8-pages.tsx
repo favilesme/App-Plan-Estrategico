@@ -31,6 +31,7 @@ const errors: Record<string, string> = {
   observations_changed: "Se registró una observación nueva. Recarga y léela antes de tomar la decisión de dirección.",
   period: "El período debe pertenecer al ciclo y la revisión anual debe cubrir doce meses exactos.",
   reason: "Una corrección o reapertura necesita un motivo concreto.", evidence: "Vincula evidencia del mismo ciclo; los ejemplos deben llevar [SIMULADO PARA PRUEBA].",
+  review: "Antes de guardar, revisa todos los campos conservados de la versión anterior y confirma que avance, KPI, hitos, desviaciones, bloqueos y evidencia concuerdan.",
   invalid: "Revisa el contenido, las mediciones, la decisión y los límites de los campos.",
   locked: "Esta versión está cerrada. Solo el director puede abrir otra revisión.",
 };
@@ -151,6 +152,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
         {canEdit && !periodClosed && <details className="mt-4 border-t border-[#E6DFD6] pt-4"><summary className="cursor-pointer font-semibold underline">{current ? "Corregir con nueva revisión" : "Registrar seguimiento"}</summary>
           <form action={saveQuarterlyFollowup} className="mt-4 grid gap-3 sm:grid-cols-2">
             <p className="rounded-lg bg-[#E9F4EC] p-3 text-sm font-semibold sm:col-span-2">Trimestre que vas a guardar: {selected}. Confirma este período antes de enviar.</p>
+            {current && <p className="rounded-lg border border-[#D6A871] bg-[#FFF8EC] p-3 text-sm sm:col-span-2">La revisión v{current.revision} se cargó en <strong>todos</strong> los campos. Cambiar el motivo o la medición no actualiza el avance, los hitos, las desviaciones, los bloqueos ni la evidencia. Revisa cada uno antes de guardar: la nueva versión conservará cualquier texto que no edites.</p>}
             <input type="hidden" name="plan_id" value={plan.id}/><input type="hidden" name="quarter_key" value={selected}/>
             <input type="hidden" name="expected_revision" value={current?.revision ?? 0}/>
             <label className="text-sm sm:col-span-2">Avance observado<textarea name="progress_note" defaultValue={current?.progress_note ?? ""} minLength={10} maxLength={2000} rows={2} required className={input}/></label>
@@ -168,6 +170,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
               <label key={key} className="text-sm">{label}<textarea name={key} defaultValue={current?.[key] ?? ""} maxLength={2000} rows={2} className={input}/></label>)}
             {evidenceFields(evidence, current?.evidence_json, current?.provenance)}
             {current && <label className="text-sm sm:col-span-2">Motivo y conciliación de esta corrección<textarea name="correction_reason" minLength={10} maxLength={1000} required rows={2} className={input}/></label>}
+            {current && <label className="flex items-start gap-2 rounded-lg border border-[#D6A871] p-3 text-sm sm:col-span-2"><input type="checkbox" name="reviewed_all_fields" value="yes" required className="mt-1"/><span>Comparé avance, valor KPI, denominador, resultado y evidencia de cada hito, desviaciones, bloqueos y fuente de evidencia. La revisión completa concuerda con el motivo de corrección.</span></label>}
             <button className={`${button} w-fit sm:col-span-2`}>Guardar seguimiento de {selected}</button>
           </form></details>}
         {history.length > 0 && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Historial · {history.length} revisión(es)</summary>

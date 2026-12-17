@@ -99,6 +99,7 @@ export async function saveQuarterlyFollowup(form: FormData) {
   if ((prior?.revision ?? 0) !== expected) fail(periodPath, "stale");
   const correctionReason = field(form, "correction_reason");
   if (expected && (correctionReason.length < 10 || !limited(correctionReason, 1000))) fail(periodPath, "reason");
+  if (expected && field(form, "reviewed_all_fields") !== "yes") fail(periodPath, "review");
   const measurement = field(form, "measurement"), measuredDenominator = field(form, "measured_denominator");
   if (measurement && (!spec || !validMeasurement(measurement)) ||
     measuredDenominator && !validMeasurement(measuredDenominator)) fail(periodPath, "invalid");
