@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
+import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, defaultQuarter, executionState, quarterBounds,
   validAnnualPeriod } from "../lib/sprint8-policy.mts";
 
 const base = { status: "approved", formula: "Pedidos atendidos", denominator: "", requires_denominator: 0,
@@ -48,6 +48,9 @@ test("la ejecución se evalúa por hitos, fecha y evidencia, independiente del K
 test("trimestres y ventana anual exactos", () => {
   assert.deepEqual(quarterBounds("2027-Q1"), { start: "2027-01-01", end: "2027-03-31" });
   assert.equal(quarterBounds("2027-Q5"), null);
+  assert.equal(defaultQuarter(["2025-Q1", "2025-Q2", "2025-Q3", "2025-Q4"], "2026-12-17"), "2025-Q4");
+  assert.equal(defaultQuarter(["2026-Q3", "2026-Q4", "2027-Q1"], "2026-12-17"), "2026-Q4");
+  assert.equal(defaultQuarter(["2027-Q1", "2027-Q2"], "2026-12-17"), "2027-Q1");
   assert.equal(validAnnualPeriod("2027-01-01", "2027-12-31"), true);
   assert.equal(validAnnualPeriod("2027-01-01", "2027-09-30"), false);
 });

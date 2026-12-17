@@ -12,7 +12,7 @@ import { getExecutionPlans, getKpiSpecs, type ExecutionPlan, type KpiSpec } from
 import { getInitiatives } from "@/lib/sprint6";
 import { getAnnualReviews, getAnnualObservations, getQuarterlyFollowups,
   type QuarterlyFollowup } from "@/lib/sprint8";
-import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, executionState, quarterBounds,
+import { canDecideAnnual, canObserveAnnual, canWriteSprint8, classifyKpi, defaultQuarter, executionState, quarterBounds,
   type MilestoneCheck } from "@/lib/sprint8-policy.mts";
 
 const card = "rounded-2xl border border-[#E6DFD6] bg-white p-5";
@@ -119,7 +119,8 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
   if (data.denied) return <AccessNotice configured={data.actor.role !== "unconfigured"}/>;
   const { cycle, plans, kpis, followups, initiatives, members, evidence, approved, canEdit } = data;
   const available = cycle ? quarters(cycle.start_date, cycle.end_date) : [];
-  const selected = available.includes(query.quarter ?? "") ? query.quarter! : available[0];
+  const selected = available.includes(query.quarter ?? "") ? query.quarter! :
+    defaultQuarter(available, new Date().toISOString().slice(0, 10));
   const periodEvent = cycle && selected ? await getD1().prepare("SELECT revision, status, created_at FROM followup_period_events WHERE cycle_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 1")
     .bind(cycle.id, selected).first<{ revision: number; status: string; created_at: string }>() : null;
   const periodClosed = periodEvent?.status === "closed";
@@ -149,6 +150,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
         {current && <p className="mt-2 text-sm">Último registro v{current.revision} · {current.provenance === "simulated" ? "[SIMULADO PARA PRUEBA]" : "Dato real con archivo"} · {current.created_at}</p>}
         {canEdit && !periodClosed && <details className="mt-4 border-t border-[#E6DFD6] pt-4"><summary className="cursor-pointer font-semibold underline">{current ? "Corregir con nueva revisión" : "Registrar seguimiento"}</summary>
           <form action={saveQuarterlyFollowup} className="mt-4 grid gap-3 sm:grid-cols-2">
+            <p className="rounded-lg bg-[#E9F4EC] p-3 text-sm font-semibold sm:col-span-2">Trimestre que vas a guardar: {selected}. Confirma este período antes de enviar.</p>
             <input type="hidden" name="plan_id" value={plan.id}/><input type="hidden" name="quarter_key" value={selected}/>
             <input type="hidden" name="expected_revision" value={current?.revision ?? 0}/>
             <label className="text-sm sm:col-span-2">Avance observado<textarea name="progress_note" defaultValue={current?.progress_note ?? ""} minLength={10} maxLength={2000} rows={2} required className={input}/></label>
@@ -166,7 +168,7 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
               <label key={key} className="text-sm">{label}<textarea name={key} defaultValue={current?.[key] ?? ""} maxLength={2000} rows={2} className={input}/></label>)}
             {evidenceFields(evidence, current?.evidence_json, current?.provenance)}
             {current && <label className="text-sm sm:col-span-2">Motivo y conciliación de esta corrección<textarea name="correction_reason" minLength={10} maxLength={1000} required rows={2} className={input}/></label>}
-            <button className={`${button} w-fit sm:col-span-2`}>Guardar nueva revisión</button>
+            <button className={`${button} w-fit sm:col-span-2`}>Guardar seguimiento de {selected}</button>
           </form></details>}
         {history.length > 0 && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold underline">Historial · {history.length} revisión(es)</summary>
           <ol className="mt-2 space-y-2">{history.map((row) => { const s = followupState(row);

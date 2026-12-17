@@ -72,6 +72,13 @@ export function quarterBounds(key: string): { start: string; end: string } | nul
   return { start, end };
 }
 
+export function defaultQuarter(keys: string[], today: string): string {
+  return [...keys].reverse().find((key) => {
+    const bounds = quarterBounds(key);
+    return bounds && bounds.start <= today;
+  }) ?? keys[0] ?? "";
+}
+
 export function executionState(plan: { end_date: string | null; milestones_json: string },
   asOf: string, checks: MilestoneCheck[], blocked: boolean): ExecutionState {
   if (!validDate(asOf)) return "pendiente";
