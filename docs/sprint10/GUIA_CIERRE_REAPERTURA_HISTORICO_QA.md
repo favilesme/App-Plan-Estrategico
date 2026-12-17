@@ -1,6 +1,6 @@
 # Sprint 10 · Guion de cierre y reapertura histórica en QA
 
-**Estado al 17 de diciembre de 2026:** primer cierre, bloqueo desde sesión de líder y reapertura comprobados; corrección de Líder A y segundo cierre pendientes. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
+**Estado al 17 de diciembre de 2026:** primer cierre, bloqueo desde sesión de líder y reapertura comprobados; v4 de Plan 2 registrada con campos contradictorios. Requiere v5 antes del segundo cierre. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
 
 ## Puerta previa a dirección
 
@@ -34,7 +34,7 @@ Codex comprueba evento `reopened` revisión 2, `prior_id` del cierre v1, actor n
 
 ## 3. Corrección posterior de Líder A
 
-Solo después de la reapertura, Líder A abre su **Plan 2 en 2025-Q4** y crea la revisión **v4**. Conserva procedencia `[SIMULADO PARA PRUEBA]` y denominador `5`.
+Líder A registró Plan 2 **v4** `9555f2eb-0a8f-4883-a2f5-61e4aa3db026` tras reabrir. D1 muestra valor final KPI `80`, pero todavía conserva avance «3 de 5», hito pendiente, desviación `60 %`, bloqueo sin resolver y evidencia anterior. El motivo v4 afirma lo contrario de esos campos. **No cerrar con v4.** El líder abre Plan 2 en `2025-Q4` y usa «Corregir con nueva revisión» para crear **v5**. Conserva procedencia `[SIMULADO PARA PRUEBA]`, denominador `5` y regla KPI congelada; actualiza cada campo de la tabla.
 
 | Campo | Valor de ensayo listo para copiar |
 | --- | --- |
@@ -49,14 +49,14 @@ Solo después de la reapertura, Líder A abre su **Plan 2 en 2025-Q4** y crea la
 | Medida correctiva propuesta | `[SIMULADO PARA PRUEBA] Incorporar el acta ficticia QA-H2-v2 y revisar el estado del hito.` |
 | Objetivo de la corrección | `[SIMULADO PARA PRUEBA] Conservar la secuencia 60 % → 80 % y la evidencia de reapertura para auditoría.` |
 | Fuente o descripción de evidencia | `[SIMULADO PARA PRUEBA] Ficha y acta QA-H2-v2 ficticias, sin archivo ni dato de cliente.` |
-| Motivo y conciliación | `[SIMULADO PARA PRUEBA] Tras la reapertura de dirección, corrijo el avance ficticio de 3/5 a 4/5, el valor final KPI de 60 a 80 y el hito QA-H2 de pendiente a cumplido. Conservo la revisión anterior y vinculo la nueva evidencia de ensayo.` |
+| Motivo y conciliación | `[SIMULADO PARA PRUEBA] En la v4 cambié el valor KPI a 80, pero quedaron el avance 3/5, el hito pendiente y la desviación de 60 %. En esta v5 concilio todos los campos: avance ficticio 4/5, KPI final 80, hito QA-H2 cumplido con evidencia ficticia y bloqueo resuelto. Conservo v3 y v4 en el historial.` |
 
-Codex verifica actor, `prior_id`, v4, regla KPI congelada, hito, evidencia y auditoría antes de un segundo cierre.
+Codex verifica actor, `prior_id` de v4, v5, regla KPI congelada, avance 4/5, hito cumplido, evidencia, desviación 80 %, bloqueo resuelto y auditoría antes de un segundo cierre.
 
 ## 4. Segundo cierre por dirección
 
-Dirección vuelve a **Exportaciones → 2025-Q4**, revisa que no haya `[FALTA]`, compara la revisión v4 del Plan 2 con la v3 anterior y puede adaptar este fundamento:
+Dirección vuelve a **Exportaciones → 2025-Q4**, revisa que no haya `[FALTA]`, compara la revisión v5 del Plan 2 con v3 y v4 y puede adaptar este fundamento:
 
-> [SIMULADO PARA PRUEBA] Confirmo el segundo cierre técnico de 2025-Q4 después de la reapertura. Fijo Plan 1 v3 y Plan 2 v4, con valor KPI ficticio 80 en ambos y evidencia del hito QA-H2 corregido. Conservo sin sobrescritura el cierre v1 y la reapertura v2. Esta decisión se limita al ensayo; la captura de planificación no es una aprobación empresarial y no se emite PDF.
+> [SIMULADO PARA PRUEBA] Confirmo el segundo cierre técnico de 2025-Q4 después de la reapertura. Fijo Plan 1 v3 y Plan 2 v5, con valor KPI ficticio 80 en ambos y evidencia del hito QA-H2 corregido. Comprobé que la v4 de Plan 2 era inconsistente y quedó conservada solo como antecedente; la v5 concilia avance, medición, hito y fundamento. Conservo sin sobrescritura el cierre v1 y la reapertura v2. Esta decisión se limita al ensayo; la captura de planificación no es una aprobación empresarial y no se emite PDF.
 
 Codex comprueba evento `closed` revisión 3, `prior_id` de reapertura v2, actor y auditoría, IDs de fuentes, huella nueva si cambió el contenido, e integridad del cierre v1. Los PDF siguen pendientes de implementación y prueba histórica. La revisión anual se considera **borrador** hasta una aprobación nominal propia; no se añade aquí una decisión anual.
