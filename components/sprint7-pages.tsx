@@ -64,13 +64,13 @@ function BudgetPanel({ plan, entries, canEdit }: { plan: ExecutionPlan; entries:
     <div className="mt-3 space-y-2">{BUDGET_PERIODS.map((key) => { const item = entries.find((row) => row.period_key === key);
       const issues = item ? budgetIssues({ periodKey: key, amount: item.amount, currency: item.currency, sourceNote: item.source_note }) : ["importe", "moneda", "sustento"];
       return <div key={key} className="rounded-lg bg-[#FAF8F4] p-3 text-sm"><p className="font-semibold">{periodLabel(key)} · {item?.amount || "[FALTA]"} {item?.currency || ""}</p>
-        <p className="text-xs text-[#5A626F]">{item?.source_note || "[FALTA] Sustento"} · {issues.length ? `Pendiente: ${issues.join(", ")}` : item?.status === "approved" ? "Aprobado para demostración" : "Completo en formato para revisión"}</p>
+        <p className="text-sm text-[#5A626F]">{item?.source_note || "[FALTA] Sustento"} · {issues.length ? `Pendiente: ${issues.join(", ")}` : item?.status === "approved" ? "Aprobado para demostración" : "Completo en formato para revisión"}</p>
         {canEdit && <form action={saveBudgetEntry} className="mt-2 grid gap-2 sm:grid-cols-[1fr_110px_2fr_auto]">
           <input type="hidden" name="id" value={item?.id ?? ""}/><input type="hidden" name="version" value={item?.version ?? 0}/>
           <input type="hidden" name="plan_id" value={plan.id}/><input type="hidden" name="period_key" value={key}/>
-          <label className="text-xs">Importe<input name="amount" inputMode="decimal" defaultValue={item?.amount ?? ""} className={input}/></label>
-          <label className="text-xs">Moneda<input name="currency" defaultValue={item?.currency ?? ""} maxLength={3} className={input} placeholder="ISO"/></label>
-          <label className="text-xs">Sustento<input name="source_note" defaultValue={item?.source_note ?? ""} maxLength={1000} className={input}/></label>
+          <label className="text-sm">Importe<input name="amount" inputMode="decimal" defaultValue={item?.amount ?? ""} className={input}/></label>
+          <label className="text-sm">Moneda<input name="currency" defaultValue={item?.currency ?? ""} maxLength={3} className={input} placeholder="ISO"/></label>
+          <label className="text-sm">Sustento<input name="source_note" defaultValue={item?.source_note ?? ""} maxLength={1000} className={input}/></label>
           <button className={`${button} self-end`}>Guardar</button>
         </form>}
       </div>; })}</div>
