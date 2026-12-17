@@ -107,7 +107,7 @@ export async function POST(request: Request) {
         (id, organization_id, cycle_id, report_type, source_id, source_version, source_sha256,
          baseline_id, baseline_sha256, source_manifest_json, render_version, r2_key, pdf_sha256,
          byte_size, created_by_member_id, created_by_user_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sprint10-pdf-v1', ?, ?, ?, ?, ?)`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sprint10-pdf-v2', ?, ?, ?, ?, ?)`)
         .bind(id, organizationId, cycleId, type, sourceId,
           Number(type === "planning" ? baseline.version : source.revision), contents.sourceHash,
           baseline.id, baseline.snapshot_sha256, manifestJson, r2Key, pdfSha256, bytes.byteLength,

@@ -1,0 +1,17 @@
+# Sprint 10 · Regla candidata del corte anual
+
+**Estado:** diseño y validación local; no está conectado a la UI ni genera un PDF anual. Se aplica exclusivamente a datos `[SIMULADO PARA PRUEBA]` hasta completar el ensayo alojado. La decisión de Francisco ya no exige un propietario independiente; la cuenta `favilesme@gmail.com` es la propietaria de los Sites QA. El Site comercial sigue en v38.
+
+## Alcance y elegibilidad
+
+1. El período anual empieza el primer día de un trimestre y termina exactamente doce meses después menos un día. Así contiene **cuatro trimestres completos y consecutivos**. Una revisión anual de Sprint 8 que comienza a mitad de trimestre sigue siendo válida para esa pantalla, pero no se presenta como corte de cuatro trimestres sin una regla adicional.
+2. Cada trimestre debe tener como **último evento** un cierre de dirección. Una reapertura vigente bloquea la emisión anual hasta un nuevo cierre. El histórico anterior no se borra.
+3. Cada cierre fija su propia línea base por ID, versión y SHA-256. Las cuatro líneas base pueden ser versiones diferentes; el anual no sustituye retrospectivamente la de un trimestre por la versión más reciente. Se comprueban la integridad del snapshot y las auditorías nominales de ambas decisiones.
+4. Si la revisión anual vigente está en borrador, el corte conserva solo los cuatro cierres y declara que no incluye una decisión anual aprobada. Si está aprobada, se incluye **solo** cuando su auditoría corresponde a esa revisión y sus IDs de seguimiento son exactamente los fijados por los cuatro cierres. Una aprobación vinculada a revisiones anteriores bloquea la emisión hasta nueva revisión de dirección. Las observaciones se atribuyen a sus autores, no se convierten en decisión directiva por aparecer junto a la revisión aprobada.
+5. El futuro evento de emisión anual debe fijar los cuatro IDs y huellas de cierre, las líneas base exactas, la revisión anual aprobada opcional y sus observaciones, el actor, la fecha, un manifiesto y una huella canónica. Una corrección posterior produce otra versión; no sobrescribe PDF ni evento previos. Se requiere denegación por rol, organización y ciclo en servidor.
+
+## Evidencia y límites de este corte
+
+`lib/sprint10-annual-policy.mts` implementa la selección y las puertas de fuente; `tests/sprint10-annual-policy.test.mjs` cubre período alineado, cuatro cierres, reapertura, auditorías, revisión aprobada vinculada, revisión obsoleta y borrador posterior. La migración `0017_annual_review_immutability.sql` impide UPDATE/DELETE de revisiones y observaciones anuales. `0018_pdf_render_v2.sql` admite el nuevo pie de página que marca cada hoja sintética sin invalidar archivos v1. `tests/sprint10-export-sql.py` recorrió `0000`–`0018` en SQLite temporal y probó denegaciones. TypeScript, ocho pruebas dirigidas y build Vinext de cinco fases pasaron. QA decisiones v21 contiene esta fuente y conserva el PDF v1 archivado; QA histórico sigue v8. La aplicación de los disparadores alojados no se verificó directamente.
+
+**[FALTA]** evento anual inmutable y su migración, render PDF anual, permisos y archivo D1/R2, prueba real alojada con cuatro trimestres elegibles, accesibilidad del PDF y cotejo de fuentes. El Site QA histórico solo tiene cierre `2025-Q4` y captura técnica sin aprobación nominal; por ello no satisface esta elegibilidad. Esta regla candidata no altera una aprobación ya registrada ni habilita una descarga.

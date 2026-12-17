@@ -6,7 +6,8 @@ import { canonicalJson, type SourceRow, type SourceRows } from "./sprint10-polic
 export type ReportLine = { kind: "title" | "subtitle" | "section" | "record" | "text" | "note";
   text: string };
 export type ReportContents = { title: string; sourceId: string; sourceHash: string;
-  kind: "planning" | "followup"; lines: ReportLine[]; expectedSources: string[] };
+  kind: "planning" | "followup"; lines: ReportLine[]; expectedSources: string[];
+  simulated: boolean };
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -95,6 +96,7 @@ export function planningReportContents(baseline: SourceRow, audit: SourceRow): R
   for (const entry of manifest) lines.push({ kind: "text", text: `${text(entry.table)} · ${text(entry.id)} · ${text(entry.version)} · ${text(entry.status)} · ${text(entry.createdAt)}` });
   return { kind: "planning", title: "Informe de Datos de Planificación", sourceId: text(baseline.id),
     sourceHash: text(baseline.snapshot_sha256), lines,
+    simulated: text(baseline.snapshot_json).includes(marker) || text(baseline.rationale).includes(marker),
     expectedSources: manifest.map((entry) => `${entry.table}:${entry.id}`) };
 }
 
@@ -128,6 +130,8 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
   for (const row of followups) lines.push({ kind: "text", text: `Seguimiento ${row.id} · revisión ${row.revision} · plan ${row.plan_id} v${row.plan_version} · KPI ${row.kpi_id} v${row.kpi_version} · actor ${row.actor_user_id}` });
   return { kind: "followup", title: "Informe de Corte de Seguimiento", sourceId: text(event.id),
     sourceHash: text(event.snapshot_sha256), lines,
+    simulated: text(baseline.snapshot_json).includes(marker) ||
+      text(event.snapshot_json).includes(marker) || text(event.rationale).includes(marker),
     expectedSources: followups.map((row) => `quarterly_followups:${row.id}`) };
 }
 
@@ -198,7 +202,7 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   pages.forEach((item, index) => {
     item.drawLine({ start: { x: margin, y: 40 }, end: { x: pageWidth - margin, y: 40 },
       color: rgb(0.75, 0.76, 0.78), thickness: 0.5 });
-    item.drawText(`Anima Praxis · ${contents.kind === "planning" ? "Planificación" : "Seguimiento"} · ${index + 1}/${pages.length}`, {
+    item.drawText(`${contents.simulated ? `${marker} · ` : ""}Anima Praxis · ${contents.kind === "planning" ? "Planificación" : "Seguimiento"} · ${index + 1}/${pages.length}`, {
       x: margin, y: 26, size: 8, font, color: rgb(0.35, 0.39, 0.45) });
   });
   const bytes = await pdf.save({ useObjectStreams: false });

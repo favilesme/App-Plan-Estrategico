@@ -43,8 +43,21 @@ insert2 = """INSERT INTO export_documents (id, organization_id, cycle_id, report
  source_version, source_sha256, baseline_id, baseline_sha256, source_manifest_json,
  render_version, r2_key, pdf_sha256, byte_size, created_by_member_id, created_by_user_id)
  VALUES ('report2', 'org', 'cycle', 'planning', 'lb2', 2, ?, 'lb2', ?, '[]',
- 'sprint10-pdf-v1', ?, ?, 300, 'm', 'director')"""
+ 'sprint10-pdf-v2', ?, ?, 300, 'm', 'director')"""
 rejected(insert2, ('c' * 64, 'c' * 64, 'reports/other/cycle/planning/lb2/report2.pdf', 'd' * 64))
+rejected(insert2.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v9'"),
+         ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
 db.execute(insert2, ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
 assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 2
-print("migrations 0015-0016: nominal gate, R2 prefix, unique source, role and immutability passed")
+db.execute("""INSERT INTO annual_reviews (id, cycle_id, period_start, period_end, revision,
+ status, provenance, actor_user_id) VALUES ('annual', 'cycle', '2025-01-01', '2025-12-31',
+ 1, 'draft', 'simulated', 'director')""")
+db.execute("""INSERT INTO annual_review_observations (id, cycle_id, review_id,
+ actor_user_id, actor_role, observation, provenance) VALUES ('observation', 'cycle',
+ 'annual', 'director', 'owner', '[SIMULADO PARA PRUEBA] Observación', 'simulated')""")
+rejected("UPDATE annual_reviews SET summary = 'editado' WHERE id = 'annual'")
+rejected("DELETE FROM annual_reviews WHERE id = 'annual'")
+rejected("UPDATE annual_review_observations SET observation = 'editado' WHERE id = 'observation'")
+rejected("DELETE FROM annual_review_observations WHERE id = 'observation'")
+assert db.execute("SELECT summary FROM annual_reviews WHERE id = 'annual'").fetchone()[0] == ""
+print("migrations 0000-0018: nominal gate, R2 prefix, render versions, unique source, role and immutable exports/annual reviews passed")

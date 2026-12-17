@@ -120,6 +120,20 @@
       "when": 1797527820959,
       "tag": "0016_fix_export_r2_prefix",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797531000000,
+      "tag": "0017_annual_review_immutability",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797531100000,
+      "tag": "0018_pdf_render_v2",
+      "breakpoints": true
     }
   ]
 }

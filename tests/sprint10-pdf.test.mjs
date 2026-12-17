@@ -82,8 +82,10 @@ test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de o
   assert.equal(first.slice(0, 4).toString(), new Uint8Array([37, 80, 68, 70]).toString());
   const parsed = await getDocument({ data: new Uint8Array(first), useSystemFonts: false,
     disableFontFace: true }).promise;
-  const extracted = (await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
-    (await (await parsed.getPage(index + 1)).getTextContent()).items.map((item) => item.str).join(" ")))).join(" ");
+  const pageTexts = await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
+    (await (await parsed.getPage(index + 1)).getTextContent()).items.map((item) => item.str).join(" ")));
+  assert.ok(pageTexts.every((pageText) => pageText.includes("[SIMULADO PARA PRUEBA]")));
+  const extracted = pageTexts.join(" ");
   assert.match(extracted, /Alcance con áéíóú, ñ y flecha →/);
   assert.match(extracted, /Decisión humana/);
   assert.match(extracted, /Manifiesto de fuentes/);

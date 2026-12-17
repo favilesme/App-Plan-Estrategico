@@ -8,7 +8,7 @@
 | --- | --- |
 | Fuente principal `09_SPRINT_6_APP_PLAN_ESTRATEGICO` | Rama `codex/sprint10-qa-entrega`, SHA `fb8ce1d2e15ec6062b544d514eff7cf7ee610149` antes de este dictamen; no se usaron `11`–`14` como fuente de producción. Código, actas y guías se publicaron en esa rama pública después de comprobar que no contenían secretos ni correos QA de líderes. |
 | Site comercial | `appgprj_6abc6d91fa28819199f0ffb91eaa5a00`, v38, acceso custom revisión 8, cinco visitantes. Fuente comercial `28f81a91a36c90667b6b597e041037b54f46fb26`, árbol `20529f9133bb1eaa4f4216fb0503c956c0441b3c`. D1 comercial conserva 42 tablas; no tiene tablas Sprint 10. Sin cambios Sprint 10. |
-| QA decisiones | `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v20, despliegue `appgdep_6b2421d42a808191a4427e2679a4a17e`, acceso custom revisión 1, tres visitantes. D1/R2 propios y clave IA configurada como secreto solo para QA. |
+| QA decisiones | `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v21, despliegue `appgdep_6b24266f5e588191afa81da9f753907f`, acceso custom revisión 1, tres visitantes. D1/R2 propios y clave IA configurada como secreto solo para QA. |
 | QA histórico | `appgprj_6b2405d84940819183cd61c5d0936b57`, v8, despliegue `appgdep_6b241d76544081919d475217d919effb`, acceso custom revisión 1, tres visitantes. D1 propia, ciclo sintético 2025 y captura técnica de planificación sin aprobación nominal. |
 
 ## Evidencia favorable
@@ -37,3 +37,5 @@
 5. Solicitar **autorización comercial específica de Sprint 10** únicamente después de presentar una candidata verificada. No se considera cerrado ni entregable a clientes.
 
 **Trazabilidad detallada:** [acta de seguimiento, PDF y cierres](ACTA_SEGUIMIENTO_Q4_HISTORICO_Y_CANDIDATO_PDF_2026-12-17.md), [contrato de exportación](CONTRATO_EXPORTACION.md), [prompt de instalación](PROMPT_INSTALACION_Y_ENSAYO.md), [manual por rol](MANUAL_BREVE_POR_ROL.md) y [formación Skool](GUIA_FORMACION_SKOOL.md).
+
+**Avance posterior:** la [regla candidata anual](REGLA_CORTE_ANUAL_Y_PRUEBAS_2026-12-17.md) pasó pruebas de cuatro cierres, reapertura, línea base nominal y revisión anual aprobada vinculada. Las migraciones `0017` y `0018` pasaron en SQLite temporal; TypeScript, ocho pruebas dirigidas de política/PDF y build Vinext pasaron. QA decisiones v21 desplegó la fuente candidata y el archivo anterior se descargó sin cambiar bytes ni huella. El render v2 marca `[SIMULADO PARA PRUEBA]` en cada página sintética, comprobado localmente. **[FALTA]** comprobar directamente los disparadores nuevos alojados, emitir un PDF v2 y un corte elegible, y conectar la política anual a un PDF. Véase [acta v21](ACTA_SEGUIMIENTO_Q4_HISTORICO_Y_CANDIDATO_PDF_2026-12-17.md).
