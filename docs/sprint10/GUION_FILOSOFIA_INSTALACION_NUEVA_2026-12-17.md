@@ -1,8 +1,8 @@
 # Sprint 10 · Guion de filosofía para la instalación QA nueva
 
-**Estado:** Francisco confirmó el 17-12-2026 que dirección y ambos líderes acordaron las diez respuestas del guion, todas `[SIMULADO PARA PRUEBA]`. El acuerdo fue comunicado en el chat; todavía no es un registro nominal ni una aprobación de la aplicación. Se preparó para el Site QA de instalación nueva, ciclo ficticio 2025–2027. Fuente del escenario: [ficha sintética candidata](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y las diez preguntas vigentes de `lib/sprint2.ts`. No se copian filas, versiones ni auditorías de otros Sites.
+**Estado:** Francisco confirmó el 17-12-2026 que dirección y ambos líderes acordaron las diez respuestas del guion, todas `[SIMULADO PARA PRUEBA]`. Líder A y Líder B las guardaron desde sus sesiones nominales en el Site QA de instalación nueva; D1 confirma 10/10 textos exactos y once eventos, incluida la corrección `mission_what` v2. Véase el [acta de las diez respuestas](ACTA_QA_FILOSOFIA_DIEZ_RESPUESTAS_INSTALACION_2026-12-17.md). El acuerdo y los guardados no son aprobación de los enunciados. Se preparó para el ciclo ficticio 2025–2027. Fuente del escenario: [ficha sintética candidata](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y las diez preguntas vigentes de `lib/sprint2.ts`. No se copian filas, versiones ni auditorías de otros Sites.
 
-El acuerdo comunicado habilita que Líder A registre las cuatro respuestas de misión y Líder B las seis de visión desde sus sesiones en **«Respuesta acordada por el equipo»**. La autoría, versiones y auditoría se verificarán en D1 tras el guardado. El consultor revisa los enunciados después; su aprobación no se presume.
+Líder A registró las cuatro respuestas de misión y Líder B las seis de visión en **«Respuesta acordada por el equipo»**. La autoría, versiones y auditoría quedaron verificadas en D1. El consultor revisa los enunciados después; su aprobación no se presume.
 
 ## Diez respuestas propuestas, listas para copiar
 
@@ -37,4 +37,4 @@ El acuerdo comunicado habilita que Líder A registre las cuatro respuestas de mi
 | `[SIMULADO PARA PRUEBA] Coordinación` | `[SIMULADO PARA PRUEBA] Revisar semanalmente el tablero ficticio de compromisos y asignar responsable y fecha a cada pendiente.` | Misión: coordinar talleres. Visión: compromisos documentados. |
 | `[SIMULADO PARA PRUEBA] Cuidado de datos` | `[SIMULADO PARA PRUEBA] Usar solo evidencias sintéticas en QA y comprobar permisos antes de compartir o exportar un registro.` | Misión: gestión trazable. Visión: revisión del proceso con fuentes. |
 
-**Secuencia nominal:** tras confirmar que las tres sesiones ingresan y que el equipo acuerda las respuestas, Líder A registra las cuatro de misión y Líder B las seis de visión. Dirección coteja 10/10, texto y autoría. Los enunciados y valores se guardan como borradores; el consultor revisa cada versión desde su sesión. Ningún texto del agente equivale a voto o decisión humana.
+**Secuencia nominal:** las diez respuestas están registradas y cotejadas. Dirección y líderes deben decidir si adoptan o ajustan los borradores de enunciados anteriores; luego se guardan y el consultor revisa cada versión desde su sesión. Los tres valores siguen como candidatos. Ningún texto del agente equivale a voto o decisión humana.
