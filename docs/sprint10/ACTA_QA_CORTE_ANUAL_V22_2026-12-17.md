@@ -19,6 +19,7 @@
 3. Tras el despliegue, la sesión propietaria abrió la vista de exportaciones. La sección «Corte anual · ensayo QA» aparece con nombre accesible de título, etiqueta para el año y lista de cuatro cierres `[FALTA]`; no muestra el formulario de emisión porque no hay cuatro cierres elegibles y el año 2026 aún no concluye.
 4. Una petición sin sesión al recurso anual recibió HTTP 401 desde la puerta de acceso del Site. No se probó una descarga autorizada porque no existe documento anual.
 5. D1 del QA histórico conserva el primer cierre v1, reapertura v2 y segundo cierre v3 de 2025-Q4. La auditoría del segundo cierre coincide en actor, revisiones Plan 1 v3 y Plan 2 v6 y huella `c9dbaa3627777f00a808b9d18e028800a882e97c144dec54beff3773ccbb8c25`. El QA histórico no tiene línea base nominal ni cuatro cierres del año: no es fuente elegible para el PDF anual.
+6. Regresión del PDF anterior: la sesión propietaria descargó nuevamente el informe de planificación archivado desde QA v22. El archivo obtenido conserva **312951 bytes** y SHA-256 `8cd5880d0eba6b80d94344478c77a65091da387af42462157a137f5c533c1e5c`, idénticos al registro D1 y a la descarga previa a v22.
 
 ## Criterios pendientes
 
