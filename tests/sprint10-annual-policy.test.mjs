@@ -117,12 +117,13 @@ test("el manifiesto y la auditoría anual fijan las cuatro versiones exactas", a
     period_start: selection.periodStart, period_end: selection.periodEnd, revision: 1,
     prior_id: null, source_snapshot_json: canonicalJson(source),
     source_sha256: await sha256(canonicalJson(source)), pdf_sha256: "f".repeat(64),
-    created_by_user_id: "director-qa" };
+    created_by_user_id: "director-qa", render_version: "sprint10-pdf-v3" };
   const audit = { event_type: "sprint10.annual_cut.issued", subject_type: "annual_cut_document",
     subject_id: document.id, organization_id: org, cycle_id: cycleId,
     actor_user_id: "director-qa", payload_json: JSON.stringify({
       periodStart: selection.periodStart, periodEnd: selection.periodEnd, revision: 1,
       priorId: null, sourceSha256: document.source_sha256, pdfSha256: document.pdf_sha256,
+      renderVersion: document.render_version,
       quarterEventIds: selection.quarters.map((item) => item.event.id), reviewId: null }) };
   assert.equal(annualCutAuditRecorded(document, audit), true);
   assert.equal(annualCutAuditRecorded(document, { ...audit, payload_json:

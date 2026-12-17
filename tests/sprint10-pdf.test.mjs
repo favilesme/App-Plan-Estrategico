@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PDFDocument } from "pdf-lib";
+import { PDFBool, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { planningReportContents, followupReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
-import { canonicalJson, followupPeriodCloseRecorded, planningManifest, sha256,
+import { canonicalJson, followupPeriodCloseRecorded, planningManifest,
   sha256Bytes } from "../lib/sprint10-policy.mts";
 
 const font = readFileSync(new URL("../assets/fonts/DejaVuSans.ttf", import.meta.url));
@@ -78,10 +78,21 @@ test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de o
   const first = await renderReportPdf(report, font, b.created_at);
   const second = await renderReportPdf(report, font, b.created_at);
   assert.equal(await sha256Bytes(first), await sha256Bytes(second));
-  assert.equal((await PDFDocument.load(first)).getPageCount() > 1, true);
+  const loaded = await PDFDocument.load(first);
+  assert.equal(loaded.getPageCount() > 1, true);
+  assert.equal(loaded.catalog.lookup(PDFName.of("Lang"), PDFString).decodeText(), "es-EC");
+  assert.equal(loaded.catalog.lookup(PDFName.of("MarkInfo"), PDFDict)
+    .lookup(PDFName.of("Marked"), PDFBool), PDFBool.True);
   assert.equal(first.slice(0, 4).toString(), new Uint8Array([37, 80, 68, 70]).toString());
   const parsed = await getDocument({ data: new Uint8Array(first), useSystemFonts: false,
     disableFontFace: true }).promise;
+  const firstTree = await (await parsed.getPage(1)).getStructTree();
+  assert.equal(firstTree.children[0].role, "Document");
+  assert.equal(firstTree.children[0].children[0].role, "H1");
+  assert.ok(firstTree.children[0].children.some((item) => item.role === "H2"));
+  assert.ok((await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
+    (await (await parsed.getPage(index + 1)).getStructTree())?.children?.length ?? 0)))
+    .every((count) => count > 0));
   const pageTexts = await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
     (await (await parsed.getPage(index + 1)).getTextContent()).items.map((item) => item.str).join(" ")));
   assert.ok(pageTexts.every((pageText) => pageText.includes("[SIMULADO PARA PRUEBA]")));

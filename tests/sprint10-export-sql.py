@@ -35,6 +35,12 @@ rejected(insert, args)  # A stored baseline without the nominal audit is ineligi
 db.execute("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id) VALUES ('a1', 'org', 'cycle', 'director', 'director@example.invalid', 'sprint10.planning_baseline.approved', 'planning_baseline', 'lb')")
 db.execute(insert, args)
 rejected(insert, ('duplicate', 'a' * 64, 'a' * 64, 'b' * 64))
+db.execute(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v3'")
+           .replace("/report.pdf", "/report-v3.pdf"),
+           ('report-v3', 'a' * 64, 'a' * 64, 'e' * 64))
+rejected(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v3'")
+         .replace("/report.pdf", "/duplicate-v3.pdf"),
+         ('duplicate-v3', 'a' * 64, 'a' * 64, 'e' * 64))
 rejected("UPDATE export_documents SET byte_size = 301 WHERE id = 'report'")
 rejected("DELETE FROM export_documents WHERE id = 'report'")
 rejected(insert.replace("'m', 'director')", "'m', 'intruder')"), ('wrong-actor', 'a' * 64, 'a' * 64, 'b' * 64))
@@ -49,7 +55,7 @@ rejected(insert2, ('c' * 64, 'c' * 64, 'reports/other/cycle/planning/lb2/report2
 rejected(insert2.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v9'"),
          ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
 db.execute(insert2, ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
-assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 2
+assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 3
 db.execute("""INSERT INTO annual_reviews (id, cycle_id, period_start, period_end, revision,
  status, provenance, actor_user_id) VALUES ('annual', 'cycle', '2025-01-01', '2025-12-31',
  1, 'draft', 'simulated', 'director')""")
@@ -87,15 +93,18 @@ annual_insert = """INSERT INTO annual_cut_documents (id, organization_id, cycle_
 annual_args = ('annual-pdf', 1, None, snapshot, 'e' * 64,
   'reports/org/cycle/annual/2025-01-01/annual-pdf.pdf', 'f' * 64)
 db.execute(annual_insert, annual_args)
+annual_v3 = annual_insert.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v3'")
+db.execute(annual_v3, ('annual-pdf-v3', 2, 'annual-pdf', snapshot, 'e' * 64,
+  'reports/org/cycle/annual/2025-01-01/annual-pdf-v3.pdf', 'd' * 64))
 rejected("UPDATE annual_cut_documents SET byte_size = 401 WHERE id = 'annual-pdf'")
 rejected("DELETE FROM annual_cut_documents WHERE id = 'annual-pdf'")
-rejected(annual_insert, ('dup', 2, 'annual-pdf', snapshot, 'e' * 64,
+rejected(annual_insert, ('dup', 3, 'annual-pdf-v3', snapshot, 'e' * 64,
   'reports/org/cycle/annual/2025-01-01/dup.pdf', 'f' * 64))
 db.execute("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
   quarter_key, revision, prior_id, status, rationale, decided_by_member_id,
   decided_by_user_id) VALUES ('reopen-4', 'org', 'cycle', '2025-Q4', 2, 'close-4',
   'reopened', '[SIMULADO PARA PRUEBA] Reapertura de ensayo', 'm', 'director')""")
-rejected(annual_insert, ('stale', 2, 'annual-pdf', snapshot, 'g' * 64,
+rejected(annual_v3, ('stale', 3, 'annual-pdf-v3', snapshot, 'g' * 64,
   'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64))
-assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 1
-print("migrations 0000-0019: nominal gates, render versions, immutable exports and annual source-currentness passed")
+assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 2
+print("migrations 0000-0020: nominal gates, immutable archives, render v3 alongside prior bytes, annual source-currentness passed")

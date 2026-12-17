@@ -3,7 +3,7 @@ import { reportDirector } from "@/lib/sprint10-report-auth";
 import { reportFontBytes } from "@/lib/sprint10-font";
 import { loadAnnualCutInput } from "@/lib/sprint10-annual-data";
 import { annualSourceManifest, annualSourceSnapshot, selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
-import { annualReportContents, renderReportPdf } from "@/lib/sprint10-pdf.mts";
+import { annualReportContents, renderReportPdf, REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
 import { canonicalJson, sha256, sha256Bytes } from "@/lib/sprint10-policy.mts";
 
 export const dynamic = "force-dynamic";
@@ -48,8 +48,8 @@ export async function POST(request: Request) {
     return error("El corte anual supera el tamaño admitido.", 413);
   const sourceSha256 = await sha256(sourceSnapshotJson);
   const existing = await db.prepare(`SELECT id FROM annual_cut_documents WHERE organization_id = ?
-    AND cycle_id = ? AND period_start = ? AND source_sha256 = ?`)
-    .bind(organizationId, cycleId, periodStart, sourceSha256).first<{ id: string }>();
+    AND cycle_id = ? AND period_start = ? AND source_sha256 = ? AND render_version = ?`)
+    .bind(organizationId, cycleId, periodStart, sourceSha256, REPORT_RENDER_VERSION).first<{ id: string }>();
   if (existing) return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${existing.id}`, request.url), 303);
   const prior = await db.prepare(`SELECT id, revision FROM annual_cut_documents WHERE organization_id = ?
     AND cycle_id = ? AND period_start = ? ORDER BY revision DESC LIMIT 1`)
@@ -78,9 +78,10 @@ export async function POST(request: Request) {
         (id, organization_id, cycle_id, period_start, period_end, revision, prior_id,
          source_snapshot_json, source_manifest_json, source_sha256, render_version,
          r2_key, pdf_sha256, byte_size, rationale, created_by_member_id, created_by_user_id, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sprint10-pdf-v2', ?, ?, ?, ?, ?, ?, ?)`).bind(
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
           id, organizationId, cycleId, periodStart, periodEnd, revision, prior?.id ?? null,
-          sourceSnapshotJson, sourceManifestJson, sourceSha256, r2Key, pdfSha256, bytes.byteLength,
+          sourceSnapshotJson, sourceManifestJson, sourceSha256, REPORT_RENDER_VERSION,
+          r2Key, pdfSha256, bytes.byteLength,
           rationale, actor.memberId, actor.user.userId, createdAt),
       db.prepare(`INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id,
         actor_email, event_type, subject_type, subject_id, payload_json)
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
         .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId,
           actor.user.email.toLowerCase(), id, JSON.stringify({ periodStart, periodEnd, revision,
             priorId: prior?.id ?? null, sourceSha256, pdfSha256,
+            renderVersion: REPORT_RENDER_VERSION,
             quarterEventIds: selection.quarters.map((item) => item.event.id),
             reviewId: selection.approvedReview?.id ?? null }), id),
     ]);
@@ -100,8 +102,9 @@ export async function POST(request: Request) {
     if (!recorded) await bucket.delete(r2Key).catch((cleanup) =>
       console.error("Sprint 10 annual orphan R2 cleanup failed", cleanup));
     const duplicate = await db.prepare(`SELECT id FROM annual_cut_documents WHERE organization_id = ?
-      AND cycle_id = ? AND period_start = ? AND source_sha256 = ?`)
-      .bind(organizationId, cycleId, periodStart, sourceSha256).first<{ id: string }>();
+      AND cycle_id = ? AND period_start = ? AND source_sha256 = ? AND render_version = ?`)
+      .bind(organizationId, cycleId, periodStart, sourceSha256, REPORT_RENDER_VERSION)
+      .first<{ id: string }>();
     if (duplicate) return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${duplicate.id}`, request.url), 303);
     console.error("Sprint 10 annual archive failed", cause);
     return error("La emisión anual no pudo confirmarse en D1 y R2.", 503);

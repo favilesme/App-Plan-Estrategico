@@ -2,7 +2,8 @@ import { env } from "cloudflare:workers";
 import { getD1 } from "@/db";
 import { reportDirector } from "@/lib/sprint10-report-auth";
 import { reportFontBytes } from "@/lib/sprint10-font";
-import { followupReportContents, planningReportContents, renderReportPdf } from "@/lib/sprint10-pdf.mts";
+import { followupReportContents, planningReportContents, renderReportPdf,
+  REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
 import { canonicalJson, closedPeriodIntegrity, followupPeriodCloseRecorded, planningBaselineApprovalRecorded,
   planningBaselineIntegrity, planningIssues, quarterIssues, sha256Bytes, type SourceRow,
   type SourceRows } from "@/lib/sprint10-policy.mts";
@@ -41,8 +42,9 @@ export async function POST(request: Request) {
     .bind(cycleId, organizationId).first<SourceRow>();
   if (!cycle) return error("Ciclo no autorizado.", 404);
   const existing = await db.prepare(`SELECT id, source_sha256 FROM export_documents WHERE organization_id = ?
-    AND cycle_id = ? AND report_type = ? AND source_id = ?`)
-    .bind(organizationId, cycleId, type, sourceId).first<{ id: string; source_sha256: string }>();
+    AND cycle_id = ? AND report_type = ? AND source_id = ? AND render_version = ?`)
+    .bind(organizationId, cycleId, type, sourceId, REPORT_RENDER_VERSION)
+    .first<{ id: string; source_sha256: string }>();
   if (existing) return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${existing.id}`, request.url), 303);
 
   let source: SourceRow | null = null;
@@ -107,17 +109,19 @@ export async function POST(request: Request) {
         (id, organization_id, cycle_id, report_type, source_id, source_version, source_sha256,
          baseline_id, baseline_sha256, source_manifest_json, render_version, r2_key, pdf_sha256,
          byte_size, created_by_member_id, created_by_user_id)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'sprint10-pdf-v2', ?, ?, ?, ?, ?)`)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .bind(id, organizationId, cycleId, type, sourceId,
           Number(type === "planning" ? baseline.version : source.revision), contents.sourceHash,
-          baseline.id, baseline.snapshot_sha256, manifestJson, r2Key, pdfSha256, bytes.byteLength,
+          baseline.id, baseline.snapshot_sha256, manifestJson, REPORT_RENDER_VERSION,
+          r2Key, pdfSha256, bytes.byteLength,
           actor.memberId, actor.user.userId),
       db.prepare(`INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id,
         actor_email, event_type, subject_type, subject_id, payload_json)
         VALUES (?, ?, ?, ?, ?, 'sprint10.export.issued', 'export_document', ?, ?)`)
         .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId,
           actor.user.email.toLowerCase(), id, JSON.stringify({ reportType: type, sourceId,
-            sourceSha256: contents.sourceHash, pdfSha256, byteSize: bytes.byteLength })),
+            sourceSha256: contents.sourceHash, pdfSha256, byteSize: bytes.byteLength,
+            renderVersion: REPORT_RENDER_VERSION })),
     ]);
     if (results[0].meta.changes !== 1 || results[1].meta.changes !== 1)
       throw new Error("La emisión no quedó registrada.");
@@ -127,8 +131,8 @@ export async function POST(request: Request) {
     if (!recorded) await bucket.delete(r2Key).catch((cleanup) =>
       console.error("Sprint 10 orphan R2 cleanup failed", cleanup));
     const duplicate = await db.prepare(`SELECT id FROM export_documents WHERE organization_id = ?
-      AND cycle_id = ? AND report_type = ? AND source_id = ?`)
-      .bind(organizationId, cycleId, type, sourceId).first<{ id: string }>();
+      AND cycle_id = ? AND report_type = ? AND source_id = ? AND render_version = ?`)
+      .bind(organizationId, cycleId, type, sourceId, REPORT_RENDER_VERSION).first<{ id: string }>();
     if (duplicate) return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${duplicate.id}`, request.url), 303);
     console.error("Sprint 10 PDF archive failed", cause);
     return error("La emisión no pudo confirmarse en D1 y R2.", 503);

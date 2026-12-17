@@ -1,4 +1,6 @@
-import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFOperator,
+  PDFOperatorNames, rgb,
+  type PDFFont, type PDFPage, type PDFRef } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { classifyKpi, quarterBounds } from "./sprint8-policy.mts";
 import { canonicalJson, type SourceRow, type SourceRows } from "./sprint10-policy.mts";
@@ -9,6 +11,8 @@ export type ReportLine = { kind: "title" | "subtitle" | "section" | "record" | "
 export type ReportContents = { title: string; sourceId: string; sourceHash: string;
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
+
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v3";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -219,6 +223,8 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   pdf.registerFontkit(fontkit);
   const font = await pdf.embedFont(fontBytes, { subset: true });
   pdf.setTitle(contents.title);
+  pdf.setLanguage("es-EC");
+  pdf.catalog.getOrCreateViewerPreferences().setDisplayDocTitle(true);
   pdf.setSubject(`${contents.kind}:${contents.sourceId}:${contents.sourceHash}`);
   pdf.setCreator("Anima Praxis · App Plan Estratégico");
   pdf.setProducer("Anima Praxis · App Plan Estratégico");
@@ -226,30 +232,82 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   if (Number.isNaN(date.getTime())) throw new Error("Fecha de fuente inválida.");
   pdf.setCreationDate(date); pdf.setModificationDate(date);
   const pageWidth = 595.28, pageHeight = 841.89, margin = 42, bottom = 58;
-  let page: PDFPage = pdf.addPage([pageWidth, pageHeight]);
+  const name = (value: string) => PDFName.of(value);
+  const root = pdf.context.obj({ Type: name("StructTreeRoot") }) as PDFDict;
+  const rootRef = pdf.context.register(root);
+  const documentKids = pdf.context.obj([]) as PDFArray;
+  const documentElement = pdf.context.obj({ Type: name("StructElem"), S: name("Document"),
+    P: rootRef, K: documentKids }) as PDFDict;
+  const documentRef = pdf.context.register(documentElement);
+  root.set(name("K"), documentRef);
+  const parentNums = pdf.context.obj([]) as PDFArray;
+  const pageParents = new Map<PDFPage, PDFArray>();
+  const addPage = () => {
+    const result = pdf.addPage([pageWidth, pageHeight]);
+    const index = pageParents.size;
+    const parents = pdf.context.obj([]) as PDFArray;
+    result.node.set(name("StructParents"), PDFNumber.of(index));
+    result.node.set(name("Tabs"), name("S"));
+    pageParents.set(result, parents);
+    parentNums.push(PDFNumber.of(index));
+    parentNums.push(pdf.context.register(parents));
+    return result;
+  };
+  let page: PDFPage = addPage();
   let y = pageHeight - margin;
-  const nextPage = () => { page = pdf.addPage([pageWidth, pageHeight]); y = pageHeight - margin; };
+  const nextPage = () => { page = addPage(); y = pageHeight - margin; };
   for (const line of contents.lines) {
     const size = line.kind === "title" ? 20 : line.kind === "subtitle" ? 13 :
-      line.kind === "section" ? 12 : line.kind === "record" ? 10 : 8.5;
+      line.kind === "section" ? 12 : line.kind === "record" ? 11 :
+        line.kind === "note" ? 10 : 10.5;
     const height = line.kind === "section" ? 17 : line.kind === "title" ? 27 : size * 1.45;
     const topSpace = line.kind === "section" ? 14 : line.kind === "record" ? 7 : 2;
     const paragraphs = wrapped(line.text, font, size, pageWidth - margin * 2);
-    if (y - topSpace - height * Math.min(paragraphs.length, 2) < bottom) nextPage();
+    // Reserve one body line after a section heading so it is not orphaned.
+    if (y - topSpace - height * Math.min(paragraphs.length, 2) -
+      (line.kind === "section" ? 18 : 0) < bottom) nextPage();
     y -= topSpace;
+    let elementRef: PDFRef | null = null;
+    let elementKids: PDFArray | null = null;
     for (const fragment of paragraphs) {
       if (y - height < bottom) nextPage();
+      if (!fragment) { y -= height; continue; }
+      if (!elementRef) {
+        const role = line.kind === "title" ? "H1" : line.kind === "section" ? "H2" : "P";
+        elementKids = pdf.context.obj([]) as PDFArray;
+        const element = pdf.context.obj({ Type: name("StructElem"), S: name(role),
+          P: documentRef, K: elementKids }) as PDFDict;
+        elementRef = pdf.context.register(element);
+        documentKids.push(elementRef);
+      }
+      const parents = pageParents.get(page)!;
+      const mcid = parents.size();
+      const mcr = pdf.context.obj({ Type: name("MCR"), Pg: page.ref,
+        MCID: PDFNumber.of(mcid) }) as PDFDict;
+      elementKids!.push(mcr);
+      parents.push(elementRef);
+      page.pushOperators(PDFOperator.of(PDFOperatorNames.BeginMarkedContentSequence, [name(line.kind === "title" ? "H1" :
+        line.kind === "section" ? "H2" : "P"),
+        `<< /MCID ${mcid} >>`]));
       page.drawText(fragment, { x: margin, y, size, font,
         color: line.kind === "note" ? rgb(0.33, 0.38, 0.43) : rgb(0.09, 0.15, 0.24) });
+      page.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
       y -= height;
     }
   }
+  const parentTree = pdf.context.obj({ Nums: parentNums }) as PDFDict;
+  root.set(name("ParentTree"), pdf.context.register(parentTree));
+  root.set(name("ParentTreeNextKey"), PDFNumber.of(pageParents.size));
+  pdf.catalog.set(name("StructTreeRoot"), rootRef);
+  pdf.catalog.set(name("MarkInfo"), pdf.context.obj({ Marked: true }));
   const pages = pdf.getPages();
   pages.forEach((item, index) => {
+    item.pushOperators(PDFOperator.of(PDFOperatorNames.BeginMarkedContent, [name("Artifact")]));
     item.drawLine({ start: { x: margin, y: 40 }, end: { x: pageWidth - margin, y: 40 },
       color: rgb(0.75, 0.76, 0.78), thickness: 0.5 });
     item.drawText(`${contents.simulated ? `${marker} · ` : ""}Anima Praxis · ${contents.kind === "planning" ? "Planificación" : contents.kind === "annual" ? "Seguimiento anual" : "Seguimiento"} · ${index + 1}/${pages.length}`, {
       x: margin, y: 26, size: 8, font, color: rgb(0.35, 0.39, 0.45) });
+    item.pushOperators(PDFOperator.of(PDFOperatorNames.EndMarkedContent));
   });
   const bytes = await pdf.save({ useObjectStreams: false });
   if (bytes.byteLength > 8_000_000) throw new Error("El PDF supera el tamaño máximo admitido.");

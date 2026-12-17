@@ -141,6 +141,13 @@
       "when": 1797531784520,
       "tag": "0019_tranquil_magus",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797532862774,
+      "tag": "0020_white_nicolaos",
+      "breakpoints": true
     }
   ]
 }

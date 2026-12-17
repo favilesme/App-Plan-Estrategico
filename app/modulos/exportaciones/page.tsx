@@ -9,6 +9,7 @@ import { getD1 } from "@/db";
 import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
 import { loadAnnualCutInput } from "@/lib/sprint10-annual-data";
 import { selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
+import { REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
 import { executiveReportContext } from "@/lib/sprint9";
 import { canonicalJson, planningApprovalIssues, planningBaselineApprovalRecorded, planningBaselineIntegrity, planningManifest,
   planningSnapshotRows, quarterIssues, sha256, type PlanningBaselineRecord } from "@/lib/sprint10-policy.mts";
@@ -48,10 +49,10 @@ export default async function ExportacionesPage({ searchParams }: {
   const mayApprove = Boolean(member && canDecideAnnual(member));
   const params = await searchParams;
   const pdfQaEnabled = env.SPRINT10_PDF_QA_ENABLED === "1" && mayApprove && context.actor.role === "owner";
-  const archived = pdfQaEnabled ? (await getD1().prepare(`SELECT id, report_type, source_id, source_version,
+  const archived = pdfQaEnabled ? (await getD1().prepare(`SELECT id, report_type, source_id, source_version, render_version,
     pdf_sha256, byte_size, created_at FROM export_documents WHERE organization_id = ? AND cycle_id = ?
     ORDER BY created_at DESC LIMIT 25`).bind(context.organization.id, context.cycle.id)
-    .all<{ id: string; report_type: string; source_id: string; source_version: number;
+    .all<{ id: string; report_type: string; source_id: string; source_version: number; render_version: string;
       pdf_sha256: string; byte_size: number; created_at: string }>()).results ?? [] : [];
   const issued = params.pdf_issued && archived.some((item) => item.id === params.pdf_issued);
   const annualYear = /^\d{4}$/.test(params.annual_year ?? "") ? params.annual_year! :
@@ -64,10 +65,10 @@ export default async function ExportacionesPage({ searchParams }: {
   // eslint-disable-next-line react-hooks/purity
   const annualFinished = Date.now() >= Date.parse(`${annualEnd}T00:00:00Z`) + 36 * 60 * 60 * 1000;
   const annualArchived = pdfQaEnabled ? (await getD1().prepare(`SELECT id, period_start, period_end,
-    revision, source_sha256, pdf_sha256, byte_size, created_at FROM annual_cut_documents
+    revision, render_version, source_sha256, pdf_sha256, byte_size, created_at FROM annual_cut_documents
     WHERE organization_id = ? AND cycle_id = ? ORDER BY created_at DESC LIMIT 25`)
     .bind(context.organization.id, context.cycle.id).all<{ id: string; period_start: string;
-      period_end: string; revision: number; source_sha256: string; pdf_sha256: string;
+      period_end: string; revision: number; render_version: string; source_sha256: string; pdf_sha256: string;
       byte_size: number; created_at: string }>()).results ?? [] : [];
   const quarter = params.quarter?.trim() ?? "";
   const quarterProblems = quarter ? quarterIssues(quarter, rows.strategy_cycles[0], rows) : [];
@@ -132,7 +133,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {pdfQaEnabled && baselineNominalApproval && latestBaseline && !issues.length && <form method="post" action="/api/sprint10/reports" className="mt-4 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="report_type" value="planning" /><input type="hidden" name="source_id" value={latestBaseline.id} />
         <input type="hidden" name="cycle_id" value={context.cycle.id} />
-        <p className="mb-3 text-sm">Ensayo del propietario: generar y verificar en D1/R2 el PDF de LB-{latestBaseline.version}. No equivale a habilitación comercial.</p>
+        <p className="mb-3 text-sm">Ensayo del propietario: generar y verificar en D1/R2 el PDF de LB-{latestBaseline.version} con {REPORT_RENDER_VERSION}. No equivale a habilitación comercial.</p>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF de planificación en QA</button>
       </form>}
       <p className="mt-4 text-xs text-[#5A626F]">Manifiesto preliminar: {manifest.length} filas identificadas en {sourceCounts.length} familias consultadas. Los archivos de evidencia requieren verificación de bytes R2 antes de una emisión.</p>
@@ -172,7 +173,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {pdfQaEnabled && periodEvents.filter((item) => item.status === "closed").map((item) => <form key={item.id} method="post" action="/api/sprint10/reports" className="mt-4 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="report_type" value="followup" /><input type="hidden" name="source_id" value={item.id} />
         <input type="hidden" name="cycle_id" value={context.cycle.id} />
-        <p className="mb-3 text-sm">Ensayo del propietario: corte trimestral histórico {quarter} · cierre v{item.revision}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
+        <p className="mb-3 text-sm">Ensayo del propietario: corte trimestral histórico {quarter} · cierre v{item.revision} · {REPORT_RENDER_VERSION}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF del corte en QA</button>
       </form>)}
     </section>
@@ -204,7 +205,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {params.annual_issued && annualArchived.some((item) => item.id === params.annual_issued) &&
         <p role="status" className="mt-3 rounded-lg bg-[#E9F4EC] p-3 text-sm">Corte anual archivado en D1 y R2. La descarga volverá a comprobar fuentes y bytes.</p>}
       {annualArchived.length > 0 && <ul className="mt-4 space-y-3">{annualArchived.map((item) => <li key={item.id} className="rounded-lg border border-[#E6DFD6] p-3 text-sm">
-        <p>{item.period_start} a {item.period_end} · v{item.revision} · {item.created_at} UTC</p>
+        <p>{item.period_start} a {item.period_end} · archivo v{item.revision} · {item.render_version} · {item.created_at} UTC</p>
         <p className="mt-1 break-all text-xs">Fuente SHA-256 {item.source_sha256} · PDF SHA-256 {item.pdf_sha256} · {item.byte_size} bytes</p>
         <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/annual/${item.id}`}>Descargar y comprobar corte anual</a>
       </li>)}</ul>}
@@ -213,7 +214,7 @@ export default async function ExportacionesPage({ searchParams }: {
       <h2 className="font-serif text-xl">PDF archivados en QA</h2>
       {issued && <p role="status" className="mt-2 rounded-lg bg-[#E9F4EC] p-3 text-sm">Emisión registrada en D1 y R2. La descarga volverá a comprobar permisos, fuente y bytes.</p>}
       <ul className="mt-3 space-y-3">{archived.map((item) => <li key={item.id} className="rounded-lg border border-[#E6DFD6] p-3 text-sm">
-        <p>{item.report_type === "planning" ? "Planificación" : "Corte de seguimiento"} · fuente v{item.source_version} · {item.source_id} · {item.created_at} UTC</p>
+        <p>{item.report_type === "planning" ? "Planificación" : "Corte de seguimiento"} · fuente v{item.source_version} · {item.render_version} · {item.source_id} · {item.created_at} UTC</p>
         <p className="mt-1 break-all text-xs">{item.byte_size} bytes · SHA-256 {item.pdf_sha256}</p>
         <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${item.id}`}>Descargar y comprobar bytes</a>
       </li>)}</ul>

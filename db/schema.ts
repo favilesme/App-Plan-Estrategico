@@ -688,7 +688,8 @@ export const followupPeriodEvents = sqliteTable("followup_period_events", {
 ]);
 
 // Sprint 10: a report becomes visible only after its R2 bytes have been read
-// back and checked. Rows are append-only and one source revision has one PDF.
+// back and checked. Rows are append-only; one source may have one PDF per
+// renderer version, so a later accessibility fix never replaces an old file.
 export const exportDocuments = sqliteTable("export_documents", {
   id: text("id").primaryKey(),
   organizationId: text("organization_id").notNull().references(() => organizations.id),
@@ -709,7 +710,7 @@ export const exportDocuments = sqliteTable("export_documents", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, (table) => [
   uniqueIndex("ux_export_document_source").on(table.organizationId, table.cycleId,
-    table.reportType, table.sourceId),
+    table.reportType, table.sourceId, table.renderVersion),
   index("idx_export_document_cycle").on(table.organizationId, table.cycleId, table.createdAt),
 ]);
 
@@ -739,7 +740,7 @@ export const annualCutDocuments = sqliteTable("annual_cut_documents", {
   uniqueIndex("ux_annual_cut_revision").on(table.organizationId, table.cycleId,
     table.periodStart, table.revision),
   uniqueIndex("ux_annual_cut_source").on(table.organizationId, table.cycleId,
-    table.periodStart, table.sourceSha256),
+    table.periodStart, table.sourceSha256, table.renderVersion),
   index("idx_annual_cut_cycle_period").on(table.organizationId, table.cycleId,
     table.periodStart),
 ]);

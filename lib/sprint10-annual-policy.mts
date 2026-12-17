@@ -81,6 +81,8 @@ export function annualCutAuditRecorded(document: SourceRow, audit: SourceRow | n
       string(payload.priorId) === string(document.prior_id) &&
       string(payload.sourceSha256) === string(document.source_sha256) &&
       string(payload.pdfSha256) === string(document.pdf_sha256) &&
+      (string(document.render_version) === "sprint10-pdf-v2" ||
+        string(payload.renderVersion) === string(document.render_version)) &&
       Array.isArray(quarters) &&
       canonicalJson(payload.quarterEventIds) === canonicalJson(quarters.map((item) => item.eventId)) &&
       string(payload.reviewId) === string((source.approvedReview as SourceRow | null)?.id);
