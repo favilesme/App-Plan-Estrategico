@@ -1,5 +1,7 @@
 # Sprint 10 · Dictamen de QA al 17 de diciembre de 2026
 
+**Lectura vigente consolidada:** [dictamen QA vigente del 17 de diciembre](DICTAMEN_QA_SPRINT_10_VIGENTE_2026-12-17.md). Este archivo conserva la cronología de cortes y adendas; los estados v20/v21/v22 son históricos.
+
 **Estado: abierto.** Este dictamen cubre exclusivamente datos `[SIMULADO PARA PRUEBA]`. **Decisión posterior de Francisco:** una instancia de propietario independiente ya no es requisito de calidad del Sprint 10, porque la cuenta `favilesme@gmail.com` instaló la aplicación en Sites QA. Esta decisión sustituye el criterio anterior, que primero se había aplazado. Siguen pendientes las comprobaciones de los dos informes, accesibilidad, permisos, costo de IA y entrega reproducible. No hay autorización para publicar Sprint 10 en el Site comercial ni usar datos reales.
 
 ## Entornos y fuente
