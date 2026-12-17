@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { reportDirector } from "@/lib/sprint10-report-auth";
-import { closedPeriodIntegrity, followupPeriodCloseRecorded, planningBaselineApprovalRecorded,
+import { closedPeriodIntegrity, exportObjectKeyMatches, followupPeriodCloseRecorded, planningBaselineApprovalRecorded,
   planningBaselineIntegrity, sha256Bytes, type SourceRow } from "@/lib/sprint10-policy.mts";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +40,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       .bind(actor.organizationId, report.cycle_id, event.id).first<SourceRow>();
     if (!followupPeriodCloseRecorded(event, closeAudit)) return new Response(null, { status: 409 });
   } else return new Response(null, { status: 409 });
+  if (!exportObjectKeyMatches(report)) return new Response(null, { status: 409 });
   const bucket = env.BUCKET;
   if (!bucket) return new Response(null, { status: 503 });
   const object = await bucket.get(String(report.r2_key));

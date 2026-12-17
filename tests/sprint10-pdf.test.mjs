@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { PDFBool, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { planningReportContents, followupReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
-import { canonicalJson, followupPeriodCloseRecorded, planningManifest,
+import { canonicalJson, exportObjectKeyMatches, followupPeriodCloseRecorded, planningManifest,
   sha256Bytes } from "../lib/sprint10-policy.mts";
 
 const font = readFileSync(new URL("../assets/fonts/DejaVuSans.ttf", import.meta.url));
@@ -133,4 +133,15 @@ test("auditoría del cierre debe coincidir con versiones, huella y actor nominal
   assert.equal(followupPeriodCloseRecorded(event, audit), true);
   assert.equal(followupPeriodCloseRecorded(event, { ...audit, actor_user_id: "other" }), false);
   assert.equal(followupPeriodCloseRecorded(event, { ...audit, payload_json: JSON.stringify({ ...JSON.parse(audit.payload_json), snapshotSha256: "c".repeat(64) }) }), false);
+});
+
+test("descarga R2 exige la ruta exacta de organización, ciclo, fuente y documento", () => {
+  const report = { id: "document", organization_id: "org", cycle_id: "cycle",
+    report_type: "planning", source_id: "baseline",
+    r2_key: "reports/org/cycle/planning/baseline/document.pdf" };
+  assert.equal(exportObjectKeyMatches(report), true);
+  assert.equal(exportObjectKeyMatches({ ...report, r2_key: "reports/org/other/planning/baseline/document.pdf" }), false);
+  assert.equal(exportObjectKeyMatches({ ...report, r2_key: "reports/org/cycle/followup/baseline/document.pdf" }), false);
+  assert.equal(exportObjectKeyMatches({ ...report, r2_key: "reports/org/cycle/planning/other/document.pdf" }), false);
+  assert.equal(exportObjectKeyMatches({ ...report, r2_key: "reports/org/cycle/planning/baseline/other.pdf" }), false);
 });

@@ -30,6 +30,11 @@ export async function sha256Bytes(value: Uint8Array): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+export function exportObjectKeyMatches(report: SourceRow): boolean {
+  if (report.report_type !== "planning" && report.report_type !== "followup") return false;
+  return report.r2_key === `reports/${report.organization_id}/${report.cycle_id}/${report.report_type}/${report.source_id}/${report.id}.pdf`;
+}
+
 export const PLANNING_MODULES = ["organizacion", "diagnostico", "analisis-interno", "analisis-externo",
   "foda", "formulacion", "porter", "objetivos", "iniciativas", "ejecucion", "kpis"] as const;
 
