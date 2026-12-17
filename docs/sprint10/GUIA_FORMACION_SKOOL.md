@@ -13,13 +13,13 @@
 
 ## Evaluación de salida
 
-Cada participante ejecuta su rol con su propia cuenta y explica una denegación legítima. El propietario demuestra aislamiento de D1 frente a otra instancia, persistencia tras recarga, versiones y consumo/coste observado de una sugerencia IA en su panel. Francisco recibe invitación nominal, inicia sesión y registra una revisión metodológica de ensayo. La dirección toma sus decisiones; el consultor no las realiza en su nombre. El facilitador consolida hallazgos con fecha, Site/version/commit, rol, resultado y evidencia mínima. El QA de decisiones ya cubre el recorrido nominal hasta línea base sintética v1; el QA histórico tiene D1 aislada y tres invitaciones, pero **[FALTA]** comprobar ingreso de esas cuentas, cierre/reapertura, cortes y la evaluación completa de formación. El consumo de IA informado (1234 tokens, USD 0) requiere comprobación separada del panel de facturación para atribuir un coste observado.
+Cada participante ejecuta su rol con su propia cuenta y explica una denegación legítima. El propietario demuestra aislamiento de D1 frente a otra instancia, persistencia tras recarga, versiones y consumo/coste observado de una sugerencia IA en su panel. Francisco recibe invitación nominal, inicia sesión y registra una revisión metodológica de ensayo. La dirección toma sus decisiones; el consultor no las realiza en su nombre. El facilitador consolida hallazgos con fecha, Site/version/commit, rol, resultado y evidencia mínima. El QA de decisiones cubre el recorrido nominal hasta línea base sintética v1 y la descarga de planificación en QA. El QA histórico comprobó ingreso de líderes, primer cierre, bloqueo y reapertura; v6 de Plan 2 fue corregida por el propietario como operador QA. **[FALTA]** segundo cierre, PDF de corte elegible, accesibilidad completa y evaluación de formación. El consumo IA informado (1234 tokens, USD 0) requiere comprobación separada del panel de facturación para atribuir un coste observado.
 
 ## Material adjunto al aula, cuando se autorice
 
 - Manual breve por rol y mapa de las 13 etapas de captura/decisión; el informe ejecutivo es consulta adicional.
 - Hoja de prácticas con organización ficticia y marca visible `[SIMULADO PARA PRUEBA]` en cada dato.
 - Glosario MDEP piloto 1.1 y límites: fórmula 60/40 experimental, decisión humana y fuentes no verificadas.
-- Registro de incidencias y acta de salida. Los PDF de exportación son **maquetas de formato** hasta que exista descarga validada.
+- Registro de incidencias y acta de salida. Distinguir las maquetas locales de un PDF de planificación emitido y descargado en QA; el PDF de corte elegible y su uso con clientes siguen pendientes.
 
 No subir a Skool capturas con correos, IDs de acceso, claves, datos D1 de cliente ni costes de IA privados. Publicar solo cuando Francisco apruebe canal, audiencia y materiales finales.

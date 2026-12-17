@@ -1,6 +1,6 @@
 # Sprint 10 · Guion de cierre y reapertura histórica en QA
 
-**Estado al 17 de diciembre de 2026:** primer cierre, bloqueo desde sesión de líder y reapertura comprobados. Plan 2 v4 y v5 conservan campos contradictorios; el segundo cierre permanece detenido. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
+**Estado al 17 de diciembre de 2026:** primer cierre, bloqueo desde sesión de líder y reapertura comprobados. Plan 2 v4 y v5 conservan campos contradictorios; v6 quedó conciliada por el propietario como operador QA. El segundo cierre aún requiere decisión humana de dirección. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
 
 ## Puerta previa a dirección
 
@@ -52,6 +52,8 @@ Líder A registró Plan 2 **v4** `9555f2eb-0a8f-4883-a2f5-61e4aa3db026` y **v5**
 | Motivo y conciliación | `[SIMULADO PARA PRUEBA] En v4 y v5 quedó KPI 80 sin actualizar el avance 3/5, el hito pendiente, el bloqueo y la evidencia; v5 además mantuvo una desviación contradictoria. En v6 concilio avance ficticio 4/5, KPI final 80, hito QA-H2 cumplido con evidencia ficticia y bloqueo resuelto. Conservo v1–v5 en el historial.` |
 
 Codex verifica actor real, `prior_id` de v5, v6, regla KPI congelada, avance 4/5, hito cumplido, evidencia, desviación 80 % sin brecha ficticia, bloqueo resuelto y auditoría antes de un segundo cierre. El cierre v1 y la reapertura v2 permanecen inmutables.
+
+**Resultado v6:** el propietario la guardó como operador QA, no en nombre de Líder A. ID `a5872d4f-9d7d-4f95-9e08-59272868d60f`; auditoría `6fc68452-d3e8-4d93-9e93-0dfebcb59a92`. D1 y la UI confirman los campos de la tabla y la autoría. La prueba de una corrección adicional firmada por el líder queda pendiente si se exige ese actor para la última revisión del período.
 
 ## 4. Segundo cierre por dirección
 
