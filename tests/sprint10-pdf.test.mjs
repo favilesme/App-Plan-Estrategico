@@ -105,6 +105,22 @@ test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de o
     font, b.created_at), /U\+1F9EA/);
 });
 
+test("la página final conserva al menos cuatro líneas de contenido", async () => {
+  const lines = [{ kind: "title", text: "Informe de ensayo" },
+    ...Array.from({ length: 42 }, (_unused, index) => ({ kind: "text",
+      text: `[SIMULADO PARA PRUEBA] Línea ${index + 1} del manifiesto.` }))];
+  const bytes = await renderReportPdf({ title: "Informe de ensayo", sourceId: "sample",
+    sourceHash: "a".repeat(64), kind: "planning", lines,
+    expectedSources: [], simulated: true }, font, "2026-12-17 16:30:00");
+  const parsed = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: false,
+    disableFontFace: true }).promise;
+  assert.equal(parsed.numPages, 2);
+  const last = await parsed.getPage(parsed.numPages);
+  const tree = await last.getStructTree();
+  assert.ok(tree.children[0].children.length >= 4);
+  assert.match((await last.getTextContent()).items.map((item) => item.str).join(" "), /Línea 42/);
+});
+
 test("auditoría del cierre debe coincidir con versiones, huella y actor nominal", () => {
   const event = { id: "close", organization_id: "org", cycle_id: "cycle", status: "closed",
     quarter_key: "2025-Q4", revision: 1, planning_baseline_id: "baseline",

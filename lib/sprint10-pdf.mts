@@ -12,7 +12,7 @@ export type ReportContents = { title: string; sourceId: string; sourceHash: stri
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
-export const REPORT_RENDER_VERSION = "sprint10-pdf-v3";
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v4";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -232,6 +232,53 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   if (Number.isNaN(date.getTime())) throw new Error("Fecha de fuente inválida.");
   pdf.setCreationDate(date); pdf.setModificationDate(date);
   const pageWidth = 595.28, pageHeight = 841.89, margin = 42, bottom = 58;
+  const pageTop = pageHeight - margin;
+  const blocks = contents.lines.map((line) => {
+    const size = line.kind === "title" ? 20 : line.kind === "subtitle" ? 13 :
+      line.kind === "section" ? 12 : line.kind === "record" ? 11 :
+        line.kind === "note" ? 10 : 10.5;
+    return { line, size,
+      height: line.kind === "section" ? 17 : line.kind === "title" ? 27 : size * 1.45,
+      topSpace: line.kind === "section" ? 14 : line.kind === "record" ? 7 : 2,
+      paragraphs: wrapped(line.text, font, size, pageWidth - margin * 2) };
+  });
+  // Simulate the same geometry as the renderer. If the final page would
+  // contain fewer than four fragments, move complete preceding lines to it.
+  // Keep the page count fixed so a layout adjustment cannot create a blank page.
+  const paginate = (breakBefore?: number) => {
+    let position = pageTop;
+    const counts = [0], lineIndices: number[][] = [[]];
+    const next = () => { counts.push(0); lineIndices.push([]); position = pageTop; };
+    blocks.forEach(({ line, height, topSpace, paragraphs }, index) => {
+      if (index === breakBefore && position < pageTop) next();
+      if (position - topSpace - height * Math.min(paragraphs.length, 2) -
+        (line.kind === "section" ? 18 : 0) < bottom) next();
+      position -= topSpace;
+      for (const fragment of paragraphs) {
+        if (position - height < bottom) next();
+        if (fragment) {
+          const last = counts.length - 1;
+          counts[last]++;
+          if (lineIndices[last].at(-1) !== index) lineIndices[last].push(index);
+        }
+        position -= height;
+      }
+    });
+    return { counts, lineIndices };
+  };
+  const initial = paginate();
+  let balanceBefore: number | undefined;
+  if (initial.counts.length > 1 && initial.counts.at(-1)! < 4) {
+    const previousLines = initial.lineIndices.at(-2)!;
+    for (const index of previousLines.slice(-20).reverse()) {
+      const candidate = paginate(index);
+      if (candidate.counts.length === initial.counts.length &&
+        candidate.counts.at(-1)! >= 4 && candidate.counts.at(-2)! >= 4) {
+        balanceBefore = index;
+        break;
+      }
+    }
+  }
   const name = (value: string) => PDFName.of(value);
   const root = pdf.context.obj({ Type: name("StructTreeRoot") }) as PDFDict;
   const rootRef = pdf.context.register(root);
@@ -254,15 +301,10 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
     return result;
   };
   let page: PDFPage = addPage();
-  let y = pageHeight - margin;
-  const nextPage = () => { page = addPage(); y = pageHeight - margin; };
-  for (const line of contents.lines) {
-    const size = line.kind === "title" ? 20 : line.kind === "subtitle" ? 13 :
-      line.kind === "section" ? 12 : line.kind === "record" ? 11 :
-        line.kind === "note" ? 10 : 10.5;
-    const height = line.kind === "section" ? 17 : line.kind === "title" ? 27 : size * 1.45;
-    const topSpace = line.kind === "section" ? 14 : line.kind === "record" ? 7 : 2;
-    const paragraphs = wrapped(line.text, font, size, pageWidth - margin * 2);
+  let y = pageTop;
+  const nextPage = () => { page = addPage(); y = pageTop; };
+  for (const [index, { line, size, height, topSpace, paragraphs }] of blocks.entries()) {
+    if (index === balanceBefore && y < pageTop) nextPage();
     // Reserve one body line after a section heading so it is not orphaned.
     if (y - topSpace - height * Math.min(paragraphs.length, 2) -
       (line.kind === "section" ? 18 : 0) < bottom) nextPage();
