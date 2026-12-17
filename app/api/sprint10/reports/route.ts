@@ -95,13 +95,16 @@ export async function POST(request: Request) {
   const pdfSha256 = await sha256Bytes(bytes);
   const id = crypto.randomUUID();
   const r2Key = `reports/${organizationId}/${cycleId}/${type}/${sourceId}/${id}.pdf`;
+  let archiveStage = "r2_write";
   try {
     await bucket.put(r2Key, bytes, { httpMetadata: { contentType: "application/pdf" },
       customMetadata: { sha256: pdfSha256, sourceId, sourceHash: contents.sourceHash } });
+    archiveStage = "r2_readback";
     const saved = await bucket.get(r2Key);
     if (!saved || saved.size !== bytes.byteLength ||
       await sha256Bytes(new Uint8Array(await saved.arrayBuffer())) !== pdfSha256)
       throw new Error("No coinciden los bytes del archivo R2.");
+    archiveStage = "d1_register";
     const results = await db.batch([
       db.prepare(`INSERT INTO export_documents
         (id, organization_id, cycle_id, report_type, source_id, source_version, source_sha256,
@@ -131,7 +134,9 @@ export async function POST(request: Request) {
       .bind(organizationId, cycleId, type, sourceId).first<{ id: string }>();
     if (duplicate) return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${duplicate.id}`, request.url), 303);
     console.error("Sprint 10 PDF archive failed", cause);
-    return error("La emisión no pudo confirmarse en D1 y R2.", 503);
+    return Response.json({ error: "La emisión no pudo confirmarse en D1 y R2.",
+      stage: archiveStage, diagnostic: String(cause).slice(0, 240) },
+    { status: 503, headers: { "Cache-Control": "no-store" } });
   }
   return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${id}`, request.url), 303);
 }
