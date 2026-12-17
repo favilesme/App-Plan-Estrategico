@@ -64,6 +64,10 @@ export function annualSourceManifest(selection: AnnualCutSelection): SourceRow[]
   ];
 }
 
+export function annualObjectKeyMatches(document: SourceRow): boolean {
+  return document.r2_key === `reports/${document.organization_id}/${document.cycle_id}/annual/${document.period_start}/${document.id}.pdf`;
+}
+
 export function annualCutAuditRecorded(document: SourceRow, audit: SourceRow | null): boolean {
   if (!audit || string(audit.event_type) !== "sprint10.annual_cut.issued" ||
     string(audit.subject_type) !== "annual_cut_document" ||

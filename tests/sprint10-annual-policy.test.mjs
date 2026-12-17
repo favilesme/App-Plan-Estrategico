@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { annualCutAuditRecorded, annualSourceManifest, annualSourceSnapshot,
+import { annualCutAuditRecorded, annualObjectKeyMatches, annualSourceManifest, annualSourceSnapshot,
   annualQuarterKeys, annualReviewApprovalRecorded,
   selectAnnualCutSources } from "../lib/sprint10-annual-policy.mts";
 import { annualReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
@@ -72,6 +72,19 @@ test("el corte anual exige cuatro trimestres completos consecutivos", () => {
   assert.deepEqual(annualQuarterKeys("2025-04-01", "2026-03-31"),
     ["2025-Q2", "2025-Q3", "2025-Q4", "2026-Q1"]);
   assert.equal(annualQuarterKeys("2025-02-01", "2026-01-31"), null);
+});
+
+test("la descarga anual exige la clave R2 exacta del documento archivado", () => {
+  const document = { id: "annual-qa", organization_id: org, cycle_id: cycleId,
+    period_start: "2025-01-01",
+    r2_key: `reports/${org}/${cycleId}/annual/2025-01-01/annual-qa.pdf` };
+  assert.equal(annualObjectKeyMatches(document), true);
+  assert.equal(annualObjectKeyMatches({ ...document,
+    r2_key: `reports/${org}/${cycleId}/annual/2025-01-01/otro.pdf` }), false);
+  assert.equal(annualObjectKeyMatches({ ...document,
+    r2_key: `reports/${org}/${cycleId}/annual/2026-01-01/annual-qa.pdf` }), false);
+  assert.equal(annualObjectKeyMatches({ ...document,
+    r2_key: `reports/${org}/${cycleId}/annual/2025-01-01/annual-qa.pdf/extra` }), false);
 });
 
 test("selecciona solo cierres vigentes con línea base y auditoría nominal", async () => {

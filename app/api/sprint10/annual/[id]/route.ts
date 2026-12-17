@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { reportDirector } from "@/lib/sprint10-report-auth";
 import { loadAnnualCutInput } from "@/lib/sprint10-annual-data";
-import { annualCutAuditRecorded, annualSourceManifest, annualSourceSnapshot,
+import { annualCutAuditRecorded, annualObjectKeyMatches, annualSourceManifest, annualSourceSnapshot,
   selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
 import { canonicalJson, sha256, sha256Bytes, type SourceRow } from "@/lib/sprint10-policy.mts";
 
@@ -39,8 +39,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     AND subject_id = ? AND event_type = 'sprint10.annual_cut.issued' ORDER BY created_at DESC LIMIT 1`)
     .bind(organizationId, document.cycle_id, id).first<SourceRow>();
   if (!annualCutAuditRecorded(document, audit)) return new Response(null, { status: 409 });
-  const prefix = `reports/${organizationId}/${document.cycle_id}/annual/`;
-  if (!String(document.r2_key).startsWith(prefix)) return new Response(null, { status: 409 });
+  if (!annualObjectKeyMatches(document)) return new Response(null, { status: 409 });
   const bucket = env.BUCKET;
   if (!bucket) return new Response(null, { status: 503 });
   const object = await bucket.get(String(document.r2_key));
