@@ -1,0 +1,104 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PDFDocument } from "pdf-lib";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { planningReportContents, followupReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
+import { canonicalJson, followupPeriodCloseRecorded, planningManifest, sha256,
+  sha256Bytes } from "../lib/sprint10-policy.mts";
+
+const font = readFileSync(new URL("../assets/fonts/DejaVuSans.ttf", import.meta.url));
+const organization = { id: "org", name: "[SIMULADO PARA PRUEBA] Organización Ágil", sector: "Ensayo" };
+const cycle = { id: "cycle", organization_id: "org", name: "Ciclo 2025", start_date: "2025-01-01",
+  end_date: "2025-12-31", methodology_version: "AP-PE-2026.09-MDEP-1.1" };
+
+function baseline() {
+  const rows = { organizations: [organization], strategy_cycles: [cycle],
+    project_profiles: [{ id: "profile", cycle_id: "cycle", scope: "[SIMULADO PARA PRUEBA] Alcance con áéíóú, ñ y flecha →" }],
+    execution_plans: [{ id: "plan", cycle_id: "cycle", objective_id: "objective", version: 1,
+      status: "approved", start_date: "2025-01-01", end_date: "2025-12-31",
+      milestones_json: '[{"date":"2025-12-15","name":"Hito QA"}]' }],
+    kpi_specs: [{ id: "kpi", cycle_id: "cycle", objective_id: "objective", version: 1,
+      status: "approved", formula: "A / B * 100", denominator: "B", requires_denominator: 1,
+      source: "[SIMULADO PARA PRUEBA] Ficha", baseline: "0", target: "80", frequency: "trimestral",
+      responsible_member_id: "leader", direction: "higher", tolerance: "60",
+      tolerance_rationale: "[SIMULADO PARA PRUEBA] Umbral" }],
+    approvals: [{ id: "decision", status: "approved", gate_key: "sprint7.demo.final",
+      rationale: "[SIMULADO PARA PRUEBA] Decisión humana" }] };
+  const snapshot_json = canonicalJson(rows);
+  return { id: "baseline", organization_id: "org", cycle_id: "cycle", version: 1,
+    snapshot_json, snapshot_sha256: "a".repeat(64), manifest_json: canonicalJson(planningManifest(rows)),
+    methodology_version: cycle.methodology_version,
+    rationale: "[SIMULADO PARA PRUEBA] Aprobación de dirección", created_at: "2026-12-17 16:30:00" };
+}
+
+test("planificación enumera fuentes capturadas y omite mediciones y avance", () => {
+  const b = baseline();
+  const audit = { id: "audit", actor_user_id: "director", created_at: "2026-12-17 16:30:00" };
+  const report = planningReportContents(b, audit);
+  const body = report.lines.map((line) => line.text).join("\n");
+  assert.match(body, /Alcance con áéíóú, ñ y flecha →/);
+  assert.match(body, /Decisión humana/);
+  assert.match(body, /Manifiesto de fuentes/);
+  assert.match(body, /presupuesto previsto/i);
+  assert.doesNotMatch(body, /quarterly_followups|measurement \[/);
+  assert.equal(report.expectedSources.length, JSON.parse(b.manifest_json).length);
+});
+
+test("corte fija LB, revisión, fórmula congelada y decisión sin convertir propuesta en aprobación", () => {
+  const b = baseline();
+  const followup = { id: "followup", cycle_id: "cycle", plan_id: "plan", quarter_key: "2025-Q4",
+    revision: 2, actor_user_id: "leader", plan_version: 1, kpi_id: "kpi", kpi_version: 1,
+    kpi_rule_json: JSON.stringify(JSON.parse(b.snapshot_json).kpi_specs[0]),
+    measurement: "80", measured_denominator: "5", progress_note: "[SIMULADO PARA PRUEBA] 4 de 5",
+    proposed_decision: "[SIMULADO PARA PRUEBA] Propuesta pendiente", provenance: "simulated",
+    created_at: "2026-12-17 16:31:00" };
+  const event = { id: "close", quarter_key: "2025-Q4", revision: 1, status: "closed",
+    snapshot_json: canonicalJson({ followups: [followup] }), snapshot_sha256: "b".repeat(64),
+    rationale: "[SIMULADO PARA PRUEBA] Confirmación de dirección", created_at: "2026-12-17 16:32:00" };
+  const report = followupReportContents(event, b,
+    { id: "audit-close", actor_user_id: "director", created_at: event.created_at });
+  const body = report.lines.map((line) => line.text).join("\n");
+  assert.match(body, /LB-1 · baseline/);
+  assert.match(body, /valor final registrado 80/);
+  assert.match(body, /fórmula congelada «A \/ B \* 100»/);
+  assert.match(body, /clasificación en_objetivo/);
+  assert.match(body, /propuesta hasta aprobación expresa/);
+  assert.deepEqual(report.expectedSources, ["quarterly_followups:followup"]);
+});
+
+test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de omitirlos", async () => {
+  const b = baseline();
+  const report = planningReportContents(b,
+    { id: "audit", actor_user_id: "director", created_at: b.created_at });
+  report.lines.push({ kind: "text", text: "[SIMULADO PARA PRUEBA] " + "Párrafo largo con ñ y tildes áéíóú. ".repeat(550) });
+  const first = await renderReportPdf(report, font, b.created_at);
+  const second = await renderReportPdf(report, font, b.created_at);
+  assert.equal(await sha256Bytes(first), await sha256Bytes(second));
+  assert.equal((await PDFDocument.load(first)).getPageCount() > 1, true);
+  assert.equal(first.slice(0, 4).toString(), new Uint8Array([37, 80, 68, 70]).toString());
+  const parsed = await getDocument({ data: new Uint8Array(first), useSystemFonts: false,
+    disableFontFace: true }).promise;
+  const extracted = (await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
+    (await (await parsed.getPage(index + 1)).getTextContent()).items.map((item) => item.str).join(" ")))).join(" ");
+  assert.match(extracted, /Alcance con áéíóú, ñ y flecha →/);
+  assert.match(extracted, /Decisión humana/);
+  assert.match(extracted, /Manifiesto de fuentes/);
+  assert.doesNotMatch(extracted, /quarterly_followups/);
+  await assert.rejects(renderReportPdf({ ...report, lines: [{ kind: "text", text: "🧪" }] },
+    font, b.created_at), /U\+1F9EA/);
+});
+
+test("auditoría del cierre debe coincidir con versiones, huella y actor nominal", () => {
+  const event = { id: "close", organization_id: "org", cycle_id: "cycle", status: "closed",
+    quarter_key: "2025-Q4", revision: 1, planning_baseline_id: "baseline",
+    snapshot_sha256: "b".repeat(64), source_followups_json: '["followup"]',
+    decided_by_user_id: "director" };
+  const audit = { organization_id: "org", cycle_id: "cycle", event_type: "sprint10.followup_period.closed",
+    subject_type: "followup_period", subject_id: "close", actor_user_id: "director",
+    payload_json: JSON.stringify({ quarterKey: "2025-Q4", revision: 1, baselineId: "baseline",
+      sourceFollowupIds: ["followup"], snapshotSha256: "b".repeat(64) }) };
+  assert.equal(followupPeriodCloseRecorded(event, audit), true);
+  assert.equal(followupPeriodCloseRecorded(event, { ...audit, actor_user_id: "other" }), false);
+  assert.equal(followupPeriodCloseRecorded(event, { ...audit, payload_json: JSON.stringify({ ...JSON.parse(audit.payload_json), snapshotSha256: "c".repeat(64) }) }), false);
+});

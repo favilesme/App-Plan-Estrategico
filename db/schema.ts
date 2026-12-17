@@ -686,3 +686,29 @@ export const followupPeriodEvents = sqliteTable("followup_period_events", {
   uniqueIndex("ux_followup_period_revision").on(table.cycleId, table.quarterKey, table.revision),
   index("idx_followup_period_org_cycle").on(table.organizationId, table.cycleId, table.quarterKey),
 ]);
+
+// Sprint 10: a report becomes visible only after its R2 bytes have been read
+// back and checked. Rows are append-only and one source revision has one PDF.
+export const exportDocuments = sqliteTable("export_documents", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  reportType: text("report_type").notNull(),
+  sourceId: text("source_id").notNull(),
+  sourceVersion: integer("source_version").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  baselineId: text("baseline_id").notNull().references(() => planningBaselines.id),
+  baselineSha256: text("baseline_sha256").notNull(),
+  sourceManifestJson: text("source_manifest_json").notNull(),
+  renderVersion: text("render_version").notNull(),
+  r2Key: text("r2_key").notNull(),
+  pdfSha256: text("pdf_sha256").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  createdByMemberId: text("created_by_member_id").notNull().references(() => members.id),
+  createdByUserId: text("created_by_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_export_document_source").on(table.organizationId, table.cycleId,
+    table.reportType, table.sourceId),
+  index("idx_export_document_cycle").on(table.organizationId, table.cycleId, table.createdAt),
+]);

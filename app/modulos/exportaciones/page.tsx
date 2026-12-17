@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { env } from "cloudflare:workers";
 import { chatGPTSignInPath } from "@/app/chatgpt-auth";
 import { approvePlanningBaseline, closeQuarter, reopenQuarter } from "@/app/sprint10-actions";
 import { AccessNotice } from "@/components/access-notice";
@@ -13,7 +14,7 @@ import { loadSprint10Sources } from "@/lib/sprint10-sources";
 
 export default async function ExportacionesPage({ searchParams }: {
   searchParams: Promise<{ quarter?: string; approved?: string; error?: string;
-    period_closed?: string; period_reopened?: string }>;
+    period_closed?: string; period_reopened?: string; pdf_issued?: string }>;
 }) {
   const context = await executiveReportContext();
   if (!context.actor) redirect(chatGPTSignInPath("/modulos/exportaciones"));
@@ -43,6 +44,11 @@ export default async function ExportacionesPage({ searchParams }: {
       is_leader: number; is_director: number }>() : null;
   const mayApprove = Boolean(member && canDecideAnnual(member));
   const params = await searchParams;
+  const pdfQaEnabled = env.SPRINT10_PDF_QA_ENABLED === "1" && mayApprove && context.actor.role === "owner";
+  const issued = pdfQaEnabled && params.pdf_issued && /^[0-9a-f-]{36}$/i.test(params.pdf_issued) ?
+    await getD1().prepare("SELECT id, report_type, source_id, pdf_sha256, byte_size FROM export_documents WHERE id = ? AND organization_id = ? AND cycle_id = ?")
+      .bind(params.pdf_issued, context.organization.id, context.cycle.id).first<{ id: string;
+        report_type: string; source_id: string; pdf_sha256: string; byte_size: number }>() : null;
   const quarter = params.quarter?.trim() ?? "";
   const quarterProblems = quarter ? quarterIssues(quarter, rows.strategy_cycles[0], rows) : [];
   const periodEvents = quarter ? (await getD1().prepare("SELECT id, revision, status, planning_baseline_id, snapshot_sha256, rationale, decided_by_user_id, created_at FROM followup_period_events WHERE cycle_id = ? AND organization_id = ? AND quarter_key = ? ORDER BY revision DESC LIMIT 20")
@@ -77,7 +83,7 @@ export default async function ExportacionesPage({ searchParams }: {
       <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#E4C8A2]">Sprint 10 · Preparación de exportaciones</p>
       <h1 className="mt-3 font-serif text-3xl">Elegibilidad y fuentes del ciclo</h1>
       <p className="mt-3 text-sm text-[#E6E8EB]">{String(context.organization.name)} · {String(context.cycle.name)} · {String(context.cycle.methodology_version)}</p>
-      <p className="mt-2 text-sm text-[#E6E8EB]">Esta vista comprueba cobertura y permite decisiones nominales de dirección cuando se cumplen las condiciones. No genera PDF. Los datos del piloto siguen siendo [SIMULADO PARA PRUEBA].</p>
+      <p className="mt-2 text-sm text-[#E6E8EB]">Esta vista comprueba cobertura y permite decisiones nominales de dirección cuando se cumplen las condiciones. {pdfQaEnabled ? "La emisión PDF está habilitada solo para el ensayo interno del propietario en este Site QA." : "La emisión PDF no está habilitada."} Los datos del piloto siguen siendo [SIMULADO PARA PRUEBA].</p>
     </header>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Datos de Planificación</h2>
@@ -100,6 +106,12 @@ export default async function ExportacionesPage({ searchParams }: {
       {baselines.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Historial de líneas base ({baselines.length})</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">{baselines.map((item) => <li key={item.id}>v{item.version} · {item.created_at} UTC · huella {item.snapshot_sha256.slice(0, 12)}…</li>)}</ul>
       </details>}
+      {pdfQaEnabled && baselineNominalApproval && latestBaseline && !issues.length && <form method="post" action="/api/sprint10/reports" className="mt-4 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
+        <input type="hidden" name="report_type" value="planning" /><input type="hidden" name="source_id" value={latestBaseline.id} />
+        <input type="hidden" name="cycle_id" value={context.cycle.id} />
+        <p className="mb-3 text-sm">Ensayo del propietario: generar y verificar en D1/R2 el PDF de LB-{latestBaseline.version}. No equivale a habilitación comercial.</p>
+        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF de planificación en QA</button>
+      </form>}
       <p className="mt-4 text-xs text-[#5A626F]">Manifiesto preliminar: {manifest.length} filas identificadas en {sourceCounts.length} familias consultadas. Los archivos de evidencia requieren verificación de bytes R2 antes de una emisión.</p>
     </section>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
@@ -133,7 +145,18 @@ export default async function ExportacionesPage({ searchParams }: {
       {periodEvents.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Historial de decisiones del período ({periodEvents.length})</summary>
         <ol className="mt-2 list-decimal space-y-2 pl-5">{periodEvents.map((item) => <li key={item.id}>v{item.revision} · {item.status === "closed" ? "cierre" : "reapertura"} · {item.created_at} UTC · {item.rationale}{item.status === "closed" && <> · huella {item.snapshot_sha256.slice(0, 12)}…</>}</li>)}</ol>
       </details>}
+      {pdfQaEnabled && periodEvents.filter((item) => item.status === "closed").map((item) => <form key={item.id} method="post" action="/api/sprint10/reports" className="mt-4 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
+        <input type="hidden" name="report_type" value="followup" /><input type="hidden" name="source_id" value={item.id} />
+        <input type="hidden" name="cycle_id" value={context.cycle.id} />
+        <p className="mb-3 text-sm">Ensayo del propietario: corte histórico {quarter} · cierre v{item.revision}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
+        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF del corte en QA</button>
+      </form>)}
     </section>
+    {issued && <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5" aria-label="PDF archivado en QA">
+      <h2 className="font-serif text-xl">PDF archivado en QA</h2>
+      <p className="mt-2 text-sm">{issued.report_type} · fuente {issued.source_id} · {issued.byte_size} bytes · SHA-256 {issued.pdf_sha256}</p>
+      <a className="mt-3 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${issued.id}`}>Descargar y comprobar bytes</a>
+    </section>}
     <details className="rounded-2xl border border-[#E6DFD6] bg-white p-5"><summary className="cursor-pointer font-semibold">Cobertura de fuentes ({sourceCounts.length} tablas)</summary>
       <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">{sourceCounts.map((item) => <li key={item.table}>{item.table}: {item.count}</li>)}</ul>
     </details>

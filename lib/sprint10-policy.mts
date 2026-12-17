@@ -23,6 +23,13 @@ export async function sha256(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+export async function sha256Bytes(value: Uint8Array): Promise<string> {
+  const copy = new Uint8Array(value.byteLength);
+  copy.set(value);
+  const digest = await crypto.subtle.digest("SHA-256", copy);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export const PLANNING_MODULES = ["organizacion", "diagnostico", "analisis-interno", "analisis-externo",
   "foda", "formulacion", "porter", "objetivos", "iniciativas", "ejecucion", "kpis"] as const;
 
@@ -174,6 +181,25 @@ export function planningBaselineApprovalRecorded(baseline: SourceRow, audit: Sou
     return number(data.version) === number(baseline.version) &&
       string(data.snapshotSha256) === string(baseline.snapshot_sha256) &&
       string(data.priorId) === string(baseline.prior_id);
+  } catch { return false; }
+}
+
+export function followupPeriodCloseRecorded(event: SourceRow, audit: SourceRow | null): boolean {
+  if (!audit || string(event.status) !== "closed" ||
+    string(audit.event_type) !== "sprint10.followup_period.closed" ||
+    string(audit.subject_type) !== "followup_period" ||
+    string(audit.subject_id) !== string(event.id) ||
+    string(audit.organization_id) !== string(event.organization_id) ||
+    string(audit.cycle_id) !== string(event.cycle_id) ||
+    string(audit.actor_user_id) !== string(event.decided_by_user_id)) return false;
+  try {
+    const payload = JSON.parse(string(audit.payload_json)) as SourceRow;
+    const ids = JSON.parse(string(event.source_followups_json)) as unknown;
+    return string(payload.quarterKey) === string(event.quarter_key) &&
+      number(payload.revision) === number(event.revision) &&
+      string(payload.baselineId) === string(event.planning_baseline_id) &&
+      string(payload.snapshotSha256) === string(event.snapshot_sha256) &&
+      Array.isArray(ids) && canonicalJson(payload.sourceFollowupIds) === canonicalJson(ids);
   } catch { return false; }
 }
 
