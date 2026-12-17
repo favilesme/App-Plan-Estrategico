@@ -3,7 +3,7 @@
 **Ámbito:** solo [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/seguimiento?quarter=2025-Q4). La organización, los planes, los KPI, las cifras y las evidencias son `[SIMULADO PARA PRUEBA]`. La línea base de este Site es una **fixture técnica**, no una aprobación humana de planificación. No utilizar el Site QA de decisiones ni el comercial para estos textos.
 
 1. Cada líder abre el enlace desde **su propia cuenta invitada**, inicia sesión y confirma que aparece `2025-Q4`. Al entrar por primera vez, la app debe vincular la identidad nominal al miembro previamente registrado.
-2. Abrir **Registrar seguimiento** únicamente en el plan asignado que se indica abajo. Dejar **Procedencia** en `[SIMULADO PARA PRUEBA]` y **Archivo de evidencia** en «Sin archivo». Guardar una sola vez; si hay un aviso de revisión obsoleta, recargar y revisar antes de repetir.
+2. Abrir **Registrar seguimiento** únicamente en el plan asignado que se indica abajo. En **Medición KPI**, registrar el **porcentaje final calculado** (`80` o `60`), no el numerador `4` o `3`: la versión actual de la app clasifica el valor ingresado contra la meta y exige el denominador, pero no ejecuta la fórmula escrita. Dejar **Procedencia** en `[SIMULADO PARA PRUEBA]` y **Archivo de evidencia** en «Sin archivo». Guardar una sola vez; si hay un aviso de revisión obsoleta, recargar y revisar antes de repetir.
 3. Avisar al finalizar ambos registros. Codex verificará actor, plan, revisión, evidencia, regla KPI congelada y auditoría en D1 antes de pedir a dirección el cierre. Estos valores no acreditan desempeño empresarial.
 
 ## Líder B · Plan histórico QA 1
@@ -11,7 +11,7 @@
 | Campo | Texto o valor listo para registrar |
 | --- | --- |
 | Avance observado | `[SIMULADO PARA PRUEBA] En el escenario ficticio se completaron 4 de 5 actividades previstas para 2025-Q4. El hito ficticio del 15 de diciembre se marca cumplido solo para probar el corte.` |
-| Medición KPI | `4` |
+| Medición KPI · resultado calculado 4 ÷ 5 × 100 | `80` |
 | Denominador medido | `5` |
 | Resultado del hito | `Cumplido con evidencia` |
 | Evidencia del hito | `[SIMULADO PARA PRUEBA] Acta ficticia QA-H1 del 15-12-2025; documento no emitido por un cliente.` |
@@ -28,7 +28,7 @@
 | Campo | Texto o valor listo para registrar |
 | --- | --- |
 | Avance observado | `[SIMULADO PARA PRUEBA] En el escenario ficticio se completaron 3 de 5 actividades previstas para 2025-Q4. El hito ficticio del 20 de diciembre queda pendiente en esta primera revisión.` |
-| Medición KPI | `3` |
+| Medición KPI · resultado calculado 3 ÷ 5 × 100 | `60` |
 | Denominador medido | `5` |
 | Resultado del hito | `Pendiente` |
 | Evidencia del hito | Dejar vacío mientras el hito figure pendiente. |
@@ -40,4 +40,4 @@
 | Objetivo de la corrección | `[SIMULADO PARA PRUEBA] Dejar trazable la diferencia entre la primera y la segunda revisión del corte.` |
 | Fuente o descripción de evidencia | `[SIMULADO PARA PRUEBA] Ficha QA-H2 ficticia; sin archivo ni medición de cliente.` |
 
-**Después de guardar:** el cálculo 80 % o 60 % es una clasificación de QA derivada de los números ficticios. La elección de cerrar, reabrir y confirmar de nuevo corresponde solo a dirección y se probará en otra etapa. No se genera ni descarga PDF en esta fase.
+**Después de guardar:** `80` y `60` son cálculos de QA hechos a partir de los numeradores ficticios `4` y `3` y el denominador `5`; la app solo clasifica esos valores finales con la regla KPI vigente. El cálculo y la procedencia deben quedar expresos en el texto de avance o desviaciones. La elección de cerrar, reabrir y confirmar de nuevo corresponde solo a dirección y se probará en otra etapa. No se genera ni descarga PDF en esta fase. Si ya se guardó `4` o `3` como medición, avisar antes del cierre para corregir con una revisión nominal y motivo.

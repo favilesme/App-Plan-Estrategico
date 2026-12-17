@@ -152,8 +152,9 @@ export async function FollowupPage({ searchParams }: { searchParams: Query }) {
             <input type="hidden" name="plan_id" value={plan.id}/><input type="hidden" name="quarter_key" value={selected}/>
             <input type="hidden" name="expected_revision" value={current?.revision ?? 0}/>
             <label className="text-sm sm:col-span-2">Avance observado<textarea name="progress_note" defaultValue={current?.progress_note ?? ""} minLength={10} maxLength={2000} rows={2} required className={input}/></label>
-            <label className="text-sm">Medición KPI (dato reportado)<input name="measurement" inputMode="decimal" defaultValue={current?.measurement ?? ""} className={input}/></label>
+            <label className="text-sm">Valor final medido del KPI (resultado calculado si aplica fórmula)<input name="measurement" inputMode="decimal" defaultValue={current?.measurement ?? ""} className={input}/></label>
             <label className="text-sm">Denominador medido, si aplica<input name="measured_denominator" inputMode="decimal" defaultValue={current?.measured_denominator ?? ""} className={input}/></label>
+            {spec && (spec.requires_denominator || /[/÷]/.test(spec.formula)) && <p className="text-xs text-[#5A626F] sm:col-span-2">Regla aprobada: {spec.formula}. Calcula el resultado final antes de ingresarlo; registra numerador, denominador y procedimiento en el avance o la evidencia. Esta pantalla no calcula la fórmula automáticamente.</p>}
             {due.map((m, index) => { const prior = jsonArray<MilestoneCheck>(current?.milestone_checks_json ?? "[]").find((c) => c.date === m.date && c.name === m.name);
               return <div key={`${m.date}:${m.name}`} className="rounded-lg bg-[#FAF8F4] p-3 sm:col-span-2"><p className="text-sm font-semibold">Hito {m.date}: {m.name}</p>
                 <label className="text-sm">Resultado<select name={`milestone_result_${index}`} defaultValue={prior?.result ?? "pending"} className={input}>

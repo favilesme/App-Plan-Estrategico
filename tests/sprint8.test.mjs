@@ -28,6 +28,14 @@ test("sin medición, aprobación, criterio o denominador no inventa estado", () 
   assert.equal(classifyKpi(ratio, "80", "100"), "en_objetivo");
 });
 
+test("la clasificación usa el resultado final de una fórmula, no el numerador", () => {
+  const ratio = { ...base, formula: "A / B * 100", denominator: "actividades previstas",
+    requires_denominator: 1, target: "80", tolerance: "60" };
+  assert.equal(classifyKpi(ratio, "80", "5"), "en_objetivo");
+  assert.equal(classifyKpi(ratio, "60", "5"), "atencion");
+  assert.equal(classifyKpi(ratio, "4", "5"), "desviacion");
+});
+
 test("la ejecución se evalúa por hitos, fecha y evidencia, independiente del KPI", () => {
   const plan = { end_date: "2027-12-31", milestones_json: JSON.stringify([{ date: "2027-03-31", name: "Piloto" }]) };
   assert.equal(executionState(plan, "2027-03-31", [], false), "pendiente");
