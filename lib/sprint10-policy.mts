@@ -156,6 +156,27 @@ export async function planningBaselineIntegrity(baseline: SourceRow): Promise<bo
   return await sha256(snapshotJson) === string(baseline.snapshot_sha256);
 }
 
+// A stored snapshot can be technically intact without being a decision by
+// direction (for example, an isolated QA fixture). Keep that distinction at
+// the report eligibility boundary.
+export function planningBaselineApprovalRecorded(baseline: SourceRow, audit: SourceRow | null): boolean {
+  if (!audit || string(audit.event_type) !== "sprint10.planning_baseline.approved" ||
+    string(audit.subject_type) !== "planning_baseline" ||
+    string(audit.subject_id) !== string(baseline.id) ||
+    string(audit.organization_id) !== string(baseline.organization_id) ||
+    string(audit.cycle_id) !== string(baseline.cycle_id) ||
+    !string(baseline.approved_by_user_id) ||
+    string(audit.actor_user_id) !== string(baseline.approved_by_user_id)) return false;
+  try {
+    const payload: unknown = JSON.parse(string(audit.payload_json));
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+    const data = payload as SourceRow;
+    return number(data.version) === number(baseline.version) &&
+      string(data.snapshotSha256) === string(baseline.snapshot_sha256) &&
+      string(data.priorId) === string(baseline.prior_id);
+  } catch { return false; }
+}
+
 // Validate the exact closed revision requested for a historical cut. Reopening
 // does not rewrite an earlier closed event, and later followups are irrelevant.
 export async function closedPeriodIntegrity(event: SourceRow, baseline: SourceRow): Promise<boolean> {

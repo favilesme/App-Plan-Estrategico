@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { getD1 } from "@/db";
 import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
 import { executiveReportContext } from "@/lib/sprint9";
-import { canonicalJson, planningApprovalIssues, planningBaselineIntegrity, planningManifest,
+import { canonicalJson, planningApprovalIssues, planningBaselineApprovalRecorded, planningBaselineIntegrity, planningManifest,
   planningSnapshotRows, quarterIssues, sha256, type PlanningBaselineRecord } from "@/lib/sprint10-policy.mts";
 import { loadSprint10Sources } from "@/lib/sprint10-sources";
 
@@ -29,9 +29,12 @@ export default async function ExportacionesPage({ searchParams }: {
   const baselines = (await getD1().prepare("SELECT id, version, snapshot_sha256, approved_by_user_id, created_at FROM planning_baselines WHERE cycle_id = ? AND organization_id = ? ORDER BY version DESC LIMIT 20")
     .bind(context.cycle.id, context.organization.id).all<{ id: string; version: number; snapshot_sha256: string;
       approved_by_user_id: string; created_at: string }>()).results ?? [];
-  const latestBaseline = baselines[0] ? await getD1().prepare("SELECT id, organization_id, cycle_id, version, snapshot_json, snapshot_sha256, manifest_json FROM planning_baselines WHERE id = ? AND cycle_id = ? AND organization_id = ?")
+  const latestBaseline = baselines[0] ? await getD1().prepare("SELECT id, organization_id, cycle_id, version, prior_id, approved_by_user_id, snapshot_json, snapshot_sha256, manifest_json FROM planning_baselines WHERE id = ? AND cycle_id = ? AND organization_id = ?")
     .bind(baselines[0].id, context.cycle.id, context.organization.id).first<PlanningBaselineRecord>() : null;
   const baselineIntegrity = latestBaseline ? await planningBaselineIntegrity(latestBaseline) : false;
+  const baselineAudit = latestBaseline ? await getD1().prepare("SELECT organization_id, cycle_id, actor_user_id, event_type, subject_type, subject_id, payload_json FROM audit_events WHERE organization_id = ? AND cycle_id = ? AND event_type = 'sprint10.planning_baseline.approved' AND subject_id = ? ORDER BY created_at DESC LIMIT 1")
+    .bind(context.organization.id, context.cycle.id, latestBaseline.id).first<Record<string, unknown>>() : null;
+  const baselineNominalApproval = Boolean(latestBaseline && planningBaselineApprovalRecorded(latestBaseline, baselineAudit));
   if (baselines.length && !baselineIntegrity)
     issues.push("[FALTA] La línea base guardada no supera la verificación de snapshot, huella y manifiesto.");
   const currentBaseline = baselineIntegrity && baselines[0]?.snapshot_sha256 === fingerprint ? baselines[0] : null;
@@ -79,12 +82,13 @@ export default async function ExportacionesPage({ searchParams }: {
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Datos de Planificación</h2>
       <p className="mt-2 text-sm">{issues.length ? `${issues.length} condición(es) por resolver antes de solicitar la aprobación de dirección.` :
-        currentBaseline ? "La planificación coincide con una línea base aprobada. La emisión y descarga del informe siguen pendientes de prueba en Sites." :
+        currentBaseline ? baselineNominalApproval ? "La planificación coincide con una línea base aprobada nominalmente. La emisión y descarga del informe siguen pendientes de prueba en Sites." :
+          "La planificación coincide con una captura técnica sin evento de aprobación nominal. No es elegible para el informe aprobado." :
         "Cobertura mínima registrada. Dirección puede aprobar una línea base; la emisión y descarga siguen pendientes de prueba en Sites."}</p>
       {issues.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">{issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>}
       {params.error && !periodError && <p role="alert" className="mt-4 rounded-lg bg-[#FBF0EA] p-3 text-sm text-[#7E3527]">{errorText}</p>}
       {params.approved && baselines.some((item) => String(item.version) === params.approved) && <p role="status" className="mt-4 rounded-lg bg-[#E9F4EC] p-3 text-sm">Línea base v{params.approved} registrada. Su aprobación no genera todavía un PDF.</p>}
-      {currentBaseline && <p className="mt-4 text-sm font-semibold">Línea base vigente aprobada: v{currentBaseline.version}. Snapshot, huella y manifiesto verificados; la planificación actual coincide con esa versión.</p>}
+      {currentBaseline && <p className="mt-4 text-sm font-semibold">{baselineNominalApproval ? "Línea base vigente aprobada" : "Captura técnica sin aprobación nominal"}: v{currentBaseline.version}. Snapshot, huella y manifiesto verificados; la planificación actual coincide con esa versión.</p>}
       {!currentBaseline && baselines.length > 0 && <p className="mt-4 text-sm">Existe una línea base anterior v{baselines[0].version}; la planificación vigente cambió y necesita una nueva revisión de dirección.</p>}
       {!issues.length && !currentBaseline && mayApprove && <form action={approvePlanningBaseline} className="mt-5 space-y-3 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="expected_fingerprint" value={fingerprint} />
@@ -123,7 +127,7 @@ export default async function ExportacionesPage({ searchParams }: {
         <input type="hidden" name="quarter_key" value={quarter} /><input type="hidden" name="expected_period_revision" value={currentPeriod?.revision ?? 0} />
         <label htmlFor="close-quarter-reason" className="block text-sm font-semibold">Confirmación de dirección y fundamento del cierre</label>
         <textarea id="close-quarter-reason" name="rationale" required minLength={20} maxLength={2000} rows={3} defaultValue={synthetic ? "[SIMULADO PARA PRUEBA] " : ""} className="w-full rounded-lg border border-[#8A9099] bg-white p-3 text-sm" />
-        <p className="text-xs text-[#5A626F]">Se fijan la línea base v{currentBaseline.version} y las revisiones actuales de seguimiento. La descarga no se habilita con esta acción.</p>
+        <p className="text-xs text-[#5A626F]">Se fijan la {baselineNominalApproval ? "línea base aprobada" : "captura técnica de QA"} v{currentBaseline.version} y las revisiones actuales de seguimiento. La descarga no se habilita con esta acción.</p>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Confirmar cierre del trimestre</button>
       </form>}
       {periodEvents.length > 0 && <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Historial de decisiones del período ({periodEvents.length})</summary>

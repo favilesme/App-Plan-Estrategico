@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLANNING_MODULES, REQUIRED_PLANNING_SOURCES, canonicalJson, planningIssues, planningManifest,
-  planningApprovalIssues, planningBaselineIntegrity, closedPeriodIntegrity, planningSnapshotRows,
+  planningApprovalIssues, planningBaselineApprovalRecorded, planningBaselineIntegrity, closedPeriodIntegrity, planningSnapshotRows,
   quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
 import { BUDGET_PERIODS } from "../lib/sprint7-policy.mts";
 import { sprint7ReviewSubject, sprint7ReviewTokens } from "../lib/sprint7-review-policy.mts";
@@ -83,6 +83,21 @@ test("una línea base exige snapshot canónico, huella, manifiesto y ciclo coher
   const trackingJson = canonicalJson(withTracking);
   assert.equal(await planningBaselineIntegrity({ ...baseline, snapshot_json: trackingJson,
     snapshot_sha256: await sha256(trackingJson) }), false);
+});
+
+test("una captura íntegra no equivale a aprobación nominal de dirección", async () => {
+  const baseline = { id: "lb-1", organization_id: "org", cycle_id: "cycle", version: 1,
+    prior_id: null, approved_by_user_id: "director-1", snapshot_sha256: "a".repeat(64) };
+  const audit = { organization_id: "org", cycle_id: "cycle", actor_user_id: "director-1",
+    event_type: "sprint10.planning_baseline.approved", subject_type: "planning_baseline",
+    subject_id: "lb-1", payload_json: JSON.stringify({ version: 1,
+      snapshotSha256: "a".repeat(64), priorId: null }) };
+  assert.equal(planningBaselineApprovalRecorded(baseline, audit), true);
+  assert.equal(planningBaselineApprovalRecorded(baseline, null), false);
+  assert.equal(planningBaselineApprovalRecorded(baseline, { ...audit, actor_user_id: "other" }), false);
+  assert.equal(planningBaselineApprovalRecorded(baseline, { ...audit, subject_id: "other" }), false);
+  assert.equal(planningBaselineApprovalRecorded(baseline, { ...audit, payload_json: JSON.stringify({ version: 1,
+    snapshotSha256: "b".repeat(64), priorId: null }) }), false);
 });
 
 test("un corte histórico conserva su línea base y revisiones exactas tras una reapertura", async () => {
