@@ -1,6 +1,6 @@
 # Sprint 10 · Guion de cierre y reapertura histórica en QA
 
-**Estado:** preparado, no ejecutado. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
+**Estado al 17 de diciembre de 2026, 17:04 UTC:** primer cierre ejecutado y comprobado en D1; ensayo de bloqueo, reapertura y segundo cierre pendientes. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
 
 ## Puerta previa a dirección
 
@@ -19,6 +19,8 @@ Dirección inicia sesión en el Site histórico, abre **Exportaciones → 2025-Q
 > [SIMULADO PARA PRUEBA] Confirmo el cierre técnico de 2025-Q4 para probar el bloqueo y el historial. Fijo Plan 1 v3 con valor final KPI 80 e hito ficticio cumplido y Plan 2 v3 con valor final KPI 60 e hito ficticio pendiente. Reconozco que la captura de planificación es una fixture técnica sin aprobación humana y que este acto no acredita resultados reales ni habilita informes PDF aprobados.
 
 Codex comprueba evento `closed` revisión 1, actor de dirección, ID/huella de la captura, IDs exactos de ambas revisiones, huella del snapshot y auditoría. Con el período cerrado, un líder intenta abrir su plan y verifica que no puede guardar una corrección; no se crea revisión nueva. La lectura de un cierre no da acceso a archivos R2 ni a descarga PDF.
+
+**Resultado del primer cierre:** evento `f18f4293-f256-4c8f-bc27-ff9f40cd6203`, auditoría `dbf69a0a-a426-4e27-b027-3a43fb486162`, Plan 1 v3 `a13b0382-1cf2-4bbb-b20f-719a2e80132b`, Plan 2 v3 `d56ac132-34f2-43d4-8d40-20f6961f178a`, snapshot SHA-256 `9391da16b449e0ecf0ccbffdb73f3178e55448e7b35895f6439206b298bdc6c5`. Falta el intento de guardado desde una sesión de líder.
 
 ## 2. Reapertura motivada
 
