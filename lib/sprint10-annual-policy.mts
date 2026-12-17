@@ -33,6 +33,60 @@ export type AnnualCutSelection = {
 
 export type AnnualCutCheck = { issues: string[]; selection: AnnualCutSelection | null };
 
+// This value is stored verbatim with an issued annual document. In particular,
+// the approved review and its observations are frozen by content as well as ID.
+export function annualSourceSnapshot(organizationId: string, cycleId: string,
+  selection: AnnualCutSelection): SourceRow {
+  return {
+    organizationId, cycleId, periodStart: selection.periodStart, periodEnd: selection.periodEnd,
+    quarters: selection.quarters.map(({ quarterKey, event, baseline }) => ({
+      quarterKey, eventId: event.id, eventRevision: event.revision,
+      eventSha256: event.snapshot_sha256, baselineId: baseline.id,
+      baselineVersion: baseline.version, baselineSha256: baseline.snapshot_sha256,
+    })),
+    approvedReview: selection.approvedReview,
+    observations: [...selection.observations].sort((a, b) => string(a.id).localeCompare(string(b.id))),
+  };
+}
+
+export function annualSourceManifest(selection: AnnualCutSelection): SourceRow[] {
+  return [
+    ...selection.quarters.flatMap(({ quarterKey, event, baseline }) => [
+      { table: "followup_period_events", id: event.id, version: event.revision,
+        sha256: event.snapshot_sha256, period: quarterKey },
+      { table: "planning_baselines", id: baseline.id, version: baseline.version,
+        sha256: baseline.snapshot_sha256, period: quarterKey },
+    ]),
+    ...(selection.approvedReview ? [{ table: "annual_reviews", id: selection.approvedReview.id,
+      version: selection.approvedReview.revision, status: "approved" }] : []),
+    ...selection.observations.map((item) => ({ table: "annual_review_observations", id: item.id,
+      reviewId: item.review_id })),
+  ];
+}
+
+export function annualCutAuditRecorded(document: SourceRow, audit: SourceRow | null): boolean {
+  if (!audit || string(audit.event_type) !== "sprint10.annual_cut.issued" ||
+    string(audit.subject_type) !== "annual_cut_document" ||
+    string(audit.subject_id) !== string(document.id) ||
+    string(audit.organization_id) !== string(document.organization_id) ||
+    string(audit.cycle_id) !== string(document.cycle_id) ||
+    string(audit.actor_user_id) !== string(document.created_by_user_id)) return false;
+  try {
+    const payload = JSON.parse(string(audit.payload_json)) as SourceRow;
+    const source = JSON.parse(string(document.source_snapshot_json)) as SourceRow;
+    const quarters = source.quarters as SourceRow[];
+    return string(payload.periodStart) === string(document.period_start) &&
+      string(payload.periodEnd) === string(document.period_end) &&
+      number(payload.revision) === number(document.revision) &&
+      string(payload.priorId) === string(document.prior_id) &&
+      string(payload.sourceSha256) === string(document.source_sha256) &&
+      string(payload.pdfSha256) === string(document.pdf_sha256) &&
+      Array.isArray(quarters) &&
+      canonicalJson(payload.quarterEventIds) === canonicalJson(quarters.map((item) => item.eventId)) &&
+      string(payload.reviewId) === string((source.approvedReview as SourceRow | null)?.id);
+  } catch { return false; }
+}
+
 // A twelve-month annual cut must consist of four complete, consecutive
 // calendar quarters. An annual review that starts inside a quarter is still
 // valid in Sprint 8, but cannot be represented as four complete quarter cuts.

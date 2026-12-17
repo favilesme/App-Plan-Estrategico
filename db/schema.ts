@@ -712,3 +712,34 @@ export const exportDocuments = sqliteTable("export_documents", {
     table.reportType, table.sourceId),
   index("idx_export_document_cycle").on(table.organizationId, table.cycleId, table.createdAt),
 ]);
+
+// An issued annual cut is both the immutable source selection and its archived
+// PDF. Four quarter/baseline pairs are fixed in sourceSnapshotJson; the row is
+// created only after the R2 bytes have been read back and checked.
+export const annualCutDocuments = sqliteTable("annual_cut_documents", {
+  id: text("id").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+  cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
+  periodStart: text("period_start").notNull(),
+  periodEnd: text("period_end").notNull(),
+  revision: integer("revision").notNull(),
+  priorId: text("prior_id"),
+  sourceSnapshotJson: text("source_snapshot_json").notNull(),
+  sourceManifestJson: text("source_manifest_json").notNull(),
+  sourceSha256: text("source_sha256").notNull(),
+  renderVersion: text("render_version").notNull(),
+  r2Key: text("r2_key").notNull(),
+  pdfSha256: text("pdf_sha256").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  rationale: text("rationale").notNull(),
+  createdByMemberId: text("created_by_member_id").notNull().references(() => members.id),
+  createdByUserId: text("created_by_user_id").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, (table) => [
+  uniqueIndex("ux_annual_cut_revision").on(table.organizationId, table.cycleId,
+    table.periodStart, table.revision),
+  uniqueIndex("ux_annual_cut_source").on(table.organizationId, table.cycleId,
+    table.periodStart, table.sourceSha256),
+  index("idx_annual_cut_cycle_period").on(table.organizationId, table.cycleId,
+    table.periodStart),
+]);

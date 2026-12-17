@@ -1,6 +1,6 @@
 # Sprint 10 · Regla candidata del corte anual
 
-**Estado:** diseño y validación local; no está conectado a la UI ni genera un PDF anual. Se aplica exclusivamente a datos `[SIMULADO PARA PRUEBA]` hasta completar el ensayo alojado. La decisión de Francisco ya no exige un propietario independiente; la cuenta `favilesme@gmail.com` es la propietaria de los Sites QA. El Site comercial sigue en v38.
+**Estado actualizado:** diseño, implementación y validación local del archivo anual; ensayo alojado y elegibilidad real en QA todavía `[FALTA]`. Los párrafos históricos de abajo describen el estado anterior a esta implementación. Se aplica exclusivamente a datos `[SIMULADO PARA PRUEBA]` hasta completar el ensayo alojado. La decisión de Francisco ya no exige un propietario independiente; la cuenta `favilesme@gmail.com` es la propietaria de los Sites QA. El Site comercial sigue en v38.
 
 ## Alcance y elegibilidad
 
@@ -17,3 +17,9 @@
 El ensamblador `annualReportContents` ya prepara **localmente** las cuatro secciones trimestrales, la línea base exacta de cada una, valores finales, reglas KPI congeladas, manifestación de fuentes y una revisión anual aprobada solo si supera la puerta anterior. Una prueba renderizó un PDF anual multipágina y extrajo los cuatro trimestres; todas sus páginas llevan `[SIMULADO PARA PRUEBA]`. Este ensamblador se añadió **después** del despliegue QA v21: no existe todavía evento anual inmutable, interfaz ni descarga alojada para él.
 
 **[FALTA]** evento anual inmutable y su migración, render PDF anual, permisos y archivo D1/R2, prueba real alojada con cuatro trimestres elegibles, accesibilidad del PDF y cotejo de fuentes. El Site QA histórico solo tiene cierre `2025-Q4` y captura técnica sin aprobación nominal; por ello no satisface esta elegibilidad. Esta regla candidata no altera una aprobación ya registrada ni habilita una descarga.
+
+## Actualización de implementación · 17 de diciembre de 2026
+
+`0019_tranquil_magus.sql` añade `annual_cut_documents` con revisión, `prior_id`, fuentes canónicas, manifiesto, huellas de fuente y PDF, clave R2, actor y fecha. Los disparadores exigen dirección activa, cuatro cierres vigentes en el momento de emisión, sus líneas base exactas, revisión anual aprobada vigente cuando se cita, secuencia de versiones e inmutabilidad. Un disparador adicional impide agregar observaciones a una revisión anual que ya no sea el último borrador. `lib/sprint10-annual-data.ts` selecciona fuentes actuales para emisión o IDs exactos para descarga histórica; las rutas `/api/sprint10/annual` y `/api/sprint10/annual/:id` exigen dirección, flag QA y verifican D1, auditoría, fuente y bytes R2. La vista de exportaciones presenta elegibilidad anual y archivos cuando el flag QA está activo.
+
+Pruebas locales: 25 pruebas Sprint 10, migraciones `0000`–`0019` con inserción válida, denegación de mutación y rechazo de fuente reabierta, TypeScript y build Vinext de cinco fases. La UI y rutas aún no se han ensayado alojadas; el Site QA histórico sigue sin cuatro trimestres y sin línea base nominal. **[FALTA]** emitir, descargar y cotejar un corte anual en Sites con cuatro cierres elegibles; probar permisos desde distintas sesiones, historia tras reapertura, fidelidad y accesibilidad del PDF. Ningún resultado local equivale a ese criterio de salida.

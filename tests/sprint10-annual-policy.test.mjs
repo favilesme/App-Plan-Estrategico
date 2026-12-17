@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PDFDocument } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { annualQuarterKeys, annualReviewApprovalRecorded,
+import { annualCutAuditRecorded, annualSourceManifest, annualSourceSnapshot,
+  annualQuarterKeys, annualReviewApprovalRecorded,
   selectAnnualCutSources } from "../lib/sprint10-annual-policy.mts";
 import { annualReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
 import { canonicalJson, planningManifest, sha256 } from "../lib/sprint10-policy.mts";
@@ -103,6 +104,29 @@ test("una reapertura vigente bloquea el anual sin borrar el cierre previo", asyn
   assert.equal(result.selection, null);
   assert.match(result.issues.join(" "), /2025-Q3/);
   assert.equal(input.periodEvents[2].status, "closed");
+});
+
+test("el manifiesto y la auditoría anual fijan las cuatro versiones exactas", async () => {
+  const { selection } = await selectAnnualCutSources(await fixture());
+  assert.ok(selection);
+  const source = annualSourceSnapshot(org, cycleId, selection);
+  const manifest = annualSourceManifest(selection);
+  assert.equal(source.quarters.length, 4);
+  assert.equal(manifest.filter((item) => item.table === "planning_baselines").length, 4);
+  const document = { id: "annual-archive", organization_id: org, cycle_id: cycleId,
+    period_start: selection.periodStart, period_end: selection.periodEnd, revision: 1,
+    prior_id: null, source_snapshot_json: canonicalJson(source),
+    source_sha256: await sha256(canonicalJson(source)), pdf_sha256: "f".repeat(64),
+    created_by_user_id: "director-qa" };
+  const audit = { event_type: "sprint10.annual_cut.issued", subject_type: "annual_cut_document",
+    subject_id: document.id, organization_id: org, cycle_id: cycleId,
+    actor_user_id: "director-qa", payload_json: JSON.stringify({
+      periodStart: selection.periodStart, periodEnd: selection.periodEnd, revision: 1,
+      priorId: null, sourceSha256: document.source_sha256, pdfSha256: document.pdf_sha256,
+      quarterEventIds: selection.quarters.map((item) => item.event.id), reviewId: null }) };
+  assert.equal(annualCutAuditRecorded(document, audit), true);
+  assert.equal(annualCutAuditRecorded(document, { ...audit, payload_json:
+    audit.payload_json.replace("close-2025-Q4", "close-unrelated") }), false);
 });
 
 test("incluye solo revisión anual aprobada, auditada y ligada a esos cierres", async () => {

@@ -1,6 +1,7 @@
 """Exercise the actual migration and append-only report constraints with SQLite."""
 
 import sqlite3
+import json
 from pathlib import Path
 
 
@@ -60,4 +61,41 @@ rejected("DELETE FROM annual_reviews WHERE id = 'annual'")
 rejected("UPDATE annual_review_observations SET observation = 'editado' WHERE id = 'observation'")
 rejected("DELETE FROM annual_review_observations WHERE id = 'observation'")
 assert db.execute("SELECT summary FROM annual_reviews WHERE id = 'annual'").fetchone()[0] == ""
-print("migrations 0000-0018: nominal gate, R2 prefix, render versions, unique source, role and immutable exports/annual reviews passed")
+quarters = []
+for index in range(1, 5):
+    key = f"2025-Q{index}"
+    event_id = f"close-{index}"
+    db.execute("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
+      quarter_key, revision, status, planning_baseline_id, source_followups_json,
+      snapshot_json, snapshot_sha256, rationale, decided_by_member_id, decided_by_user_id)
+      VALUES (?, 'org', 'cycle', ?, 1, 'closed', 'lb', '[\"f\"]', '{\"x\":1}', ?,
+      '[SIMULADO PARA PRUEBA] Cierre nominal de ensayo', 'm', 'director')""",
+      (event_id, key, str(index) * 64))
+    quarters.append({"quarterKey": key, "eventId": event_id, "eventRevision": 1,
+      "eventSha256": str(index) * 64, "baselineId": "lb", "baselineVersion": 1,
+      "baselineSha256": "a" * 64})
+snapshot = json.dumps({"organizationId": "org", "cycleId": "cycle", "periodStart":
+  "2025-01-01", "periodEnd": "2025-12-31", "quarters": quarters,
+  "approvedReview": None, "observations": []}, separators=(",", ":"))
+annual_insert = """INSERT INTO annual_cut_documents (id, organization_id, cycle_id,
+  period_start, period_end, revision, prior_id, source_snapshot_json,
+  source_manifest_json, source_sha256, render_version, r2_key, pdf_sha256,
+  byte_size, rationale, created_by_member_id, created_by_user_id)
+  VALUES (?, 'org', 'cycle', '2025-01-01', '2025-12-31', ?, ?, ?, '[]', ?,
+  'sprint10-pdf-v2', ?, ?, 400, '[SIMULADO PARA PRUEBA] Emisión anual de ensayo',
+  'm', 'director')"""
+annual_args = ('annual-pdf', 1, None, snapshot, 'e' * 64,
+  'reports/org/cycle/annual/2025-01-01/annual-pdf.pdf', 'f' * 64)
+db.execute(annual_insert, annual_args)
+rejected("UPDATE annual_cut_documents SET byte_size = 401 WHERE id = 'annual-pdf'")
+rejected("DELETE FROM annual_cut_documents WHERE id = 'annual-pdf'")
+rejected(annual_insert, ('dup', 2, 'annual-pdf', snapshot, 'e' * 64,
+  'reports/org/cycle/annual/2025-01-01/dup.pdf', 'f' * 64))
+db.execute("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
+  quarter_key, revision, prior_id, status, rationale, decided_by_member_id,
+  decided_by_user_id) VALUES ('reopen-4', 'org', 'cycle', '2025-Q4', 2, 'close-4',
+  'reopened', '[SIMULADO PARA PRUEBA] Reapertura de ensayo', 'm', 'director')""")
+rejected(annual_insert, ('stale', 2, 'annual-pdf', snapshot, 'g' * 64,
+  'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64))
+assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 1
+print("migrations 0000-0019: nominal gates, render versions, immutable exports and annual source-currentness passed")
