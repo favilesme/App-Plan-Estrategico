@@ -6,9 +6,9 @@
 
 Codex debe comprobar en D1, UI y auditoría, antes del primer cierre:
 
-- Plan 1 de Líder B, `2025-Q4`, revisión **v2**, medición final **80**, denominador **5**, hito cumplido con evidencia ficticia y motivo que corrige el numerador `4` registrado en v1.
-- Plan 2 de Líder A, `2025-Q4`, revisión **v2**, medición final **60**, denominador **5**, hito pendiente, evidencia ficticia y motivo que corrige el numerador `3` registrado en v1. La fila accidental de `2025-Q1` no pertenece a este corte.
-- Dos actores nominales distintos, uno por plan; evento `sprint8.followup.corrected` para ambas v2; cero condiciones `[FALTA]` de cobertura Q4; ningún evento previo de período.
+- Plan 1 de Líder B, `2025-Q4`, revisión **v3**, medición final **80**, denominador **5**, hito cumplido con evidencia ficticia y motivo marcado que explica el numerador `4` registrado en v1.
+- Plan 2 de Líder A, `2025-Q4`, revisión **v3**, medición final **60**, denominador **5**, hito pendiente, evidencia ficticia y motivo marcado que explica el numerador `3` registrado en v1. La fila accidental de `2025-Q1` no pertenece a este corte.
+- Dos actores nominales distintos, uno por plan; evento `sprint8.followup.corrected` para ambas v3; cero condiciones `[FALTA]` de cobertura Q4; ningún evento previo de período.
 
 Si una condición falla, dirección **no cierra**. El agente no registra el acto en nombre de dirección.
 
@@ -16,7 +16,7 @@ Si una condición falla, dirección **no cierra**. El agente no registra el acto
 
 Dirección inicia sesión en el Site histórico, abre **Exportaciones → 2025-Q4**, comprueba las dos revisiones, la captura técnica y la cobertura. Puede adaptar este fundamento antes de pulsar **Confirmar cierre del trimestre**:
 
-> [SIMULADO PARA PRUEBA] Confirmo el cierre técnico de 2025-Q4 para probar el bloqueo y el historial. Fijo Plan 1 v2 con valor final KPI 80 e hito ficticio cumplido y Plan 2 v2 con valor final KPI 60 e hito ficticio pendiente. Reconozco que la captura de planificación es una fixture técnica sin aprobación humana y que este acto no acredita resultados reales ni habilita informes PDF aprobados.
+> [SIMULADO PARA PRUEBA] Confirmo el cierre técnico de 2025-Q4 para probar el bloqueo y el historial. Fijo Plan 1 v3 con valor final KPI 80 e hito ficticio cumplido y Plan 2 v3 con valor final KPI 60 e hito ficticio pendiente. Reconozco que la captura de planificación es una fixture técnica sin aprobación humana y que este acto no acredita resultados reales ni habilita informes PDF aprobados.
 
 Codex comprueba evento `closed` revisión 1, actor de dirección, ID/huella de la captura, IDs exactos de ambas revisiones, huella del snapshot y auditoría. Con el período cerrado, un líder intenta abrir su plan y verifica que no puede guardar una corrección; no se crea revisión nueva. La lectura de un cierre no da acceso a archivos R2 ni a descarga PDF.
 
@@ -30,7 +30,7 @@ Codex comprueba evento `reopened` revisión 2, `prior_id` del cierre v1, actor n
 
 ## 3. Corrección posterior de Líder A
 
-Solo después de la reapertura, Líder A abre su **Plan 2 en 2025-Q4** y crea la revisión **v3**. Conserva procedencia `[SIMULADO PARA PRUEBA]` y denominador `5`.
+Solo después de la reapertura, Líder A abre su **Plan 2 en 2025-Q4** y crea la revisión **v4**. Conserva procedencia `[SIMULADO PARA PRUEBA]` y denominador `5`.
 
 | Campo | Valor de ensayo listo para copiar |
 | --- | --- |
@@ -47,12 +47,12 @@ Solo después de la reapertura, Líder A abre su **Plan 2 en 2025-Q4** y crea la
 | Fuente o descripción de evidencia | `[SIMULADO PARA PRUEBA] Ficha y acta QA-H2-v2 ficticias, sin archivo ni dato de cliente.` |
 | Motivo y conciliación | `[SIMULADO PARA PRUEBA] Tras la reapertura de dirección, corrijo el avance ficticio de 3/5 a 4/5, el valor final KPI de 60 a 80 y el hito QA-H2 de pendiente a cumplido. Conservo la revisión anterior y vinculo la nueva evidencia de ensayo.` |
 
-Codex verifica actor, `prior_id`, v3, regla KPI congelada, hito, evidencia y auditoría antes de un segundo cierre.
+Codex verifica actor, `prior_id`, v4, regla KPI congelada, hito, evidencia y auditoría antes de un segundo cierre.
 
 ## 4. Segundo cierre por dirección
 
-Dirección vuelve a **Exportaciones → 2025-Q4**, revisa que no haya `[FALTA]`, compara la revisión v3 del Plan 2 con la v2 anterior y puede adaptar este fundamento:
+Dirección vuelve a **Exportaciones → 2025-Q4**, revisa que no haya `[FALTA]`, compara la revisión v4 del Plan 2 con la v3 anterior y puede adaptar este fundamento:
 
-> [SIMULADO PARA PRUEBA] Confirmo el segundo cierre técnico de 2025-Q4 después de la reapertura. Fijo Plan 1 v2 y Plan 2 v3, con valor KPI ficticio 80 en ambos y evidencia del hito QA-H2 corregido. Conservo sin sobrescritura el cierre v1 y la reapertura v2. Esta decisión se limita al ensayo; la captura de planificación no es una aprobación empresarial y no se emite PDF.
+> [SIMULADO PARA PRUEBA] Confirmo el segundo cierre técnico de 2025-Q4 después de la reapertura. Fijo Plan 1 v3 y Plan 2 v4, con valor KPI ficticio 80 en ambos y evidencia del hito QA-H2 corregido. Conservo sin sobrescritura el cierre v1 y la reapertura v2. Esta decisión se limita al ensayo; la captura de planificación no es una aprobación empresarial y no se emite PDF.
 
 Codex comprueba evento `closed` revisión 3, `prior_id` de reapertura v2, actor y auditoría, IDs de fuentes, huella nueva si cambió el contenido, e integridad del cierre v1. Los PDF siguen pendientes de implementación y prueba histórica. La revisión anual se considera **borrador** hasta una aprobación nominal propia; no se añade aquí una decisión anual.
