@@ -37,5 +37,14 @@ rejected(insert, ('duplicate', 'a' * 64, 'a' * 64, 'b' * 64))
 rejected("UPDATE export_documents SET byte_size = 301 WHERE id = 'report'")
 rejected("DELETE FROM export_documents WHERE id = 'report'")
 rejected(insert.replace("'m', 'director')", "'m', 'intruder')"), ('wrong-actor', 'a' * 64, 'a' * 64, 'b' * 64))
-assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 1
-print("migration 0015: nominal baseline gate, unique source, role binding and immutability passed")
+db.execute("INSERT INTO planning_baselines (id, organization_id, cycle_id, version, prior_id, snapshot_json, snapshot_sha256, manifest_json, methodology_version, approved_by_member_id, approved_by_user_id, rationale) VALUES ('lb2', 'org', 'cycle', 2, 'lb', '{}', ?, '[]', 'AP-PE-2026.09-MDEP-1.1', 'm', 'director', '[SIMULADO PARA PRUEBA] Segunda captura')", ('c' * 64,))
+db.execute("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id) VALUES ('a2', 'org', 'cycle', 'director', 'director@example.invalid', 'sprint10.planning_baseline.approved', 'planning_baseline', 'lb2')")
+insert2 = """INSERT INTO export_documents (id, organization_id, cycle_id, report_type, source_id,
+ source_version, source_sha256, baseline_id, baseline_sha256, source_manifest_json,
+ render_version, r2_key, pdf_sha256, byte_size, created_by_member_id, created_by_user_id)
+ VALUES ('report2', 'org', 'cycle', 'planning', 'lb2', 2, ?, 'lb2', ?, '[]',
+ 'sprint10-pdf-v1', ?, ?, 300, 'm', 'director')"""
+rejected(insert2, ('c' * 64, 'c' * 64, 'reports/other/cycle/planning/lb2/report2.pdf', 'd' * 64))
+db.execute(insert2, ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
+assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 2
+print("migrations 0015-0016: nominal gate, R2 prefix, unique source, role and immutability passed")
