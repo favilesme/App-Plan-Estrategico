@@ -40,8 +40,8 @@ export function presentGovernanceLine(item: ReportLine): PresentedLine {
       technicalDetail: value ? `Puerta: ${key} · Estado original: ${state} · Asunto: ${value[1]} · Fuentes declaradas: ${value[3]}` : null,
     };
   }
-  const module = /^Módulo (.+) · ([^·]+)$/.exec(item.label);
-  if (module) return { label: `Estado de ${module[1].replaceAll("-", " ")} · ${stateNames[module[2]] ?? module[2]}`,
-    value: item.value, technicalDetail: `Módulo: ${module[1]} · Estado original: ${module[2]}` };
+  const moduleMatch = /^Módulo (.+) · ([^·]+)$/.exec(item.label);
+  if (moduleMatch) return { label: `Estado de ${moduleMatch[1].replaceAll("-", " ")} · ${stateNames[moduleMatch[2]] ?? moduleMatch[2]}`,
+    value: item.value, technicalDetail: `Módulo: ${moduleMatch[1]} · Estado original: ${moduleMatch[2]}` };
   return { label: item.label, value: item.value, technicalDetail: null };
 }
