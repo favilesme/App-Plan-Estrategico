@@ -156,6 +156,41 @@ export async function planningBaselineIntegrity(baseline: SourceRow): Promise<bo
   return await sha256(snapshotJson) === string(baseline.snapshot_sha256);
 }
 
+// Validate the exact closed revision requested for a historical cut. Reopening
+// does not rewrite an earlier closed event, and later followups are irrelevant.
+export async function closedPeriodIntegrity(event: SourceRow, baseline: SourceRow): Promise<boolean> {
+  if (string(event.status) !== "closed" || !await planningBaselineIntegrity(baseline) ||
+    string(event.organization_id) !== string(baseline.organization_id) ||
+    string(event.cycle_id) !== string(baseline.cycle_id) ||
+    string(event.planning_baseline_id) !== string(baseline.id) ||
+    !/^[a-f0-9]{64}$/.test(string(event.snapshot_sha256))) return false;
+  const snapshotJson = string(event.snapshot_json);
+  const sourceJson = string(event.source_followups_json);
+  if (!snapshotJson || !sourceJson) return false;
+  try {
+    const snapshot: unknown = JSON.parse(snapshotJson);
+    const sources: unknown = JSON.parse(sourceJson);
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot) || !Array.isArray(sources)) return false;
+    const data = snapshot as SourceRow;
+    if (canonicalJson(data) !== snapshotJson ||
+      string(data.quarterKey) !== string(event.quarter_key) || !quarterBounds(string(event.quarter_key)) ||
+      string(data.planningBaselineId) !== string(baseline.id) ||
+      number(data.planningBaselineVersion) !== number(baseline.version) ||
+      string(data.planningBaselineSha256) !== string(baseline.snapshot_sha256) ||
+      !Array.isArray(data.followups) || data.followups.length === 0) return false;
+    const followups = data.followups as unknown[];
+    if (followups.some((item) => !item || typeof item !== "object" || Array.isArray(item) ||
+      !string((item as SourceRow).id) || !string((item as SourceRow).plan_id) ||
+      string((item as SourceRow).cycle_id) !== string(event.cycle_id) ||
+      string((item as SourceRow).quarter_key) !== string(event.quarter_key))) return false;
+    const ids = followups.map((item) => string((item as SourceRow).id)).sort();
+    const planIds = followups.map((item) => string((item as SourceRow).plan_id));
+    if (new Set(ids).size !== ids.length || new Set(planIds).size !== planIds.length ||
+      canonicalJson(ids) !== sourceJson) return false;
+  } catch { return false; }
+  return await sha256(snapshotJson) === string(event.snapshot_sha256);
+}
+
 export function quarterIssues(quarterKey: string, cycle: SourceRow, rows: SourceRows): string[] {
   const issues: string[] = [];
   const bounds = quarterBounds(quarterKey);

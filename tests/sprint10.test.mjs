@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PLANNING_MODULES, REQUIRED_PLANNING_SOURCES, canonicalJson, planningIssues, planningManifest,
-  planningApprovalIssues, planningBaselineIntegrity, planningSnapshotRows, quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
+  planningApprovalIssues, planningBaselineIntegrity, closedPeriodIntegrity, planningSnapshotRows,
+  quarterIssues, sha256 } from "../lib/sprint10-policy.mts";
 import { BUDGET_PERIODS } from "../lib/sprint7-policy.mts";
 import { sprint7ReviewSubject, sprint7ReviewTokens } from "../lib/sprint7-review-policy.mts";
 import { reviewSourceIds } from "../lib/sprint6-review-policy.mts";
@@ -82,6 +83,36 @@ test("una línea base exige snapshot canónico, huella, manifiesto y ciclo coher
   const trackingJson = canonicalJson(withTracking);
   assert.equal(await planningBaselineIntegrity({ ...baseline, snapshot_json: trackingJson,
     snapshot_sha256: await sha256(trackingJson) }), false);
+});
+
+test("un corte histórico conserva su línea base y revisiones exactas tras una reapertura", async () => {
+  const snapshot_json = canonicalJson(planningSnapshotRows(planningRows()));
+  const baseline = { id: "baseline", organization_id: "org", cycle_id: "cycle", version: 1,
+    snapshot_json, snapshot_sha256: await sha256(snapshot_json),
+    manifest_json: canonicalJson(planningManifest(JSON.parse(snapshot_json))) };
+  const followup = { id: "followup-1", plan_id: "plan-1", cycle_id: "cycle",
+    quarter_key: "2027-Q1", revision: 1, measurement: "4" };
+  const cutJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
+    planningBaselineVersion: baseline.version, planningBaselineSha256: baseline.snapshot_sha256,
+    followups: [followup] });
+  const event = { id: "close-1", organization_id: "org", cycle_id: "cycle", quarter_key: "2027-Q1",
+    status: "closed", revision: 1, planning_baseline_id: baseline.id, snapshot_json: cutJson,
+    snapshot_sha256: await sha256(cutJson), source_followups_json: '["followup-1"]' };
+  assert.equal(await closedPeriodIntegrity(event, baseline), true);
+  assert.equal(await closedPeriodIntegrity({ ...event, snapshot_sha256: "0".repeat(64) }, baseline), false);
+  assert.equal(await closedPeriodIntegrity({ ...event, source_followups_json: "[]" }, baseline), false);
+  assert.equal(await closedPeriodIntegrity({ ...event, status: "reopened" }, baseline), false);
+  assert.equal(await closedPeriodIntegrity({ ...event, planning_baseline_id: "other" }, baseline), false);
+  assert.equal(await closedPeriodIntegrity(event, { ...baseline, snapshot_sha256: "0".repeat(64) }), false);
+  const laterFollowup = { ...followup, id: "followup-2", revision: 2, measurement: "5" };
+  assert.equal(await closedPeriodIntegrity(event, baseline), true, "una revisión posterior no cambia el corte anterior");
+  const laterJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
+    planningBaselineVersion: baseline.version, planningBaselineSha256: baseline.snapshot_sha256,
+    followups: [laterFollowup] });
+  const later = { ...event, id: "close-3", revision: 3, snapshot_json: laterJson,
+    snapshot_sha256: await sha256(laterJson), source_followups_json: '["followup-2"]' };
+  assert.equal(await closedPeriodIntegrity(later, baseline), true);
+  assert.notEqual(later.snapshot_sha256, event.snapshot_sha256);
 });
 
 test("la línea base exige la puerta final y la participación ligadas a las versiones exactas", async () => {
