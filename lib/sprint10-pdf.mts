@@ -2,11 +2,12 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { classifyKpi, quarterBounds } from "./sprint8-policy.mts";
 import { canonicalJson, type SourceRow, type SourceRows } from "./sprint10-policy.mts";
+import type { AnnualCutSelection } from "./sprint10-annual-policy.mts";
 
 export type ReportLine = { kind: "title" | "subtitle" | "section" | "record" | "text" | "note";
   text: string };
 export type ReportContents = { title: string; sourceId: string; sourceHash: string;
-  kind: "planning" | "followup"; lines: ReportLine[]; expectedSources: string[];
+  kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
 const marker = "[SIMULADO PARA PRUEBA]";
@@ -30,6 +31,7 @@ const label: Record<string, string> = {
   kpi_specs: "Definiciones KPI", budget_entries: "Presupuesto previsto",
   area_scorecards: "Cuadros de mando por área", module_progress: "Estados de módulos",
   approvals: "Aprobaciones y decisiones registradas", quarterly_followups: "Seguimiento",
+  annual_reviews: "Revisión anual aprobada", annual_review_observations: "Observaciones de la revisión anual",
 };
 const planningOrder = ["organizations", "strategy_cycles", "project_profiles", "philosophy_answers",
   "philosophy_statements", "value_behaviors", "diagnostic_inputs", "evidence_files", "foda_sets",
@@ -135,6 +137,50 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
     expectedSources: followups.map((row) => `quarterly_followups:${row.id}`) };
 }
 
+// The caller must first run selectAnnualCutSources and issue an immutable
+// annual event. This assembler alone does not authorize or archive a PDF.
+export function annualReportContents(selection: AnnualCutSelection,
+  sourceId: string, sourceHash: string): ReportContents {
+  const lines: ReportLine[] = [
+    { kind: "title", text: "Informe de Corte de Seguimiento · anual" },
+    { kind: "subtitle", text: `${selection.periodStart} a ${selection.periodEnd} · cuatro trimestres cerrados` },
+    { kind: "note", text: "Cada trimestre conserva su propia línea base, versiones de seguimiento y regla KPI. El valor final fue registrado por el líder; la fórmula textual no se ejecuta automáticamente. No se atribuye gasto ejecutado." },
+    { kind: "section", text: "Control del corte anual" },
+    { kind: "text", text: `Fuente anual: ${sourceId} · SHA-256 ${sourceHash}` },
+  ];
+  const expectedSources: string[] = [];
+  for (const { quarterKey, event, baseline } of selection.quarters) {
+    const snapshot = JSON.parse(text(event.snapshot_json)) as SourceRow;
+    const followups = snapshot.followups as SourceRow[];
+    lines.push({ kind: "section", text: `${quarterKey} · cierre v${event.revision}` });
+    lines.push({ kind: "text", text: `Evento ${event.id} · SHA-256 ${event.snapshot_sha256} · fecha ${event.created_at} UTC · decisión de dirección: ${event.rationale}` });
+    lines.push({ kind: "text", text: `Planificación exacta LB-${baseline.version} · ${baseline.id} · SHA-256 ${baseline.snapshot_sha256}` });
+    addRows(lines, "quarterly_followups", followups);
+    for (const row of followups) {
+      const rule = JSON.parse(text(row.kpi_rule_json)) as Parameters<typeof classifyKpi>[0];
+      lines.push({ kind: "text", text: `KPI ${row.kpi_id} v${row.kpi_version} · seguimiento ${row.id} v${row.revision}: valor final registrado ${row.measurement}; denominador ${fieldValue(row.measured_denominator)}; fórmula congelada «${rule.formula}»; clasificación ${classifyKpi(rule, text(row.measurement), text(row.measured_denominator))}.` });
+      expectedSources.push(`quarterly_followups:${row.id}`);
+    }
+    expectedSources.push(`followup_period_events:${event.id}`, `planning_baselines:${baseline.id}`);
+  }
+  lines.push({ kind: "section", text: "Revisión anual de dirección" });
+  if (selection.approvedReview) {
+    lines.push({ kind: "note", text: "Se incluye la revisión vigente aprobada y auditada, vinculada exactamente a los seguimientos de los cuatro cierres. Las observaciones conservan autoría propia." });
+    addRows(lines, "annual_reviews", [selection.approvedReview]);
+    addRows(lines, "annual_review_observations", selection.observations);
+    expectedSources.push(`annual_reviews:${selection.approvedReview.id}`,
+      ...selection.observations.map((row) => `annual_review_observations:${row.id}`));
+  } else lines.push({ kind: "note", text: "No se incluye una revisión anual vigente aprobada vinculada a estos cuatro cierres." });
+  lines.push({ kind: "section", text: "Manifiesto de fuentes del corte anual" });
+  for (const source of expectedSources) lines.push({ kind: "text", text: source });
+  const simulated = selection.quarters.some(({ event, baseline }) =>
+    text(event.snapshot_json).includes(marker) || text(event.rationale).includes(marker) ||
+    text(baseline.snapshot_json).includes(marker)) ||
+    text(selection.approvedReview?.summary).includes(marker);
+  return { kind: "annual", title: "Informe de Corte de Seguimiento · anual",
+    sourceId, sourceHash, lines, expectedSources, simulated };
+}
+
 function assertSupportedGlyphs(lines: ReportLine[], fontBytes: Uint8Array) {
   const font = fontkit.create(fontBytes) as { hasGlyphForCodePoint: (code: number) => boolean };
   for (const line of lines) for (const char of line.text) {
@@ -202,7 +248,7 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   pages.forEach((item, index) => {
     item.drawLine({ start: { x: margin, y: 40 }, end: { x: pageWidth - margin, y: 40 },
       color: rgb(0.75, 0.76, 0.78), thickness: 0.5 });
-    item.drawText(`${contents.simulated ? `${marker} · ` : ""}Anima Praxis · ${contents.kind === "planning" ? "Planificación" : "Seguimiento"} · ${index + 1}/${pages.length}`, {
+    item.drawText(`${contents.simulated ? `${marker} · ` : ""}Anima Praxis · ${contents.kind === "planning" ? "Planificación" : contents.kind === "annual" ? "Seguimiento anual" : "Seguimiento"} · ${index + 1}/${pages.length}`, {
       x: margin, y: 26, size: 8, font, color: rgb(0.35, 0.39, 0.45) });
   });
   const bytes = await pdf.save({ useObjectStreams: false });

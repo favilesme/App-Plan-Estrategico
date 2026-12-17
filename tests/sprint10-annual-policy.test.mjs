@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { PDFDocument } from "pdf-lib";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { annualQuarterKeys, annualReviewApprovalRecorded,
   selectAnnualCutSources } from "../lib/sprint10-annual-policy.mts";
+import { annualReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
 import { canonicalJson, planningManifest, sha256 } from "../lib/sprint10-policy.mts";
 
 const org = "org-qa", cycleId = "cycle-qa";
@@ -47,7 +51,8 @@ async function fixture() {
     const event = { id: `close-${quarterKey}`, organization_id: org, cycle_id: cycleId,
       quarter_key: quarterKey, revision: 1, status: "closed", planning_baseline_id: baseline.id,
       snapshot_json: eventSnapshot, snapshot_sha256: await sha256(eventSnapshot),
-      source_followups_json: canonicalJson([followup.id]), decided_by_user_id: "director-qa" };
+      source_followups_json: canonicalJson([followup.id]), decided_by_user_id: "director-qa",
+      rationale: "[SIMULADO PARA PRUEBA] Cierre de dirección", created_at: "2026-12-17 18:00:00" };
     periodEvents.push(event);
     audits.push({ subject_id: event.id, subject_type: "followup_period",
       event_type: "sprint10.followup_period.closed", organization_id: org,
@@ -75,6 +80,14 @@ test("selecciona solo cierres vigentes con línea base y auditoría nominal", as
   assert.deepEqual(result.selection?.quarters.map((item) => item.event.id),
     input.periodEvents.map((item) => item.id));
   assert.equal(result.selection?.approvedReview, null);
+  const report = annualReportContents(result.selection, "annual-source-qa", "a".repeat(64));
+  const content = report.lines.map((line) => line.text).join("\n");
+  assert.match(content, /2025-Q1[\s\S]*2025-Q4/);
+  assert.match(content, /LB-1/);
+  assert.match(content, /fórmula congelada «A \/ B \* 100»/);
+  assert.match(content, /No se incluye una revisión anual vigente aprobada/);
+  assert.doesNotMatch(content, /annual_reviews:annual-approved/);
+  assert.equal(report.simulated, true);
   assert.equal((await selectAnnualCutSources({ ...input,
     periodEvents: input.periodEvents.filter((item) => item.quarter_key !== "2025-Q2")
   })).selection, null);
@@ -112,6 +125,10 @@ test("incluye solo revisión anual aprobada, auditada y ligada a esos cierres", 
   assert.deepEqual(result.issues, []);
   assert.equal(result.selection?.approvedReview?.id, review.id);
   assert.deepEqual(result.selection?.observations, observations);
+  const report = annualReportContents(result.selection, "annual-source-qa", "b".repeat(64));
+  assert.match(report.lines.map((line) => line.text).join("\n"), /annual_reviews:annual-approved/);
+  assert.deepEqual(report.expectedSources.filter((item) => item.startsWith("followup_period_events:")),
+    input.periodEvents.map((event) => `followup_period_events:${event.id}`));
   const stale = await selectAnnualCutSources({ ...complete, annualReviews: [{ ...review,
     source_followups_json: JSON.stringify(ids.slice(0, 3)) }] });
   assert.equal(stale.selection, null);
@@ -120,4 +137,21 @@ test("incluye solo revisión anual aprobada, auditada y ligada a esos cierres", 
     annualReviews: [review, { ...review, id: "annual-reopened", revision: 3,
       status: "draft", prior_id: review.id }] });
   assert.equal(draftLatest.selection?.approvedReview, null);
+});
+
+test("el PDF anual local muestra cuatro cierres y la marca sintética en cada página", async () => {
+  const input = await fixture();
+  const { selection, issues } = await selectAnnualCutSources(input);
+  assert.deepEqual(issues, []);
+  const report = annualReportContents(selection, "annual-source-qa", "c".repeat(64));
+  const font = readFileSync(new URL("../assets/fonts/DejaVuSans.ttf", import.meta.url));
+  const bytes = await renderReportPdf(report, font, "2026-12-17 18:00:00");
+  assert.ok((await PDFDocument.load(bytes)).getPageCount() >= 2);
+  const parsed = await getDocument({ data: new Uint8Array(bytes), useSystemFonts: false,
+    disableFontFace: true }).promise;
+  const pages = await Promise.all(Array.from({ length: parsed.numPages }, async (_value, index) =>
+    (await (await parsed.getPage(index + 1)).getTextContent()).items.map((item) => item.str).join(" ")));
+  assert.ok(pages.every((page) => page.includes("[SIMULADO PARA PRUEBA]")));
+  for (const key of ["2025-Q1", "2025-Q2", "2025-Q3", "2025-Q4"])
+    assert.match(pages.join(" "), new RegExp(key));
 });
