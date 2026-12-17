@@ -10,7 +10,7 @@
 | Referencia comercial `10_SPRINT_6_SITE_SOURCE` | `main` limpio, HEAD `28f81a91a36c90667b6b597e041037b54f46fb26`, árbol `20529f9133bb1eaa4f4216fb0503c956c0441b3c`. No se modificó. |
 | GitHub `favilesme/App-Plan-Estrategico` | Conector GitHub: repositorio **público**, acceso de escritura del propietario, rama principal `main`. La CLI `gh` no conectó con `api.github.com`; el SHA remoto se comprobará al publicar esta acta. |
 | Site comercial | Proyecto `appgprj_6abc6d91fa28819199f0ffb91eaa5a00`, v38 `appgprj_6abc6d91fa28819199f0ffb91eaa5a00~appgver_67c343be01408191b4078dcab69d698d`, fuente `28f81a91a36c90667b6b597e041037b54f46fb26`, despliegue `appgdep_6b075b9504d48191bcae821711ba3de0` **succeeded**. Acceso `custom`, revisión 8; sin cambios de Sprint 10. D1 comercial `DB` no tiene tablas de línea base ni eventos de cierre. |
-| Site QA | Proyecto `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v10 `appgprj_6b0de6e68e708191a2781e4bb16177b6~appgver_3375892570cc8191a19ae09d9d7048d3`, fuente `bbfa9cc551b3d6a6f550000ea661a5496bda7d90`, despliegue `appgdep_6b1fee96f1808191aa17d5b46ee3c8bc` **succeeded**, configuración de entorno revisión 3. Acceso `custom`: propietario `favilesme@gmail.com` y visitantes nominales `faviles@animapraxis.org`, `mainesmo1946@gmail.com`, `helenitaarevalo235@gmail.com`; revisión de acceso 1. D1 QA `DB` conserva las tablas de línea base y evento de cierre. |
+| Site QA | Proyecto `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v10 `appgprj_6b0de6e68e708191a2781e4bb16177b6~appgver_3375892570cc8191a19ae09d9d7048d3`, fuente `bbfa9cc551b3d6a6f550000ea661a5496bda7d90`, despliegue `appgdep_6b1fee96f1808191aa17d5b46ee3c8bc` **succeeded**, configuración de entorno revisión 3. Acceso `custom`: propietario `favilesme@gmail.com` y visitantes nominales `faviles@animapraxis.org`, `[CORREO RESERVADO · LÍDER A]`, `[CORREO RESERVADO · LÍDER B]`; revisión de acceso 1. D1 QA `DB` conserva las tablas de línea base y evento de cierre. |
 
 ## Ensayo MDEP alojado
 
@@ -46,8 +46,8 @@ En la versión QA v10, el árbol de accesibilidad presentó controles de afinida
 
 | Participante nominal | Voto | Auditoría `mdep.voted` | Énfasis del fundamento |
 | --- | --- | --- | --- |
-| `mainesmo1946@gmail.com` | `9c392858-350d-4597-a3b5-d3cb9ac151a6` · 20:05:00 UTC | `cdeacac7-b950-47c4-a4ba-90bc6c56111f` | F1/S2, consolidación de actas, procedimiento DO y coste real aún no probado. |
-| `helenitaarevalo235@gmail.com` | `19458e11-2b07-43bc-824d-1da06c8373cb` · 20:06:01 UTC | `1a2505ea-c553-4735-be1a-48b7df7962ef` | Seguimiento documentado; S3 ficticia no demuestra demanda ni disposición a pagar. |
+| `[CORREO RESERVADO · LÍDER A]` | `9c392858-350d-4597-a3b5-d3cb9ac151a6` · 20:05:00 UTC | `cdeacac7-b950-47c4-a4ba-90bc6c56111f` | F1/S2, consolidación de actas, procedimiento DO y coste real aún no probado. |
+| `[CORREO RESERVADO · LÍDER B]` | `19458e11-2b07-43bc-824d-1da06c8373cb` · 20:06:01 UTC | `1a2505ea-c553-4735-be1a-48b7df7962ef` | Seguimiento documentado; S3 ficticia no demuestra demanda ni disposición a pagar. |
 | Dirección `favilesme@gmail.com` | `f7e45f9b-631b-46b1-9014-4e6cc755ab5d` · 20:06:48 UTC | `f2bcf177-2918-4707-b20c-c1925b7f3c60` | Calculó 81,8/62,5/74,1 y acotó la elegibilidad a S2–S4 sintéticos. |
 
 La UI alojada muestra **«3 participaciones · mínimo 3, incluido el máximo director. Quórum alcanzado.»** y los tres fundamentos separados. D1 y auditoría acreditan la autoría de las tres cuentas; los textos corresponden a opciones sugeridas previamente y su registro nominal no demuestra por sí solo independencia de juicio. La tabla `approvals` todavía **no** contiene `gate_key=porter.mdep`. La revisión del consultor `faviles@animapraxis.org` es ahora la puerta siguiente; debe decidir si aprueba la coherencia metodológica **solo para este escenario sintético** o solicita cambios. Si solicita cambios y se edita la evaluación, los votos de la revisión 31 dejan de ser vigentes. Una aprobación metodológica tampoco selecciona la estrategia: dirección debe registrar después su elección final con fundamento.
@@ -85,8 +85,8 @@ D1 confirma cuatro perspectivas distintas, `assessment_id` de la MDEP aprobada, 
 
 | Participante | Voto | Auditoría | Fecha UTC |
 | --- | --- | --- | --- |
-| Mainesmo `mainesmo1946@gmail.com` | `8c5035c8-4b03-4695-8854-fe612a64f5e2` | `629a23f4-06e0-44de-b3f2-9b3ead84e108` | `2026-12-14 20:28:13` |
-| Helenita `helenitaarevalo235@gmail.com` | `0a69be0e-8d59-4847-ac44-e86bc43de5d6` | `f375e351-b68c-4193-8258-c2d841bf643e` | `2026-12-14 20:28:35` |
+| Mainesmo `[CORREO RESERVADO · LÍDER A]` | `8c5035c8-4b03-4695-8854-fe612a64f5e2` | `629a23f4-06e0-44de-b3f2-9b3ead84e108` | `2026-12-14 20:28:13` |
+| Helenita `[CORREO RESERVADO · LÍDER B]` | `0a69be0e-8d59-4847-ac44-e86bc43de5d6` | `f375e351-b68c-4193-8258-c2d841bf643e` | `2026-12-14 20:28:35` |
 | Dirección `favilesme@gmail.com` | `f9dc3d05-1858-4622-813b-0b2dd3240d91` | `e413c469-bbb9-46f7-af87-4d6f15e83cc0` | `2026-12-14 20:29:06` |
 
 La UI alojada muestra **«Participación vigente: 3/3 · director incluido · quórum alcanzado»** y los tres fundamentos separados. Estos textos siguen las sugerencias de QA proporcionadas por el agente y fueron registrados desde las sesiones nominales; la autoría técnica queda demostrada, pero el registro por sí solo no demuestra una evaluación independiente. Los cuatro objetivos conservan `status=draft`, `version=1`; no hay revisión del consultor para `sprint6.objectives.review`, decisión final de dirección `sprint6.objectives.final` ni línea base. La siguiente intervención es la revisión metodológica de `faviles@animapraxis.org` sobre estas versiones, con aprobación favorable o solicitud de cambios según su juicio. No se adelantará esa decisión desde otra cuenta.
@@ -122,8 +122,8 @@ El defecto de ausencia de salida negativa de dirección está descrito en [DEFEC
 
 | Participante nominal | Voto `approvals.id` | Auditoría | Fecha UTC |
 | --- | --- | --- | --- |
-| Mainesmo `mainesmo1946@gmail.com` | `49081496-741e-45e5-a599-3ea5eb47e5d6` | `7c6c86c0-36ca-4564-8ff7-08ecac31e484` | `2026-12-14 21:25:31` |
-| Helenita `helenitaarevalo235@gmail.com` | `03ca1323-bce6-4185-84f0-0c1dee70c70c` | `118eb22b-a8c8-40c3-9911-94db5c448895` | `2026-12-14 21:25:55` |
+| Mainesmo `[CORREO RESERVADO · LÍDER A]` | `49081496-741e-45e5-a599-3ea5eb47e5d6` | `7c6c86c0-36ca-4564-8ff7-08ecac31e484` | `2026-12-14 21:25:31` |
+| Helenita `[CORREO RESERVADO · LÍDER B]` | `03ca1323-bce6-4185-84f0-0c1dee70c70c` | `118eb22b-a8c8-40c3-9911-94db5c448895` | `2026-12-14 21:25:55` |
 | Dirección `favilesme@gmail.com` | `3726f6a5-622e-4c70-bbdb-1d0e573b6db9` | `8474045e-5b71-4e1c-b8cf-b303b42f67f6` | `2026-12-14 21:26:21` |
 
 La UI alojada muestra **«Participación vigente: 3/3 · director incluido · quórum alcanzado»** y los tres fundamentos separados. Los textos fueron sugeridos para QA y registrados desde las sesiones nominales; la autoría técnica queda verificada, sin que esto pruebe juicio independiente. Las cuatro iniciativas conservan `status=draft`, `version=1`. D1 no tiene revisión `sprint6.initiatives.review` ni decisión final `sprint6.initiatives.final`; `planning_baselines` y `execution_plans` permanecen vacías. La pantalla de dirección mantiene deshabilitada **«Aprobar iniciativas y cerrar esta etapa»** hasta la revisión favorable del consultor. El siguiente acto corresponde a `faviles@animapraxis.org`: revisar las versiones y sus vínculos; aprobar metodológicamente o solicitar cambios con fundamento desde su sesión nominal. El quórum no aprueba las iniciativas ni la línea base.
@@ -192,8 +192,8 @@ Como mejora preventiva, la fuente principal y el espejo QA agrupan la mutación 
 
 | Participante nominal | Aprobación | Hora UTC | Auditoría `sprint7.demo.voted` |
 | --- | --- | --- | --- |
-| `mainesmo1946@gmail.com` | `e03f2c66-e3c6-43a9-9b61-98bbc3ddfb7c` | 2026-12-17 15:13:18 | `9de9716d-5a47-4ce8-ae30-57be6f8d70df` |
-| `helenitaarevalo235@gmail.com` | `0a557006-56eb-46fd-92a1-69a994dea1d3` | 2026-12-17 15:13:45 | `5edb5fb1-b896-410a-81ae-fa987cead770` |
+| `[CORREO RESERVADO · LÍDER A]` | `e03f2c66-e3c6-43a9-9b61-98bbc3ddfb7c` | 2026-12-17 15:13:18 | `9de9716d-5a47-4ce8-ae30-57be6f8d70df` |
+| `[CORREO RESERVADO · LÍDER B]` | `0a557006-56eb-46fd-92a1-69a994dea1d3` | 2026-12-17 15:13:45 | `5edb5fb1-b896-410a-81ae-fa987cead770` |
 | Dirección `favilesme@gmail.com` | `a67b9a2e-9037-4728-b7d6-b5dde3c512a6` | 2026-12-17 15:14:11 | `b58a9e57-2f02-47ae-84b5-93df0c6fab33` |
 
 La UI alojada muestra **«Participación vigente: 3/3 · director incluido · quórum alcanzado»** y los tres fundamentos. D1 conserva cuatro planes, cuatro fichas KPI, tres CMI de área y 56 importes previstos; `planning_baselines` continúa vacío. La lectura del conector recorta el campo largo `source_ids_json`, por lo que no se afirma haber reconstruido íntegramente su lista de versiones desde esa respuesta. Los tres registros muestran el mismo `subject_id` y la interfaz los considera vigentes para el conjunto actual.

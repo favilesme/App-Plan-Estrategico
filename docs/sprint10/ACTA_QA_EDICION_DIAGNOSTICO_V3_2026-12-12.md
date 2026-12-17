@@ -14,7 +14,7 @@ La corrección se limitó a la clave del formulario. No cambió esquema D1, regl
 
 La fuente QA corregida quedó en commit `3bde01e84df7ee9026e4eb3e05e92bf7bacc8a6d`, árbol `3799a88a0d74fa8e56f9400387b539f721e725e7`. Sites guardó la versión **v3** `appgprj_6b0de6e68e708191a2781e4bb16177b6~appgver_d89a18739a988191b3afd5355c428725`, con archivo SHA-256 `9331904085cb4552569d94a36908bf14995bfcfc39458ca494f5c52f0e8f35bd` (7 505 920 bytes, 210 archivos). El despliegue QA `appgdep_6b1e0c6ee8a081918e761c456fba088d` figura **succeeded** desde `2026-12-13T03:09:39Z` (12 de diciembre, 22:09 en Guayaquil), en `https://anima-praxis-qa-decisiones-20261130.favilesme.chatgpt.site`.
 
-Se reconsultaron Sites tras el despliegue: QA v3, acceso `custom` revisión 1, con `favilesme@gmail.com` propietario y tres visitantes existentes (`faviles@animapraxis.org`, `mainesmo1946@gmail.com`, `helenitaarevalo235@gmail.com`). El Site comercial `appgprj_6abc6d91fa28819199f0ffb91eaa5a00` permanece en **v38**, acceso `custom` revisión 8. No se amplió acceso ni se publicó Sprint 10 en comercial.
+Se reconsultaron Sites tras el despliegue: QA v3, acceso `custom` revisión 1, con `favilesme@gmail.com` propietario y tres visitantes existentes (`faviles@animapraxis.org`, `[CORREO RESERVADO · LÍDER A]`, `[CORREO RESERVADO · LÍDER B]`). El Site comercial `appgprj_6abc6d91fa28819199f0ffb91eaa5a00` permanece en **v38**, acceso `custom` revisión 8. No se amplió acceso ni se publicó Sprint 10 en comercial.
 
 ## Prueba alojada en la UI QA v3
 

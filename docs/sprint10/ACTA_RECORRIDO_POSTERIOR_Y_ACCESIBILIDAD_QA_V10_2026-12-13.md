@@ -9,7 +9,7 @@
 | Fuente principal | `09_SPRINT_6_APP_PLAN_ESTRATEGICO`, rama `codex/sprint10-qa-entrega`; antes de estos ajustes: commit `bf968c1e9278dcfd9baf418180d2244de501ac11`, árbol `3ae61efb5cf7414bb2e85f1b4d08bcdaa722dda4`. |
 | Fuente QA | `16_SPRINT_10_QA_DECISIONES`, commit `bbfa9cc551b3d6a6f550000ea661a5496bda7d90`, árbol `a4f6aa96b183fba21a242d19fb5028a1fa4303a1`, limpio tras sincronización. |
 | Site QA | Proyecto `appgprj_6b0de6e68e708191a2781e4bb16177b6`, versión **v10** `appgprj_6b0de6e68e708191a2781e4bb16177b6~appgver_3375892570cc8191a19ae09d9d7048d3`; despliegue `appgdep_6b1f5ca96c548191b6c65776531a2db1`, estado `succeeded` a las `2026-12-14T03:04:13.872433+00:00`. Archivo fuente: SHA-256 `ef61dc0e55f396413936cae8688901b268ca730f175247cb71b85324e5644e3a`, 210 archivos, 7 516 160 bytes. URL: https://anima-praxis-qa-decisiones-20261130.favilesme.chatgpt.site. |
-| Acceso QA | `custom`, revisión 1, propietario `favilesme@gmail.com`; visitantes nominales `faviles@animapraxis.org`, `helenitaarevalo235@gmail.com`, `mainesmo1946@gmail.com`. Sin ampliación en este ensayo. |
+| Acceso QA | `custom`, revisión 1, propietario `favilesme@gmail.com`; visitantes nominales `faviles@animapraxis.org`, `[CORREO RESERVADO · LÍDER B]`, `[CORREO RESERVADO · LÍDER A]`. Sin ampliación en este ensayo. |
 | Site comercial | Proyecto `appgprj_6abc6d91fa28819199f0ffb91eaa5a00`, versión **v38**, acceso `custom`, revisión 8. Sin publicación Sprint 10. |
 
 ## Recorrido alojado posterior a FODA

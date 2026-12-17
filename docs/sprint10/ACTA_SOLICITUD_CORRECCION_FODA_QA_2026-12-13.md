@@ -4,9 +4,9 @@
 
 ## Solicitud y autoría
 
-`foda_change_requests.id=b243e5e3-76e6-4b8b-a3fe-af55e920c4f8`, set `b451b5f1-cbe3-4a68-bf6e-1e348743b90d`, versión **1**, factor D1 `3c038719-9aac-4da8-8257-845a433d8f8e`, miembro `6865fcf0-a148-44e2-abb0-756c0b7f37c0`. `members` vincula ese ID a `helenitaarevalo235@gmail.com`, rol líder activo. La solicitud se creó `2026-12-14 02:03:28 UTC` (`2026-12-13 21:03:28` en America/Guayaquil). Los campos `reason` y `proposed_change` coinciden exactamente con los dos textos `[SIMULADO PARA PRUEBA]` facilitados para el ensayo; describen la falta de una tabla consolidada, sin atribuirla a un cliente real.
+`foda_change_requests.id=b243e5e3-76e6-4b8b-a3fe-af55e920c4f8`, set `b451b5f1-cbe3-4a68-bf6e-1e348743b90d`, versión **1**, factor D1 `3c038719-9aac-4da8-8257-845a433d8f8e`, miembro `6865fcf0-a148-44e2-abb0-756c0b7f37c0`. `members` vincula ese ID a `[CORREO RESERVADO · LÍDER B]`, rol líder activo. La solicitud se creó `2026-12-14 02:03:28 UTC` (`2026-12-13 21:03:28` en America/Guayaquil). Los campos `reason` y `proposed_change` coinciden exactamente con los dos textos `[SIMULADO PARA PRUEBA]` facilitados para el ensayo; describen la falta de una tabla consolidada, sin atribuirla a un cliente real.
 
-El evento `audit_events.id=b44f7a3d-1b58-4528-82bc-12f476370eb3`, `foda.correction_requested`, está atribuido a `helenitaarevalo235@gmail.com`; su `subject_id` es D1 y el payload contiene el mismo request ID, set v1, factor v1, razón y propuesta. Tras recargar el Site QA, “Solicitudes de corrección” mostró **“D1 · lista v1 · por revisar por dirección”**, el nombre de Helenita y ambos textos.
+El evento `audit_events.id=b44f7a3d-1b58-4528-82bc-12f476370eb3`, `foda.correction_requested`, está atribuido a `[CORREO RESERVADO · LÍDER B]`; su `subject_id` es D1 y el payload contiene el mismo request ID, set v1, factor v1, razón y propuesta. Tras recargar el Site QA, “Solicitudes de corrección” mostró **“D1 · lista v1 · por revisar por dirección”**, el nombre de Helenita y ambos textos.
 
 ## Inmutabilidad comprobada en este paso
 

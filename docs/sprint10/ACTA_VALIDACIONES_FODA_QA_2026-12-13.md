@@ -13,8 +13,8 @@ La consulta de `foda_validations` encontró **cuatro filas** sobre la misma vers
 | Participante nominal | Rol en `members` | Validación vigente / evento de auditoría | Fundamento registrado |
 | --- | --- | --- | --- |
 | `favilesme@gmail.com` | Propietario, líder y dirección | `7145456b-2a36-479a-9b53-ed4fbf95c461` / `63cd510e-45c8-434e-970c-a1224b0f40a2` | `[SIMULADO PARA PRUEBA] Se aprueba para simulación.` |
-| `helenitaarevalo235@gmail.com` | Líder | `cad91f8d-a759-4010-a95b-f4508614236b` / `661cce14-39f3-4897-91fd-fd699e2e9ed2` | `[SIMULADO PARA PRUEBA] Valido para simulacion.` |
-| `mainesmo1946@gmail.com` | Líder | `ed54037b-3178-49ce-8cd9-2cb60a55e27a` / `2c2fd4d6-95c0-4416-81a5-67f3c9494537` | `[SIMULADO PARA PRUEBA] Validado para simulación.` |
+| `[CORREO RESERVADO · LÍDER B]` | Líder | `cad91f8d-a759-4010-a95b-f4508614236b` / `661cce14-39f3-4897-91fd-fd699e2e9ed2` | `[SIMULADO PARA PRUEBA] Valido para simulacion.` |
+| `[CORREO RESERVADO · LÍDER A]` | Líder | `ed54037b-3178-49ce-8cd9-2cb60a55e27a` / `2c2fd4d6-95c0-4416-81a5-67f3c9494537` | `[SIMULADO PARA PRUEBA] Validado para simulación.` |
 
 La primera fila histórica de dirección es `6f299f62-3bcc-41e9-9ada-a80c0f675d47`, auditada en `00cddeb0-28d6-4288-bf38-235c16754f8b`. **No cuenta como una cuarta persona ni una cuarta participación vigente.** No se observó una solicitud de cambios ni una duda que active revisión excepcional del consultor. Las tres cuentas están activas y sus roles en `members` corresponden a las participaciones registradas.
 

@@ -4,7 +4,7 @@
 
 ## Selección humana y condición inicial
 
-Francisco confirmó que dirección y líderes eligen para revisión **misión v3** (ID `364167a4-caa1-4beb-b6d0-0965009fd7c1`) y **visión v4** (ID `df8258a0-251a-4e78-bfbe-72fbe1050762`), ambas redactadas por `helenitaarevalo235@gmail.com`. D1 confirmó esas versiones y cero aprobaciones. El consultor nominal `faviles@animapraxis.org` está activo y su identidad de acceso quedó vinculada; aún no hay un evento suyo de revisión. No volver a guardar las declaraciones elegidas para esta prueba.
+Francisco confirmó que dirección y líderes eligen para revisión **misión v3** (ID `364167a4-caa1-4beb-b6d0-0965009fd7c1`) y **visión v4** (ID `df8258a0-251a-4e78-bfbe-72fbe1050762`), ambas redactadas por `[CORREO RESERVADO · LÍDER B]`. D1 confirmó esas versiones y cero aprobaciones. El consultor nominal `faviles@animapraxis.org` está activo y su identidad de acceso quedó vinculada; aún no hay un evento suyo de revisión. No volver a guardar las declaraciones elegidas para esta prueba.
 
 ## Pasos para el consultor
 

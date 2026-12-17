@@ -10,7 +10,7 @@
 | Referencia comercial `10` | `main` limpio, SHA `28f81a91a36c90667b6b597e041037b54f46fb26`, árbol `20529f9133bb1eaa4f4216fb0503c956c0441b3c`. |
 | Site comercial | Proyecto `appgprj_6abc6d91fa28819199f0ffb91eaa5a00`, v38, acceso `custom` revisión 8, D1 `DB` con 42 tablas. Se conservan los accesos preexistentes conforme a la decisión de Francisco; no se modificó este Site. |
 | Site QA de decisiones | Proyecto `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v1, acceso `custom` revisión 1: propietario y los dos visitantes nominales autorizados, sin grupos; D1 `DB` con 44 tablas. La fuente QA `16` estaba limpia en SHA `66e7860746efad7a93b3f2f7190c61a8ee6127dc`, árbol `10ecbe391d88b0280c6a39609ce1efde1485a88b`. |
-| D1 QA antes del cambio | Una respuesta `mission_who` versión 2, escrita por `helenitaarevalo235@gmail.com`; tres miembros activos vinculados. `approvals`, `planning_baselines` y `followup_period_events` con cero filas. |
+| D1 QA antes del cambio | Una respuesta `mission_who` versión 2, escrita por `[CORREO RESERVADO · LÍDER B]`; tres miembros activos vinculados. `approvals`, `planning_baselines` y `followup_period_events` con cero filas. |
 
 ## Defecto y corrección
 

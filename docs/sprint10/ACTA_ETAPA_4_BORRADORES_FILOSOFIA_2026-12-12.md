@@ -15,12 +15,12 @@ Francisco informó que las propuestas de misión y visión ya fueron ingresadas.
 | Enunciado | Versión | Cuenta que guardó | Hora local | Contenido |
 | --- | ---: | --- | --- | --- |
 | Misión | 1 | `favilesme@gmail.com` | 14:03:38 | Propuesta de dirección |
-| Misión | 2 | `mainesmo1946@gmail.com` | 14:04:44 | Propuesta de Mainesmo |
-| Misión | 3 | `helenitaarevalo235@gmail.com` | 14:05:53 | Propuesta de Helenita; **vigente** |
+| Misión | 2 | `[CORREO RESERVADO · LÍDER A]` | 14:04:44 | Propuesta de Mainesmo |
+| Misión | 3 | `[CORREO RESERVADO · LÍDER B]` | 14:05:53 | Propuesta de Helenita; **vigente** |
 | Visión | 1 | `favilesme@gmail.com` | 14:03:51 | Propuesta de dirección |
 | Visión | 2 | `favilesme@gmail.com` | 14:04:06 | Mismo texto de dirección guardado de nuevo |
-| Visión | 3 | `mainesmo1946@gmail.com` | 14:05:30 | Propuesta de Mainesmo |
-| Visión | 4 | `helenitaarevalo235@gmail.com` | 14:06:12 | Propuesta de Helenita; **vigente** |
+| Visión | 3 | `[CORREO RESERVADO · LÍDER A]` | 14:05:30 | Propuesta de Mainesmo |
+| Visión | 4 | `[CORREO RESERVADO · LÍDER B]` | 14:06:12 | Propuesta de Helenita; **vigente** |
 
 La misión vigente tiene ID `364167a4-caa1-4beb-b6d0-0965009fd7c1`, versión **3**; la visión vigente tiene ID `df8258a0-251a-4e78-bfbe-72fbe1050762`, versión **4**. Ambas están marcadas `[SIMULADO PARA PRUEBA]` y su texto coincide con las propuestas de Helenita entregadas en el chat. Los textos anteriores se preservan en los eventos de auditoría, pero la interfaz trabaja con **una versión actual por enunciado**. `approvals` sigue con **cero filas** y `module_progress` de `organizacion` sigue `in_progress`, 79 %, «10/10 respuestas · 0/2 enunciados aprobados · valores pendientes». La cuenta consultora está activa y vinculada, pero no ha registrado aún una revisión.
 

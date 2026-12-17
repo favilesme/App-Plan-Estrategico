@@ -14,15 +14,15 @@ Francisco informó: «los nueve textos se usaron tal como aparecen en el guion y
 
 | Clave | ID de respuesta | Autor nominal vinculado | Hora local de guardado |
 | --- | --- | --- | --- |
-| `mission_what` | `ebbd2bd9-8214-4044-a83a-fef461505116` | `mainesmo1946@gmail.com` | 13:42:52 |
-| `mission_how` | `875ecab3-2ca2-4f32-b495-056c4bc813dd` | `mainesmo1946@gmail.com` | 13:43:11 |
-| `mission_for_whom` | `8ffbf931-099f-4bae-a4bd-ef379d7a3da3` | `mainesmo1946@gmail.com` | 13:43:31 |
-| `vision_aspiration` | `087d81dc-a7fe-4f2d-a0a0-ed75c8e43925` | `helenitaarevalo235@gmail.com` | 13:46:37 |
-| `vision_future` | `813e6dee-b4dc-4461-ac05-f8d51fa23fa6` | `helenitaarevalo235@gmail.com` | 13:46:55 |
-| `vision_destination` | `7618a021-5c42-4918-b642-3f6038d93ae1` | `helenitaarevalo235@gmail.com` | 13:47:13 |
-| `vision_internal` | `bc773a19-5859-4dcc-b12e-88a903b4d8e3` | `helenitaarevalo235@gmail.com` | 13:47:31 |
-| `vision_external` | `707adbed-d12a-46f0-9cd3-c5bb22163774` | `helenitaarevalo235@gmail.com` | 13:47:52 |
-| `vision_when` | `ceec6251-1b5c-450d-8797-ff6f26302e5b` | `helenitaarevalo235@gmail.com` | 13:48:10 |
+| `mission_what` | `ebbd2bd9-8214-4044-a83a-fef461505116` | `[CORREO RESERVADO · LÍDER A]` | 13:42:52 |
+| `mission_how` | `875ecab3-2ca2-4f32-b495-056c4bc813dd` | `[CORREO RESERVADO · LÍDER A]` | 13:43:11 |
+| `mission_for_whom` | `8ffbf931-099f-4bae-a4bd-ef379d7a3da3` | `[CORREO RESERVADO · LÍDER A]` | 13:43:31 |
+| `vision_aspiration` | `087d81dc-a7fe-4f2d-a0a0-ed75c8e43925` | `[CORREO RESERVADO · LÍDER B]` | 13:46:37 |
+| `vision_future` | `813e6dee-b4dc-4461-ac05-f8d51fa23fa6` | `[CORREO RESERVADO · LÍDER B]` | 13:46:55 |
+| `vision_destination` | `7618a021-5c42-4918-b642-3f6038d93ae1` | `[CORREO RESERVADO · LÍDER B]` | 13:47:13 |
+| `vision_internal` | `bc773a19-5859-4dcc-b12e-88a903b4d8e3` | `[CORREO RESERVADO · LÍDER B]` | 13:47:31 |
+| `vision_external` | `707adbed-d12a-46f0-9cd3-c5bb22163774` | `[CORREO RESERVADO · LÍDER B]` | 13:47:52 |
+| `vision_when` | `ceec6251-1b5c-450d-8797-ff6f26302e5b` | `[CORREO RESERVADO · LÍDER B]` | 13:48:10 |
 
 Las nueve filas tienen un evento `philosophy.answer_saved` correspondiente, con el mismo autor, ID de respuesta y hora de guardado; no se observó una revisión extra de ninguna de estas respuestas. `module_progress` de `organizacion` quedó `in_progress`, **79 %**, resumen «10/10 respuestas · 0/2 enunciados aprobados · valores pendientes», sin aprobador ni fecha de aprobación. `philosophy_statements` y `approvals` tienen **cero filas**. No se observó la pantalla de dirección durante los contadores intermedios 4/10 o 10/10; el estado final proviene de D1.
 

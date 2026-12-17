@@ -9,8 +9,8 @@
 | Cuenta / rol | Validación vigente | Evento `foda.list_validated` |
 | --- | --- | --- |
 | `favilesme@gmail.com` / propietario, líder y dirección | `4900bb07-9c01-4a01-b532-579820458952` | `b0befd6c-e74d-43cb-a1aa-42234d25cae9` |
-| `helenitaarevalo235@gmail.com` / líder | `1022f3ac-18e2-4e5e-9f9b-ead98b9cf5ab` | `38645d98-44c4-4c9b-be9c-8cdd454e6403` |
-| `mainesmo1946@gmail.com` / líder | `8a5640cd-f119-46fe-adb4-747043558b12` | `85907df2-b5c6-438c-ac2d-5e73c479d55a` |
+| `[CORREO RESERVADO · LÍDER B]` / líder | `1022f3ac-18e2-4e5e-9f9b-ead98b9cf5ab` | `38645d98-44c4-4c9b-be9c-8cdd454e6403` |
+| `[CORREO RESERVADO · LÍDER A]` / líder | `8a5640cd-f119-46fe-adb4-747043558b12` | `85907df2-b5c6-438c-ac2d-5e73c479d55a` |
 
 La primera escritura histórica de Mainesmo en esta revisión es `570e0444-df59-4110-9158-b713c1d25eba`, evento `26856f16-309f-4538-a80a-4525e982d235`. No constituye una cuarta persona. Cada evento consultado contiene el correo, la decisión, el fundamento, `version=2`, `revision=1` y el ID de la fila de validación correspondiente. No apareció una decisión `doubt` ni `changes_requested`, por lo que la revisión excepcional del consultor no se activó.
 

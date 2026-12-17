@@ -21,7 +21,7 @@ El perfil ya registrado en D1 describe una **línea de formación empresarial** 
 ## Ejecución nominal propuesta
 
 1. Dirección y los dos líderes acuerdan los textos o sus correcciones **fuera de la app**. Si un texto no queda acordado, se mantiene `[FALTA]` y no se guarda como respuesta acordada.
-2. `mainesmo1946@gmail.com` registra las tres preguntas restantes de **Misión**; `helenitaarevalo235@gmail.com` registra las seis de **Visión**, cada uno desde su sesión. Cada texto comienza por `[SIMULADO PARA PRUEBA]`.
+2. `[CORREO RESERVADO · LÍDER A]` registra las tres preguntas restantes de **Misión**; `[CORREO RESERVADO · LÍDER B]` registra las seis de **Visión**, cada uno desde su sesión. Cada texto comienza por `[SIMULADO PARA PRUEBA]`.
 3. Tras cada bloque, dirección revisa en la UI que el contador avance a **4/10** y luego **10/10**, que se muestre el autor correcto y que no se haya sobrescrito `mission_who` versión 2. D1 debe conservar nueve filas nuevas con sus autores y eventos `philosophy.answer_saved` correspondientes.
 4. Los enunciados de misión y visión que se habiliten al completar las preguntas serán **borradores**. Su revisión exige una cuenta nominal con rol `consultant`; no se deben marcar aprobados por el solo hecho de que el contador llegue a 10/10.
 

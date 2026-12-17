@@ -4,7 +4,7 @@
 
 ## Condición inicial verificada
 
-`mission_who` tiene el texto `[SIMULADO PARA PRUEBA]` acordado para el ensayo y **versión 2** (fila `8cebc370-4d18-4092-9486-4781a7928745`). El código v2 exige esa versión en la escritura SQL y condiciona la auditoría al éxito. Las cuentas `mainesmo1946@gmail.com` y `helenitaarevalo235@gmail.com` son líderes activos vinculados. Antes de empezar, confirmar otra vez en la UI/D1 que la versión sigue siendo 2; si cambió, registrar la versión real y adaptar el resultado esperado sin sobrescribir otra edición.
+`mission_who` tiene el texto `[SIMULADO PARA PRUEBA]` acordado para el ensayo y **versión 2** (fila `8cebc370-4d18-4092-9486-4781a7928745`). El código v2 exige esa versión en la escritura SQL y condiciona la auditoría al éxito. Las cuentas `[CORREO RESERVADO · LÍDER A]` y `[CORREO RESERVADO · LÍDER B]` son líderes activos vinculados. Antes de empezar, confirmar otra vez en la UI/D1 que la versión sigue siendo 2; si cambió, registrar la versión real y adaptar el resultado esperado sin sobrescribir otra edición.
 
 ## Pasos para las dos personas
 

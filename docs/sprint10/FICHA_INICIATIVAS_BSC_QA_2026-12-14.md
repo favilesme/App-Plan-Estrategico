@@ -17,7 +17,7 @@
 - **Acción aprobada:** FO `e867152b-51cf-47dc-84c2-74fa66d5a6ae`, v1.
 - **Iniciativa:** `[SIMULADO PARA PRUEBA] Ensayar un guion de contraste sobre el valor del seguimiento documentado con participantes ficticios.`
 - **Resultado esperado:** `[SIMULADO PARA PRUEBA] Guion, respuestas simuladas y registro de condiciones de utilidad del seguimiento; cualquier conclusión sobre clientes reales queda [FALTA].`
-- **Responsable en QA:** Helenita `helenitaarevalo235@gmail.com`.
+- **Responsable en QA:** Helenita `[CORREO RESERVADO · LÍDER B]`.
 - **Fundamento y evidencia:** `[SIMULADO PARA PRUEBA] El objetivo de cliente v1 exige contrastar el atributo antes de prometer diferenciación. La ficha MDEP S3 contiene entrevistas ficticias; no es evidencia de demanda, preferencia comercial ni disposición a pagar.`
 
 ## Procesos internos
@@ -26,7 +26,7 @@
 - **Acción aprobada:** DA `215847c8-ce56-4700-9907-3f67aa574934`, v1.
 - **Iniciativa:** `[SIMULADO PARA PRUEBA] Prototipar una tabla que consolide compromisos de actas ficticias sin alterar sus documentos de origen.`
 - **Resultado esperado:** `[SIMULADO PARA PRUEBA] Tabla de ensayo con referencia al acta, compromiso, responsable, estado y próxima revisión; la implementación operativa real queda [FALTA].`
-- **Responsable en QA:** Mainesmo `mainesmo1946@gmail.com`.
+- **Responsable en QA:** Mainesmo `[CORREO RESERVADO · LÍDER A]`.
 - **Fundamento y evidencia:** `[SIMULADO PARA PRUEBA] D1 señala actas separadas y ausencia de tabla consolidada; DA propone reunir los compromisos ya registrados. La iniciativa prueba trazabilidad de origen y no afirma que falten actas o que la tabla exista hoy.`
 
 ## Aprendizaje y crecimiento
@@ -35,7 +35,7 @@
 - **Acción aprobada:** FA `21efdba2-1f83-47cb-b42e-2b47380a759b`, v1.
 - **Iniciativa:** `[SIMULADO PARA PRUEBA] Ensayar con el equipo ficticio el registro y la revisión de compromisos usando las fichas existentes.`
 - **Resultado esperado:** `[SIMULADO PARA PRUEBA] Ejercicio de QA documentado con observaciones sobre la guía y los pasos que deban corregirse; no acredita desempeño del equipo real.`
-- **Responsable en QA:** Helenita `helenitaarevalo235@gmail.com`.
+- **Responsable en QA:** Helenita `[CORREO RESERVADO · LÍDER B]`.
 - **Fundamento y evidencia:** `[SIMULADO PARA PRUEBA] F1 y FA respaldan reutilizar fichas y actas existentes; el objetivo de aprendizaje v1 pide comprobar su uso consistente. [FALTA] tiempo de formación y evaluación de desempeño real.`
 
 **Control de estado:** guardar estas iniciativas solo crea borradores. La aprobación de objetivos no equivale a aprobación de iniciativas, plan, presupuesto, KPI o línea base. Los votos, revisión del consultor y decisión final de dirección deben referirse a las versiones efectivamente guardadas en D1.
