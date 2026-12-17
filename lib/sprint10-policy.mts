@@ -208,6 +208,28 @@ export async function closedPeriodIntegrity(event: SourceRow, baseline: SourceRo
     const planIds = followups.map((item) => string((item as SourceRow).plan_id));
     if (new Set(ids).size !== ids.length || new Set(planIds).size !== planIds.length ||
       canonicalJson(ids) !== sourceJson) return false;
+    const baselineRows = JSON.parse(string(baseline.snapshot_json)) as SourceRows;
+    const bounds = quarterBounds(string(event.quarter_key));
+    if (!bounds) return false;
+    const plans = (baselineRows.execution_plans ?? []).filter((plan) => plan.status === "approved" &&
+      (!string(plan.start_date) || string(plan.start_date) <= bounds.end) &&
+      (!string(plan.end_date) || string(plan.end_date) >= bounds.start));
+    if (!plans.length || plans.length !== followups.length) return false;
+    for (const item of followups) {
+      const row = item as SourceRow;
+      const plan = plans.find((candidate) => candidate.id === row.plan_id);
+      if (!plan || number(row.plan_version) !== number(plan.version)) return false;
+      const planned = { end_date: plan.end_date, milestones_json: plan.milestones_json };
+      if (canonicalJson(JSON.parse(string(row.plan_snapshot_json))) !== canonicalJson(planned)) return false;
+      const spec = (baselineRows.kpi_specs ?? []).find((candidate) => candidate.id === row.kpi_id &&
+        candidate.objective_id === plan.objective_id && candidate.status === "approved");
+      if (!spec || number(row.kpi_version) !== number(spec.version)) return false;
+      const rule = { status: spec.status, formula: spec.formula, denominator: spec.denominator,
+        requires_denominator: spec.requires_denominator, source: spec.source, baseline: spec.baseline,
+        target: spec.target, frequency: spec.frequency, responsible_member_id: spec.responsible_member_id,
+        direction: spec.direction, tolerance: spec.tolerance, tolerance_rationale: spec.tolerance_rationale };
+      if (canonicalJson(JSON.parse(string(row.kpi_rule_json))) !== canonicalJson(rule)) return false;
+    }
   } catch { return false; }
   return await sha256(snapshotJson) === string(event.snapshot_sha256);
 }

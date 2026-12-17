@@ -101,12 +101,28 @@ test("una captura íntegra no equivale a aprobación nominal de dirección", asy
 });
 
 test("un corte histórico conserva su línea base y revisiones exactas tras una reapertura", async () => {
-  const snapshot_json = canonicalJson(planningSnapshotRows(planningRows()));
+  const rows = planningRows();
+  const plan = { id: "plan-1", cycle_id: "cycle", objective_id: "objective-1", status: "approved",
+    version: 1, start_date: "2027-01-01", end_date: "2027-12-31",
+    milestones_json: '[{"date":"2027-03-15","name":"Hito"}]' };
+  const spec = { id: "kpi-1", cycle_id: "cycle", objective_id: "objective-1", status: "approved",
+    version: 1, formula: "A / B * 100", denominator: "actividades", requires_denominator: 1,
+    source: "Ficha", baseline: "50", target: "80", frequency: "trimestral",
+    responsible_member_id: "leader", direction: "higher", tolerance: "60",
+    tolerance_rationale: "Criterio de ensayo" };
+  rows.execution_plans = [plan]; rows.kpi_specs = [spec];
+  const snapshot_json = canonicalJson(planningSnapshotRows(rows));
   const baseline = { id: "baseline", organization_id: "org", cycle_id: "cycle", version: 1,
     snapshot_json, snapshot_sha256: await sha256(snapshot_json),
     manifest_json: canonicalJson(planningManifest(JSON.parse(snapshot_json))) };
   const followup = { id: "followup-1", plan_id: "plan-1", cycle_id: "cycle",
-    quarter_key: "2027-Q1", revision: 1, measurement: "4" };
+    quarter_key: "2027-Q1", revision: 1, measurement: "80", plan_version: 1,
+    plan_snapshot_json: JSON.stringify({ end_date: plan.end_date, milestones_json: plan.milestones_json }),
+    kpi_id: spec.id, kpi_version: 1, kpi_rule_json: JSON.stringify({ status: spec.status,
+      formula: spec.formula, denominator: spec.denominator, requires_denominator: spec.requires_denominator,
+      source: spec.source, baseline: spec.baseline, target: spec.target, frequency: spec.frequency,
+      responsible_member_id: spec.responsible_member_id, direction: spec.direction,
+      tolerance: spec.tolerance, tolerance_rationale: spec.tolerance_rationale }) };
   const cutJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
     planningBaselineVersion: baseline.version, planningBaselineSha256: baseline.snapshot_sha256,
     followups: [followup] });
@@ -119,6 +135,19 @@ test("un corte histórico conserva su línea base y revisiones exactas tras una 
   assert.equal(await closedPeriodIntegrity({ ...event, status: "reopened" }, baseline), false);
   assert.equal(await closedPeriodIntegrity({ ...event, planning_baseline_id: "other" }, baseline), false);
   assert.equal(await closedPeriodIntegrity(event, { ...baseline, snapshot_sha256: "0".repeat(64) }), false);
+  const wrongRule = { ...followup, kpi_rule_json: JSON.stringify({ ...JSON.parse(followup.kpi_rule_json), target: "90" }) };
+  const wrongCutJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
+    planningBaselineVersion: baseline.version, planningBaselineSha256: baseline.snapshot_sha256,
+    followups: [wrongRule] });
+  assert.equal(await closedPeriodIntegrity({ ...event, snapshot_json: wrongCutJson,
+    snapshot_sha256: await sha256(wrongCutJson) }, baseline), false);
+  const wrongPlan = { ...followup, plan_snapshot_json: JSON.stringify({ end_date: "2028-12-31",
+    milestones_json: plan.milestones_json }) };
+  const wrongPlanJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
+    planningBaselineVersion: baseline.version, planningBaselineSha256: baseline.snapshot_sha256,
+    followups: [wrongPlan] });
+  assert.equal(await closedPeriodIntegrity({ ...event, snapshot_json: wrongPlanJson,
+    snapshot_sha256: await sha256(wrongPlanJson) }, baseline), false);
   const laterFollowup = { ...followup, id: "followup-2", revision: 2, measurement: "5" };
   assert.equal(await closedPeriodIntegrity(event, baseline), true, "una revisión posterior no cambia el corte anterior");
   const laterJson = canonicalJson({ quarterKey: "2027-Q1", planningBaselineId: baseline.id,
