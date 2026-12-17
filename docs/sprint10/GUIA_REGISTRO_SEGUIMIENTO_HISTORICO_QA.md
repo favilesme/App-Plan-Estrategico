@@ -1,0 +1,43 @@
+# Sprint 10 · Registro nominal del seguimiento histórico QA
+
+**Ámbito:** solo [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/seguimiento?quarter=2025-Q4). La organización, los planes, los KPI, las cifras y las evidencias son `[SIMULADO PARA PRUEBA]`. La línea base de este Site es una **fixture técnica**, no una aprobación humana de planificación. No utilizar el Site QA de decisiones ni el comercial para estos textos.
+
+1. Cada líder abre el enlace desde **su propia cuenta invitada**, inicia sesión y confirma que aparece `2025-Q4`. Al entrar por primera vez, la app debe vincular la identidad nominal al miembro previamente registrado.
+2. Abrir **Registrar seguimiento** únicamente en el plan asignado que se indica abajo. Dejar **Procedencia** en `[SIMULADO PARA PRUEBA]` y **Archivo de evidencia** en «Sin archivo». Guardar una sola vez; si hay un aviso de revisión obsoleta, recargar y revisar antes de repetir.
+3. Avisar al finalizar ambos registros. Codex verificará actor, plan, revisión, evidencia, regla KPI congelada y auditoría en D1 antes de pedir a dirección el cierre. Estos valores no acreditan desempeño empresarial.
+
+## Líder B · Plan histórico QA 1
+
+| Campo | Texto o valor listo para registrar |
+| --- | --- |
+| Avance observado | `[SIMULADO PARA PRUEBA] En el escenario ficticio se completaron 4 de 5 actividades previstas para 2025-Q4. El hito ficticio del 15 de diciembre se marca cumplido solo para probar el corte.` |
+| Medición KPI | `4` |
+| Denominador medido | `5` |
+| Resultado del hito | `Cumplido con evidencia` |
+| Evidencia del hito | `[SIMULADO PARA PRUEBA] Acta ficticia QA-H1 del 15-12-2025; documento no emitido por un cliente.` |
+| Desviaciones | `[SIMULADO PARA PRUEBA] Sin desviación respecto de la meta ficticia: cálculo 4 ÷ 5 × 100 = 80 %.` |
+| Bloqueos | `[SIMULADO PARA PRUEBA] No se declaran bloqueos en este escenario de ensayo.` |
+| Cambios externos | `[SIMULADO PARA PRUEBA] No se declaran cambios externos reales.` |
+| Decisión propuesta (no aprobada) | `[SIMULADO PARA PRUEBA] Conservar el plan de ensayo para el siguiente período; propuesta sin aprobación.` |
+| Medida correctiva propuesta | `[SIMULADO PARA PRUEBA] No se propone corrección para este plan ficticio.` |
+| Objetivo de la corrección | `[SIMULADO PARA PRUEBA] Mantener la trazabilidad de la meta ficticia del 80 %.` |
+| Fuente o descripción de evidencia | `[SIMULADO PARA PRUEBA] Ficha QA-H1 y acta ficticia; no existe medición de cliente ni archivo real.` |
+
+## Líder A · Plan histórico QA 2
+
+| Campo | Texto o valor listo para registrar |
+| --- | --- |
+| Avance observado | `[SIMULADO PARA PRUEBA] En el escenario ficticio se completaron 3 de 5 actividades previstas para 2025-Q4. El hito ficticio del 20 de diciembre queda pendiente en esta primera revisión.` |
+| Medición KPI | `3` |
+| Denominador medido | `5` |
+| Resultado del hito | `Pendiente` |
+| Evidencia del hito | Dejar vacío mientras el hito figure pendiente. |
+| Desviaciones | `[SIMULADO PARA PRUEBA] Cálculo 3 ÷ 5 × 100 = 60 %, veinte puntos porcentuales bajo la meta ficticia del 80 %.` |
+| Bloqueos | `[SIMULADO PARA PRUEBA] Falta consolidar un insumo ficticio del hito QA-H2.` |
+| Cambios externos | `[SIMULADO PARA PRUEBA] No se declara un cambio de mercado real.` |
+| Decisión propuesta (no aprobada) | `[SIMULADO PARA PRUEBA] Revisar el hito QA-H2 después del cierre inicial; la propuesta no aprueba una corrección.` |
+| Medida correctiva propuesta | `[SIMULADO PARA PRUEBA] Consolidar el insumo ficticio y registrar una nueva revisión si dirección reabre el período.` |
+| Objetivo de la corrección | `[SIMULADO PARA PRUEBA] Dejar trazable la diferencia entre la primera y la segunda revisión del corte.` |
+| Fuente o descripción de evidencia | `[SIMULADO PARA PRUEBA] Ficha QA-H2 ficticia; sin archivo ni medición de cliente.` |
+
+**Después de guardar:** el cálculo 80 % o 60 % es una clasificación de QA derivada de los números ficticios. La elección de cerrar, reabrir y confirmar de nuevo corresponde solo a dirección y se probará en otra etapa. No se genera ni descarga PDF en esta fase.
