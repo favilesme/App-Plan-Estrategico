@@ -8,7 +8,7 @@ Este dictamen sustituye como **lectura de estado** las adendas cronológicas del
 
 | Elemento | Estado observado |
 | --- | --- |
-| Fuente principal y GitHub | `09_SPRINT_6_APP_PLAN_ESTRATEGICO`, rama pública `codex/sprint10-qa-entrega`, commit `4bc3b6d42258d37f7f472b61addb4519dc695e24`, árbol `7088b8866581313b70261c0d69abe70e47ce55e6`. El cambio posterior al Site v25 es solo el nombre de una variable local de presentación Sprint 9 para superar lint; debe entrar en un despliegue QA final si se declara paridad exacta. |
+| Fuente principal y GitHub | `09_SPRINT_6_APP_PLAN_ESTRATEGICO`, rama pública `codex/sprint10-qa-entrega`. Último cambio de código: commit `4bc3b6d42258d37f7f472b61addb4519dc695e24`, árbol `7088b8866581313b70261c0d69abe70e47ce55e6`; los commits posteriores de esta rama son documentales. El cambio de código posterior al Site v25 es solo el nombre de una variable local de presentación Sprint 9 para superar lint; debe entrar en un despliegue QA final si se declara paridad exacta. |
 | QA decisiones | `appgprj_6b0de6e68e708191a2781e4bb16177b6`, v25, despliegue `appgdep_6b2430d85538819183480a1fd93c2e89` **succeeded** el 17-12-2026 a las 18:58:38 UTC. Acceso `custom` rev1, tres visitantes externos. |
 | QA histórico | `appgprj_6b2405d84940819183cd61c5d0936b57`, v8, acceso `custom` rev1, tres visitantes externos. D1 aislada. |
 | QA instalación limpia | `appgprj_6b2431ebbcc4819181b971cd19d4e5e9`, v1, acceso `custom` rev1, cero visitantes externos. D1 aislada con 46 tablas y sin organización guardada. |
