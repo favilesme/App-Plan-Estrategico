@@ -107,7 +107,7 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
   const lines: ReportLine[] = [
     { kind: "title", text: "Informe de Corte de Seguimiento" },
     { kind: "subtitle", text: `${text(event.quarter_key)} · revisión ${event.revision}` },
-    { kind: "note", text: "Corte histórico fijado por dirección. La clasificación KPI compara el valor final registrado con la regla congelada; la fórmula textual no se ejecuta automáticamente." },
+    { kind: "note", text: "Corte trimestral histórico fijado por dirección. La clasificación KPI compara el valor final registrado con la regla congelada; la fórmula textual no se ejecuta automáticamente. Este documento no contiene revisión anual." },
     { kind: "section", text: "Cierre, período y vínculo de planificación" },
     { kind: "text", text: `Período: ${bounds.start} a ${bounds.end} · cierre ${event.id} · fecha ${event.created_at} UTC` },
     { kind: "text", text: `Línea base exacta: LB-${baseline.version} · ${baseline.id} · SHA-256 ${baseline.snapshot_sha256}` },

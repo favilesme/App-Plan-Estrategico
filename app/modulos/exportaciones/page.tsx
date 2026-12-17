@@ -119,7 +119,7 @@ export default async function ExportacionesPage({ searchParams }: {
     </section>
     <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
       <h2 className="font-serif text-2xl">Informe de Corte de Seguimiento</h2>
-      <p className="mt-2 text-sm">El cierre exige una línea base aprobada, confirmación de dirección y las últimas revisiones de cada plan fijadas por ID. Cada PDF del corte exige además verificar el cierre y su auditoría; la disponibilidad comercial sigue pendiente.</p>
+      <p className="mt-2 text-sm">Este ensayo de PDF corresponde solo al corte trimestral. El cierre exige una línea base aprobada, confirmación de dirección y las últimas revisiones de cada plan fijadas por ID. El corte anual con revisión de dirección aprobada aún no está implementado ni disponible para descarga.</p>
       <form method="get" className="mt-4 flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold" htmlFor="quarter">Trimestre (AAAA-Q1 a AAAA-Q4)<input id="quarter" name="quarter" pattern="[0-9]{4}-Q[1-4]" defaultValue={quarter} className="mt-1 block rounded-lg border border-[#8A9099] px-3 py-2" /></label>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Revisar cobertura</button>
@@ -152,7 +152,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {pdfQaEnabled && periodEvents.filter((item) => item.status === "closed").map((item) => <form key={item.id} method="post" action="/api/sprint10/reports" className="mt-4 rounded-xl border border-[#D7C8B7] bg-[#FAF8F4] p-4">
         <input type="hidden" name="report_type" value="followup" /><input type="hidden" name="source_id" value={item.id} />
         <input type="hidden" name="cycle_id" value={context.cycle.id} />
-        <p className="mb-3 text-sm">Ensayo del propietario: corte histórico {quarter} · cierre v{item.revision}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
+        <p className="mb-3 text-sm">Ensayo del propietario: corte trimestral histórico {quarter} · cierre v{item.revision}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
         <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF del corte en QA</button>
       </form>)}
     </section>

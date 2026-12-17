@@ -64,6 +64,9 @@ test("corte fija LB, revisión, fórmula congelada y decisión sin convertir pro
   assert.match(body, /fórmula congelada «A \/ B \* 100»/);
   assert.match(body, /clasificación en_objetivo/);
   assert.match(body, /propuesta hasta aprobación expresa/);
+  assert.match(body, /Corte trimestral histórico/);
+  assert.match(body, /no contiene revisión anual/);
+  assert.doesNotMatch(body, /annual_reviews|Decisión anual aprobada/);
   assert.deepEqual(report.expectedSources, ["quarterly_followups:followup"]);
 });
 

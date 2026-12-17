@@ -31,6 +31,8 @@ El registro accidental de Plan 2 en `2025-Q1` `f7499ec7-ea21-413f-a95c-51d2b701a
 
 **Actualización de exportación QA:** QA decisiones v19, despliegue `appgdep_6b241d61b21481919ca58dc273a73d8c`, fuente `dc8647a4332e6c432616a160cd32f6e4f38ec3ef`, retiró el diagnóstico temporal de errores y muestra el PDF archivado al abrir Exportaciones sin parámetro `pdf_issued`. Nueva descarga alojada: 312 951 bytes, SHA-256 `8cd5880d0eba6b80d94344478c77a65091da387af42462157a137f5c533c1e5c`, iguales a D1. No se volvió a provocar deliberadamente el error 503 para comprobar su mensaje; el retiro se comprobó en el código desplegado y el build.
 
+**Límite detectado para el formato anual:** el ensamblador `followupReportContents` incluye los seguimientos del trimestre cerrado, pero no la revisión anual aprobada ni sus observaciones. Se rotuló expresamente el PDF candidato como **corte trimestral** y la interfaz avisa que el anual no está disponible. Esto evita presentar el formato trimestral como cumplimiento del requisito anual. El diseño y prueba de un corte anual versionado, vinculado a cierres trimestrales y revisión de dirección aprobada, permanecen **[FALTA]**.
+
 **Puerta estructural:** se consultaron en la D1 alojada el ciclo, los dos planes, los dos KPI, iniciativas, seguimientos y evidencias; una evaluación local de `quarterIssues("2025-Q4", ...)` con esas filas devolvió `[]` (cero `[FALTA]`). Este resultado no sustituye la decisión de dirección ni valida la planificación técnica como aprobación nominal. La vista de navegador no pudo reabrirse en esa comprobación; queda pendiente contrastar la pantalla durante el acto de cierre.
 
 ## Candidato técnico de exportación en la fuente principal
