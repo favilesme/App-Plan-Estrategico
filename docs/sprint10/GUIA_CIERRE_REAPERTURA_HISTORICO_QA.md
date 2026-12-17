@@ -1,6 +1,6 @@
 # Sprint 10 · Guion de cierre y reapertura histórica en QA
 
-**Estado al 17 de diciembre de 2026, 17:04 UTC:** primer cierre ejecutado y comprobado en D1; ensayo de bloqueo, reapertura y segundo cierre pendientes. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
+**Estado al 17 de diciembre de 2026:** primer cierre, bloqueo desde sesión de líder y reapertura comprobados; corrección de Líder A y segundo cierre pendientes. **Ámbito:** solo el [Site QA histórico privado](https://anima-praxis-qa-historico-20261217.favilesme.chatgpt.site/modulos/exportaciones?quarter=2025-Q4), organización y ciclo `[SIMULADO PARA PRUEBA]` de 2025. La captura de planificación es una **fixture técnica sin aprobación humana**; los eventos de este guion prueban el mecanismo de período, no validan un Informe de Datos de Planificación ni resultados de cliente.
 
 ## Puerta previa a dirección
 
@@ -20,7 +20,7 @@ Dirección inicia sesión en el Site histórico, abre **Exportaciones → 2025-Q
 
 Codex comprueba evento `closed` revisión 1, actor de dirección, ID/huella de la captura, IDs exactos de ambas revisiones, huella del snapshot y auditoría. Con el período cerrado, un líder intenta abrir su plan y verifica que no puede guardar una corrección; no se crea revisión nueva. La lectura de un cierre no da acceso a archivos R2 ni a descarga PDF.
 
-**Resultado del primer cierre:** evento `f18f4293-f256-4c8f-bc27-ff9f40cd6203`, auditoría `dbf69a0a-a426-4e27-b027-3a43fb486162`, Plan 1 v3 `a13b0382-1cf2-4bbb-b20f-719a2e80132b`, Plan 2 v3 `d56ac132-34f2-43d4-8d40-20f6961f178a`, snapshot SHA-256 `9391da16b449e0ecf0ccbffdb73f3178e55448e7b35895f6439206b298bdc6c5`. Falta el intento de guardado desde una sesión de líder.
+**Resultado del primer cierre:** evento `f18f4293-f256-4c8f-bc27-ff9f40cd6203`, auditoría `dbf69a0a-a426-4e27-b027-3a43fb486162`, Plan 1 v3 `a13b0382-1cf2-4bbb-b20f-719a2e80132b`, Plan 2 v3 `d56ac132-34f2-43d4-8d40-20f6961f178a`, snapshot SHA-256 `9391da16b449e0ecf0ccbffdb73f3178e55448e7b35895f6439206b298bdc6c5`. Una sesión de líder comprobó que no pudo iniciar «Corregir con nueva revisión» mientras Q4 estaba cerrado; D1 mantuvo las seis revisiones Q4 y un solo evento de período. La confirmación de interfaz proviene del usuario; Codex verificó la ausencia de una nueva revisión en D1.
 
 ## 2. Reapertura motivada
 
@@ -29,6 +29,8 @@ Dirección decide si reabre para ejercitar la corrección de Plan 2. Texto de en
 > [SIMULADO PARA PRUEBA] Reabro 2025-Q4 para ensayar la corrección del hito QA-H2 del Plan 2 y su valor KPI final. Conservo el cierre v1 como histórico, solicito una nueva revisión nominal de Líder A con evidencia ficticia y volveré a comprobar la cobertura antes de cerrar. No se modifica información de cliente ni una aprobación de planificación.
 
 Codex comprueba evento `reopened` revisión 2, `prior_id` del cierre v1, actor nominal, motivo y auditoría; el snapshot/huella del cierre v1 permanecen idénticos.
+
+**Resultado:** reapertura v2 `f1d31bb0-8c8b-40de-8286-0172bc24655b`, 17:08:02 UTC; `prior_id` del cierre v1 `f18f4293-f256-4c8f-bc27-ff9f40cd6203`; auditoría `sprint10.followup_period.reopened` `05a1107a-f28b-46e7-984f-a2a1a58a08d0`, mismo actor de dirección y motivo marcado. D1 conserva el SHA-256 `9391da16b449e0ecf0ccbffdb73f3178e55448e7b35895f6439206b298bdc6c5` y las dos fuentes del cierre v1 sin cambio.
 
 ## 3. Corrección posterior de Líder A
 
