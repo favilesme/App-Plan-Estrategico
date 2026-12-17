@@ -4,7 +4,7 @@
 
 ## Por qué se necesita este escenario
 
-El Site QA histórico tiene cierres 2025-Q4 v1 y v3, pero su planificación es una fixture técnica sin aprobación nominal y muestra 24 condiciones pendientes; el PDF aprobado debe rechazarla. El Site QA de decisiones tiene una línea base nominal v1, pero sus planes inician en 2027 y no existe un trimestre terminado con cobertura de seguimiento. El Site QA de instalación nueva ya contiene una organización y un ciclo sintéticos en borrador; acceso `custom` con tres visitantes nominales autorizados. Aún falta que ingresen para vincular su identidad. La aplicación registra una sola organización por instancia en `createOrganization`; crear otra en los Sites poblados no es un camino UI disponible.
+El Site QA histórico tiene cierres 2025-Q4 v1 y v3, pero su planificación es una fixture técnica sin aprobación nominal y muestra 24 condiciones pendientes; el PDF aprobado debe rechazarla. El Site QA de decisiones tiene una línea base nominal v1, pero sus planes inician en 2027 y no existe un trimestre terminado con cobertura de seguimiento. El Site QA de instalación nueva ya contiene una organización y un ciclo sintéticos en borrador; acceso `custom` con tres visitantes nominales autorizados, ingresados y vinculados a identidades distintas. La aplicación registra una sola organización por instancia en `createOrganization`; crear otra en los Sites poblados no es un camino UI disponible.
 
 ## Secuencia mínima verificable
 
