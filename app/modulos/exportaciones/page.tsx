@@ -174,7 +174,7 @@ export default async function ExportacionesPage({ searchParams }: {
         <input type="hidden" name="report_type" value="followup" /><input type="hidden" name="source_id" value={item.id} />
         <input type="hidden" name="cycle_id" value={context.cycle.id} />
         <p className="mb-3 text-sm">Ensayo del propietario: corte trimestral histórico {quarter} · cierre v{item.revision} · {REPORT_RENDER_VERSION}. El servidor verificará línea base nominal, snapshot y auditoría antes de archivar.</p>
-        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white">Emitir PDF del corte en QA</button>
+        <button className="rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" aria-label={`Emitir PDF del corte ${quarter}, cierre v${item.revision}, en QA`}>Emitir PDF del corte en QA</button>
       </form>)}
     </section>
     {pdfQaEnabled && <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5 lg:p-7">
@@ -207,7 +207,7 @@ export default async function ExportacionesPage({ searchParams }: {
       {annualArchived.length > 0 && <ul className="mt-4 space-y-3">{annualArchived.map((item) => <li key={item.id} className="rounded-lg border border-[#E6DFD6] p-3 text-sm">
         <p>{item.period_start} a {item.period_end} · archivo v{item.revision} · {item.render_version} · {item.created_at} UTC</p>
         <p className="mt-1 break-all text-xs">Fuente SHA-256 {item.source_sha256} · PDF SHA-256 {item.pdf_sha256} · {item.byte_size} bytes</p>
-        <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/annual/${item.id}`}>Descargar y comprobar corte anual</a>
+        <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/annual/${item.id}`} aria-label={`Descargar corte anual ${item.period_start.slice(0, 4)}, archivo v${item.revision}, documento ${item.id}`}>Descargar y comprobar corte anual</a>
       </li>)}</ul>}
     </section>}
     {archived.length > 0 && <section className="rounded-2xl border border-[#E6DFD6] bg-white p-5" aria-label="PDF archivados en QA">
@@ -216,7 +216,7 @@ export default async function ExportacionesPage({ searchParams }: {
       <ul className="mt-3 space-y-3">{archived.map((item) => <li key={item.id} className="rounded-lg border border-[#E6DFD6] p-3 text-sm">
         <p>{item.report_type === "planning" ? "Planificación" : "Corte de seguimiento"} · fuente v{item.source_version} · {item.render_version} · {item.source_id} · {item.created_at} UTC</p>
         <p className="mt-1 break-all text-xs">{item.byte_size} bytes · SHA-256 {item.pdf_sha256}</p>
-        <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${item.id}`}>Descargar y comprobar bytes</a>
+        <a className="mt-2 inline-block rounded-lg bg-[#192538] px-4 py-2 text-sm font-semibold text-white" href={`/api/sprint10/reports/${item.id}`} aria-label={`Descargar ${item.report_type === "planning" ? "informe de planificación" : "corte de seguimiento"}, fuente v${item.source_version}, documento ${item.id}`}>Descargar y comprobar bytes</a>
       </li>)}</ul>
     </section>}
     <details className="rounded-2xl border border-[#E6DFD6] bg-white p-5"><summary className="cursor-pointer font-semibold">Cobertura de fuentes ({sourceCounts.length} tablas)</summary>
