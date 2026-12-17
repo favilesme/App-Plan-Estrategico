@@ -1,6 +1,6 @@
 # Sprint 10 · Guía de formación para Skool
 
-**Estado:** guion interno para piloto ficticio, actualizado el 17 de diciembre de 2026. No publicar en Skool ni afirmar que hay alumnos o instancia de cliente hasta autorización y ensayo. Audiencia: propietario, administrador funcional, dirección, líderes y consultor. Objetivo: que cada rol complete sus acciones en un Site privado propio con trazabilidad y sepa reconocer los límites de la IA y de los informes. La prueba con propietario independiente se aplazó por decisión posterior de Francisco; siguen siendo obligatorios los controles de calidad de la instalación QA.
+**Estado:** guion interno para piloto ficticio, actualizado el 17 de diciembre de 2026. No publicar en Skool ni afirmar que hay alumnos o instancia de cliente hasta autorización y ensayo. Audiencia: propietario, administrador funcional, dirección, líderes y consultor. Objetivo: que cada rol complete sus acciones en un Site privado propio con trazabilidad y sepa reconocer los límites de la IA y de los informes. Francisco retiró la exigencia de otra persona propietaria; siguen siendo obligatorios los controles de calidad de la instalación QA bajo `favilesme@gmail.com`.
 
 ## Secuencia sugerida
 

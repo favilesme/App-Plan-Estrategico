@@ -1,6 +1,6 @@
 # Sprint 10 · Dictamen de QA al 17 de diciembre de 2026
 
-**Estado: abierto.** Este dictamen cubre exclusivamente datos `[SIMULADO PARA PRUEBA]`. Francisco aplazó la prueba de una instancia creada por un propietario independiente; las instancias QA actuales las creó `favilesme@gmail.com`. La prueba independiente continúa pendiente como criterio de salida. Tampoco están completas las comprobaciones de los dos informes, accesibilidad, permisos y entrega reproducible. No hay autorización para publicar Sprint 10 en el Site comercial ni usar datos reales.
+**Estado: abierto.** Este dictamen cubre exclusivamente datos `[SIMULADO PARA PRUEBA]`. **Decisión posterior de Francisco:** una instancia de propietario independiente ya no es requisito de calidad del Sprint 10, porque la cuenta `favilesme@gmail.com` instaló la aplicación en Sites QA. Esta decisión sustituye el criterio anterior, que primero se había aplazado. Siguen pendientes las comprobaciones de los dos informes, accesibilidad, permisos, costo de IA y entrega reproducible. No hay autorización para publicar Sprint 10 en el Site comercial ni usar datos reales.
 
 ## Entornos y fuente
 
@@ -26,14 +26,14 @@
 3. **Accesibilidad integral [FALTA].** Hubo comprobaciones parciales de nombres y reflujo en QA anterior. En Exportaciones v20, 24 controles visibles y ningún campo visible sin etiqueta; el intento de viewport 320 px no cambió el ancho efectivo del navegador. No se completaron teclado integral, foco, VoiceOver, zoom 200 %, contraste de todas las vistas y roles. El PDF descargado carece de estructura etiquetada para lector de pantalla.
 4. **Fidelidad editorial del PDF [FALTA].** Se comprobó cobertura de familias y una muestra visual de páginas 1, 30 y 60. No se cotejó semánticamente cada una de las 204 filas de planificación contra el PDF ni el diseño contra todas las secciones de las maquetas conceptuales.
 5. **IA y costo [FALTA de evidencia independiente].** El propietario informó 1234 tokens y USD 0 para una propuesta exitosa. No se leyó su panel de facturación. No se atribuye un cargo observado a partir de la cifra informada.
-6. **Entrega reproducible y regresión final [FALTA].** El prompt se ejercitó parcialmente al crear Sites QA y aplicar migraciones; falta un ensayo completo desde el commit candidato, incluyendo restauración, errores, ciclos, denegaciones de PDF por rol y pruebas de regresión posteriores a la última versión QA. La instancia de propietario independiente se aplazó, sin declararse satisfecha.
+6. **Entrega reproducible y regresión final [FALTA].** El prompt se ejercitó parcialmente al crear Sites QA y aplicar migraciones; falta un ensayo completo desde el commit candidato, incluyendo restauración, errores, ciclos, denegaciones de PDF por rol y pruebas de regresión posteriores a la última versión QA. La cuenta propietaria `favilesme@gmail.com` puede acreditar la instalación; no se exige otra persona propietaria.
 
 ## Próximas decisiones y acciones
 
 1. Diseñar el corte anual con período de doce meses y línea base por trimestre; confirmar la regla de composición antes de implementar un documento que pueda atribuir decisiones equivocadas.
 2. Preparar un escenario QA **con línea base nominal y trimestre concluido**. Solo entonces emitir el PDF trimestral y verificar autoría, cortes históricos, seguridad, bytes y contenido en Sites.
 3. Resolver la accesibilidad de los PDF, completar la revisión de teclado/lector de pantalla y contrastar todas las secciones de exportación.
-4. Repetir el prompt de instalación con el commit final; después, realizar la prueba aplazada con un propietario independiente e invitación nominal de Francisco. Registrar evidencia de acceso y costos de IA desde el panel del propietario sin copiar credenciales ni facturación privada al repositorio.
+4. Repetir el prompt de instalación con el commit final y documentar la invitación nominal de Francisco ya realizada. Registrar evidencia de acceso y costos de IA desde el panel de la cuenta propietaria `favilesme@gmail.com` sin copiar credenciales ni facturación privada al repositorio.
 5. Solicitar **autorización comercial específica de Sprint 10** únicamente después de presentar una candidata verificada. No se considera cerrado ni entregable a clientes.
 
 **Trazabilidad detallada:** [acta de seguimiento, PDF y cierres](ACTA_SEGUIMIENTO_Q4_HISTORICO_Y_CANDIDATO_PDF_2026-12-17.md), [contrato de exportación](CONTRATO_EXPORTACION.md), [prompt de instalación](PROMPT_INSTALACION_Y_ENSAYO.md), [manual por rol](MANUAL_BREVE_POR_ROL.md) y [formación Skool](GUIA_FORMACION_SKOOL.md).
