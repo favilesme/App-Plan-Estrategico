@@ -12,7 +12,7 @@ export type ReportContents = { title: string; sourceId: string; sourceHash: stri
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
-export const REPORT_RENDER_VERSION = "sprint10-pdf-v4";
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v5";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -243,7 +243,7 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
       paragraphs: wrapped(line.text, font, size, pageWidth - margin * 2) };
   });
   // Simulate the same geometry as the renderer. If the final page would
-  // contain fewer than four fragments, move complete preceding lines to it.
+  // contain fewer than sixteen fragments, move complete preceding lines to it.
   // Keep the page count fixed so a layout adjustment cannot create a blank page.
   const paginate = (breakBefore?: number) => {
     let position = pageTop;
@@ -268,12 +268,14 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   };
   const initial = paginate();
   let balanceBefore: number | undefined;
-  if (initial.counts.length > 1 && initial.counts.at(-1)! < 4) {
+  const minimumFinalFragments = 16;
+  if (initial.counts.length > 1 && initial.counts.at(-1)! < minimumFinalFragments) {
     const previousLines = initial.lineIndices.at(-2)!;
     for (const index of previousLines.slice(-20).reverse()) {
       const candidate = paginate(index);
       if (candidate.counts.length === initial.counts.length &&
-        candidate.counts.at(-1)! >= 4 && candidate.counts.at(-2)! >= 4) {
+        candidate.counts.at(-1)! >= minimumFinalFragments &&
+        candidate.counts.at(-2)! >= minimumFinalFragments) {
         balanceBefore = index;
         break;
       }

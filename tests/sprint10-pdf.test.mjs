@@ -105,7 +105,7 @@ test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de o
     font, b.created_at), /U\+1F9EA/);
 });
 
-test("la página final conserva al menos cuatro líneas de contenido", async () => {
+test("la página final conserva un bloque legible del manifiesto", async () => {
   const lines = [{ kind: "title", text: "Informe de ensayo" },
     ...Array.from({ length: 42 }, (_unused, index) => ({ kind: "text",
       text: `[SIMULADO PARA PRUEBA] Línea ${index + 1} del manifiesto.` }))];
@@ -117,7 +117,7 @@ test("la página final conserva al menos cuatro líneas de contenido", async () 
   assert.equal(parsed.numPages, 2);
   const last = await parsed.getPage(parsed.numPages);
   const tree = await last.getStructTree();
-  assert.ok(tree.children[0].children.length >= 4);
+  assert.ok(tree.children[0].children.length >= 16);
   assert.match((await last.getTextContent()).items.map((item) => item.str).join(" "), /Línea 42/);
 });
 
