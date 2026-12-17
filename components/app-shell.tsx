@@ -13,6 +13,9 @@ import {
 export function AppShell({ children, active = "home" }: { children: React.ReactNode; active?: ModuleSlug | "home" | "equipo" }) {
   return (
     <SidebarProvider>
+      <a href="#contenido-principal" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-[#192538] focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-[#D6A871]">
+        Saltar al contenido principal
+      </a>
       <Sidebar className="border-r border-[#48515e] bg-[#192538] text-white">
         <SidebarHeader className="px-4 pb-5 pt-5">
           <Link href="/" className="block rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6C99F]" aria-label="Anima Praxis, inicio">
@@ -43,7 +46,7 @@ export function AppShell({ children, active = "home" }: { children: React.ReactN
         </SidebarContent>
         <SidebarFooter className="border-t border-[#48515e] px-5 py-5"><div className="flex items-center gap-2 text-[13px] text-[#E6C99F]"><LockKeyhole className="size-4" /> Piloto privado · entorno de prueba</div></SidebarFooter>
       </Sidebar>
-      <SidebarInset className="min-w-0 bg-[#faf8f4]">
+      <SidebarInset id="contenido-principal" tabIndex={-1} className="min-w-0 bg-[#faf8f4]">
         <header className="flex h-17 items-center justify-between border-b border-[#e6dfd6] bg-white px-5 lg:px-9">
           <div className="flex items-center gap-3"><SidebarTrigger className="text-[#192538]" aria-label="Abrir menú" /><span className="text-sm font-semibold text-[#192538]">Mi plan estratégico</span></div>
           <div className="flex items-center gap-2 rounded-full border border-[#E6C99F] bg-[#fbf5eb] px-3 py-1.5 text-[13px] font-medium text-[#192538]"><CircleDot className="size-3" /> Entorno de prueba</div>
