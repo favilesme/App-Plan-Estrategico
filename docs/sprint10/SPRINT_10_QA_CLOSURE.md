@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Revalidación 19-12-2026, 17:19 UTC:** GitHub contiene `f1405c8` con el render v8; el commit documental posterior es `031759f`. El [clon limpio](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) pasó 99 Node, 22 Python, build, lint, tipos y migraciones `0000`–`0027`. D1 de la instalación QA sigue con 2 aprobaciones de misión/visión, 0 validaciones FODA, 0 líneas base, 0 cierres y 0 PDF. La revisión de los tres valores y el diagnóstico por el consultor nominal es la siguiente dependencia externa. **NO CERRADO / NO-GO.**
+
 **Actualización 19-12-2026, 17:15 UTC:** [render v8 en QA](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) minimiza IDs de cuenta y conserva vínculo por evento de auditoría. PDF real de planificación: 76 páginas, 204 registros y huella verificada; QA v53/v32. No sustituye los PDF de corte ni la revisión por roles y lector de pantalla. **NO CERRADO / NO-GO.**
 
 **Actualización 19-12-2026, 17:04 UTC:** [PDF de planificación v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) emitido y descargado en QA decisiones v52, huella D1/R2 coincidente y 0 fallos automáticos PDF/UA-1; QA instalación v31 desplegado. Falta accesibilidad humana, PDF de cortes y el recorrido alojado completo de la instalación nueva. **NO CERRADO / NO-GO.**
@@ -20,7 +22,7 @@
 
 | Criterio | Estado | Evidencia o condición pendiente |
 | --- | --- | --- |
-| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v27; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md), [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md) y [acta IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Falta recorrido completo. |
+| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v32; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md), [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md) y [acta PDF](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md). Falta recorrido completo. |
 | Filosofía | Parcial | Misión y visión v3 aprobadas por consultor nominal; tres valores v1 aún pendientes. |
 | Diagnóstico, FODA, MDEP y elección humana | Pendiente | Tres supuestos y seis factores sintéticos en borrador en la instancia nueva. Sin revisión diagnóstica ni votos FODA nominales. No se atribuyen decisiones a quienes no las registraron. |
 | Línea base de dirección y cierre trimestral en la misma instancia | Pendiente | `planning_baselines=0` y `followup_period_events=0` en la instalación nueva. Los ensayos de otros QA no sustituyen esta prueba. |
@@ -28,7 +30,7 @@
 | Seguridad, privacidad, aislamiento y recuperación | Parcial | Puertas anónimas y controles de código ensayados; separación de D1 entre Sites comprobada. Faltan matriz completa de roles autenticados, restauración alojada desde respaldo y revisión de secretos/retención para cliente; la [restauración SQLite local](ACTA_QA_RESTAURACION_SQLITE_LOCAL_2026-12-19.md) pasó. La UI admite una organización por instancia; el slot D1 previene la carrera de creación y las pruebas SQL conservan separación entre organizaciones. |
 | Accesibilidad WCAG 2.2 AA y PDF accesible | Parcial | Cribados de 19 rutas, 215 controles y reflujo; faltan vistas posteriores, roles, lector de pantalla y comprobación formal de PDF. |
 | IA y coste atribuible al propietario | Pendiente | Panel agregado de 1 234 tokens/USD 0,00 sin atribución a esta instalación; el secreto IA no está configurado en ella. |
-| Regresión, compilación y dependencias | Aprobado para los cambios ejecutados | 97/97 Node, ESLint, TypeScript y tres builds tras el último cambio; 22/22 Python y SQL `0000`–`0024` en el corte anterior. Auditoría npm: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). |
+| Regresión, compilación y dependencias | Aprobado para los cambios ejecutados | Clon limpio de `f1405c8`: 99/99 Node, 22/22 Python, ESLint, TypeScript, build y SQL `0000`–`0027`. Auditoría npm anterior: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta PDF](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md). |
 | Publicación comercial | No autorizada | Site comercial v38 sin Sprint 10; requiere candidata verificada y autorización explícita separada. |
 
 ## Decisión
