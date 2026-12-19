@@ -48,7 +48,7 @@ export default async function DiagnosticPage({ searchParams }: { searchParams: P
   return <AppShell active="diagnostico"><div className="mx-auto w-full min-w-0 max-w-6xl [overflow-wrap:anywhere] px-5 py-8 lg:px-9 lg:py-10">
     <Link href="/" className="inline-flex items-center gap-2 text-[14px] font-medium text-[#192538] hover:text-[#192538]"><ArrowLeft className="size-4" /> Volver al plan</Link>
     <div className="mt-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#192538]">Módulo 02</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#192538]">Diagnóstico estratégico</h1><p className="mt-3 max-w-3xl text-[16px] leading-7 text-[#5A626F]">Recoge antecedentes de la empresa con su fuente y periodo. Cada registro distingue un dato aportado, un supuesto y una falta de información. El diagnóstico no genera una puntuación general.</p></div><span className="text-2xl font-semibold text-[#192538]">{progress}%</span></div>
-    <Progress value={progress} className="mt-6 h-2 bg-[#EEE8DF]" />
+    <Progress value={progress} aria-label="Cobertura del diagnóstico estratégico" className="mt-6 h-2 bg-[#EEE8DF]" />
     {error && <p role="alert" className="mt-6 rounded-xl border border-[#e5bcbc] bg-[#fff4f2] p-4 text-[14px] text-[#9d3737]">{error}</p>}
     {(params.saved || params.reviewed) && <p role="status" className="mt-6 flex items-center gap-2 rounded-xl border border-[#E6C99F] bg-[#eaf8f4] p-4 text-[14px] text-[#286a61]"><CircleCheck className="size-5" /> {params.reviewed ? "Revisión registrada." : "Aporte guardado."}</p>}
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">

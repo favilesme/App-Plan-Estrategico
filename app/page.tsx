@@ -171,7 +171,7 @@ export default async function Home() {
     <div className="mb-8 grid gap-4 lg:grid-cols-[1.25fr_0.75fr]">
       <section className="rounded-2xl border border-[#E6DFD6] bg-white p-6 shadow-[0_8px_30px_rgba(14,41,58,0.04)]" aria-labelledby="progress-title">
         <div className="flex items-start justify-between gap-4"><div><p className="text-[13px] font-medium text-[#5A626F]">Avance del ciclo</p><h2 id="progress-title" className="mt-1 text-xl font-semibold text-[#192538]">{organization ? "Plan en construcción" : "Organización pendiente"}</h2></div><span className="text-3xl font-semibold text-[#192538]">{overall}%</span></div>
-        <Progress value={overall} className="mt-6 h-2 bg-[#EEE8DF]" /><p className="mt-4 text-[14px] text-[#5A626F]">El porcentaje refleja captura y aprobaciones, no la calidad de la estrategia.</p>
+        <Progress value={overall} aria-label="Avance del ciclo estratégico" className="mt-6 h-2 bg-[#EEE8DF]" /><p className="mt-4 text-[14px] text-[#5A626F]">El porcentaje refleja captura y aprobaciones, no la calidad de la estrategia.</p>
       </section>
       <section className="rounded-2xl border border-[#E6C99F] bg-[#fbf5eb] p-6" aria-labelledby="next-title">
         <p className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#5A626F]">Siguiente paso</p><h2 id="next-title" className="mt-2 text-xl font-semibold text-[#192538]">{nextTitle}</h2>
