@@ -1,6 +1,6 @@
 # Sprint 10 · Manual breve por rol para el piloto
 
-**Versión:** borrador de formación, actualizado el 17 de diciembre de 2026. Aplicar en instancia ficticia marcada `[SIMULADO PARA PRUEBA]`; no usarlo como constancia de entrega a clientes. Las facultades efectivas se verifican en cada Site y D1.
+**Versión:** borrador de formación, actualizado el 19 de diciembre de 2026. Aplicar en instancia ficticia marcada `[SIMULADO PARA PRUEBA]`; no usarlo como constancia de entrega a clientes. Las facultades efectivas se verifican en cada Site y D1.
 
 ## Antes de entrar
 
@@ -20,6 +20,8 @@ Puede gestionar líderes y observadores dentro de los permisos de la app. Coordi
 ## Líder y director
 
 El líder registra insumos, valida la versión exacta que muestra cada puerta y corrige cambios solicitados. En FODA comprueba evidencia de factores y cruces; en MDEP justifica `Pᵢ`, afinidades y viabilidad, sin cambiar puntajes FODA. En Sprint 8 el líder designado registra seguimientos y observaciones anuales; cada corrección crea revisión y exige motivo. Si aparece conflicto de versión, recarga y concilia explícitamente; no reenvía un formulario antiguo.
+
+En Filosofía, el equipo acuerda las respuestas y los enunciados antes de atribuirlos a una decisión colectiva. Al guardar misión o visión, selecciona la procedencia real del borrador: «redacción humana» o «preparado con apoyo de IA». Una selección de procedencia no equivale a aprobación; el consultor revisa la versión exacta y los valores solo se abren después de aprobar ambos enunciados. Las filas antiguas sin procedencia aparecen como `[FALTA]`, sin inferir retrospectivamente su origen. [Guía de revisión nominal QA](GUIA_REVISION_FILOSOFIA_INSTALACION_NUEVA_2026-12-19.md).
 
 En el flujo candidato de Sprint 10, un trimestre cerrado deja de admitir nuevas revisiones de seguimiento. El líder solicita a dirección una reapertura motivada si identifica un dato indispensable ausente; después registra la corrección y dirección vuelve a revisar el cierre. La decisión y el histórico anterior permanecen visibles. En el QA histórico se comprobaron primer cierre, bloqueo desde una sesión de líder, reapertura, corrección v6 del propietario como operador QA y segundo cierre de dirección. La fixture técnica de ese Site no equivale a una aprobación de planificación.
 
