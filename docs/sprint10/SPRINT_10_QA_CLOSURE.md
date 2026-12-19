@@ -1,20 +1,20 @@
 # Sprint 10 · Control de cierre
 
-**Estado al 19-12-2026, 15:54 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+**Estado al 19-12-2026, 16:06 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Criterios de salida
 
 | Criterio | Estado | Evidencia o condición pendiente |
 | --- | --- | --- |
-| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v25; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md) y [acta de actualización](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). Falta recorrido completo. |
+| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v26; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md) y [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md). Falta recorrido completo. |
 | Filosofía | Parcial | Misión y visión v3 aprobadas por consultor nominal; tres valores v1 aún pendientes. |
 | Diagnóstico, FODA, MDEP y elección humana | Pendiente | Tres supuestos y seis factores sintéticos en borrador en la instancia nueva. Sin revisión diagnóstica ni votos FODA nominales. No se atribuyen decisiones a quienes no las registraron. |
 | Línea base de dirección y cierre trimestral en la misma instancia | Pendiente | `planning_baselines=0` y `followup_period_events=0` en la instalación nueva. Los ensayos de otros QA no sustituyen esta prueba. |
 | Dos PDF fieles, seguros, versionados e históricos | Parcial | Descarga de planificación archivada en QA decisiones; en la instalación nueva `export_documents=0`. Faltan corte trimestral y anual elegibles, comparación con fuentes y denegación alojada por roles. |
-| Seguridad, privacidad, aislamiento y recuperación | Parcial | Puertas anónimas y controles de código ensayados; separación de D1 entre Sites comprobada. Faltan matriz completa de roles autenticados, restauración alojada desde respaldo y revisión de secretos/retención para cliente; la [restauración SQLite local](ACTA_QA_RESTAURACION_SQLITE_LOCAL_2026-12-19.md) pasó. Dos organizaciones en una D1 no son un caso soportado. |
+| Seguridad, privacidad, aislamiento y recuperación | Parcial | Puertas anónimas y controles de código ensayados; separación de D1 entre Sites comprobada. Faltan matriz completa de roles autenticados, restauración alojada desde respaldo y revisión de secretos/retención para cliente; la [restauración SQLite local](ACTA_QA_RESTAURACION_SQLITE_LOCAL_2026-12-19.md) pasó. La UI admite una organización por instancia; el slot D1 previene la carrera de creación y las pruebas SQL conservan separación entre organizaciones. |
 | Accesibilidad WCAG 2.2 AA y PDF accesible | Parcial | Cribados de 19 rutas, 215 controles y reflujo; faltan vistas posteriores, roles, lector de pantalla y comprobación formal de PDF. |
 | IA y coste atribuible al propietario | Pendiente | Panel agregado de 1 234 tokens/USD 0,00 sin atribución a esta instalación; el secreto IA no está configurado en ella. |
-| Regresión, compilación y dependencias | Aprobado para el cambio actual | 95/95 Node, 20/20 Python, ensayo SQL, ESLint, TypeScript y builds QA. Auditoría npm: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta de actualización](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). |
+| Regresión, compilación y dependencias | Aprobado para el cambio actual | 96/96 Node, 22/22 Python, SQL `0000`–`0024`, ESLint, TypeScript y builds QA. Auditoría npm: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta de actualización](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). |
 | Publicación comercial | No autorizada | Site comercial v38 sin Sprint 10; requiere candidata verificada y autorización explícita separada. |
 
 ## Decisión
