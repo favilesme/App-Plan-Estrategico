@@ -17,4 +17,6 @@ La validación de la respuesta MDEP aceptaba una lista como `E1, E1` dentro de u
 
 Ambos QA conservan acceso `custom` rev1. La instalación nueva conservó en D1 `approvals=2`, `planning_baselines=0`, `followup_period_events=0` y `export_documents=0` tras el despliegue. No se usaron datos reales ni se emitió una nueva propuesta IA. Por ello, la prueba focal demuestra el rechazo local de respuestas incorrectas y la compilación del cambio en QA; **no demuestra** aún una llamada MDEP real, consumo/coste ni revisión nominal en esa instalación.
 
+La lectura de logs de Worker de ambos QA a las 16:55 UTC, filtrada a errores de los 15 minutos anteriores, devolvió **0 eventos**. Esto no sustituye una solicitud MDEP alojada ni garantiza ausencia de errores en rutas no recorridas.
+
 La [reproducibilidad del clon limpio anterior](ACTA_QA_CLON_LIMPIO_COMMIT_ACTUAL_2026-12-19.md) se probó antes de este cambio; la nueva fuente se compiló y ejecutó en los checkouts indicados. El [control de cierre](SPRINT_10_QA_CLOSURE.md) permanece abierto.
