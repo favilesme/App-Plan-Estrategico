@@ -12,6 +12,7 @@ import {
 } from "@/lib/sprint2";
 import { METHODOLOGY_VERSION } from "@/lib/methodology";
 import { philosophyStatementWriteSql } from "@/lib/sprint2-statement-write.mts";
+import { diagnosticReviewSql, statementReviewSql, valueReviewSql } from "@/lib/sprint2-review-write.mts";
 import { dependentStatementBumpSql, projectProfileChanged, projectProfileFingerprint, projectProfileInsertSql, projectProfileRevisionSql, projectProfileUpdateSql } from "@/lib/sprint2-profile-write.mts";
 import { resolveValueReview, valueReviewSubject } from "@/lib/value-review";
 
@@ -26,11 +27,6 @@ async function context(returnTo: string) {
   const cycle = await getCurrentCycle(actor.organizationId);
   if (!cycle) redirect(`${returnTo}?error=cycle`);
   return { actor, cycle, db: getD1() };
-}
-
-function auditStatement(db: D1Database, organizationId: string, cycleId: string, actor: NonNullable<Awaited<ReturnType<typeof getActor>>>, eventType: string, subjectType: string, subjectId: string, payload: unknown) {
-  return db.prepare("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId, actor.user.email.toLowerCase(), eventType, subjectType, subjectId, JSON.stringify(payload));
 }
 
 function auditChangedStatement(db: D1Database, organizationId: string, cycleId: string, actor: NonNullable<Awaited<ReturnType<typeof getActor>>>, eventType: string, subjectType: string, subjectId: string, payload: unknown) {
@@ -179,14 +175,17 @@ export async function reviewPhilosophyStatement(form: FormData) {
   if (!["mission", "vision"].includes(kind) || !["approved", "changes_requested"].includes(decision) || rationale.length < 10 || rationale.length > 1500) redirect("/organizacion/filosofia?error=invalid");
   const statement = (await getPhilosophyStatements(cycle.id)).find((item) => item.kind === kind);
   if (!statement) redirect("/organizacion/filosofia?error=incomplete");
+  const subject = statementSubject(statement);
+  if (clean(form, "expected_subject") !== subject) redirect("/organizacion/filosofia?error=stale#enunciados");
   const answers = (await getPhilosophyAnswers(cycle.id)).filter((item) => philosophyQuestions.some((question) => question.group === kind && question.key === item.question_key));
   if (answers.length !== philosophyQuestions.filter((item) => item.group === kind).length) redirect("/organizacion/filosofia?error=incomplete");
-  const subject = statementSubject(statement);
-  await db.batch([
-    db.prepare("INSERT INTO approvals (id, cycle_id, gate_key, subject_id, status, reviewer_user_id, rationale, source_ids_json, methodology_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), cycle.id, `philosophy.${kind}`, subject, decision, actor.user.userId, rationale, JSON.stringify(answers.map((item) => `${item.id}:v${item.version}`)), METHODOLOGY_VERSION),
-    auditStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.statement_reviewed", "philosophy_statement", statement.id, { kind, subject, decision, rationale }),
+  const [saved] = await db.batch([
+    db.prepare(statementReviewSql)
+      .bind(crypto.randomUUID(), cycle.id, `philosophy.${kind}`, subject, decision, actor.user.userId, rationale, JSON.stringify(answers.map((item) => `${item.id}:v${item.version}`)), METHODOLOGY_VERSION,
+        statement.id, cycle.id, kind, statement.version),
+    auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.statement_reviewed", "philosophy_statement", statement.id, { kind, subject, decision, rationale }),
   ]);
+  if (saved.meta.changes !== 1) redirect("/organizacion/filosofia?error=stale#enunciados");
   await updateProfileProgress(cycle.id, actor.user.userId); refresh(); redirect("/organizacion/filosofia?reviewed=1#enunciados");
 }
 
@@ -226,11 +225,18 @@ export async function reviewValue(form: FormData) {
   if (!item || !item.mission_link && !item.vision_link || !["approved", "changes_requested"].includes(decision) || rationale.length < 10 || rationale.length > 1500) redirect("/organizacion/filosofia?error=invalid#valores");
   if (item.version !== expectedVersion) redirect("/organizacion/filosofia?error=stale#valores");
   const subject = valueReviewSubject(item, statements);
-  await db.batch([
-    db.prepare("INSERT INTO approvals (id, cycle_id, gate_key, subject_id, status, reviewer_user_id, rationale, source_ids_json, methodology_version) VALUES (?, ?, 'philosophy.value', ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), cycle.id, subject, decision, actor.user.userId, rationale, JSON.stringify(subject.split("|")), METHODOLOGY_VERSION),
-    auditStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.value_reviewed", "value_behavior", item.id, { version: item.version, subject, decision, rationale }),
+  if (statements.length !== 2 || clean(form, "expected_subject") !== subject) redirect("/organizacion/filosofia?error=stale#valores");
+  const mission = statements.find((row) => row.kind === "mission")!;
+  const vision = statements.find((row) => row.kind === "vision")!;
+  const [saved] = await db.batch([
+    db.prepare(valueReviewSql)
+      .bind(crypto.randomUUID(), cycle.id, "philosophy.value", subject, decision, actor.user.userId, rationale, JSON.stringify(subject.split("|")), METHODOLOGY_VERSION,
+        item.id, cycle.id, item.version,
+        mission.id, cycle.id, mission.version, vision.id, cycle.id, vision.version,
+        cycle.id, statementSubject(mission), cycle.id, statementSubject(vision)),
+    auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.value_reviewed", "value_behavior", item.id, { version: item.version, subject, decision, rationale }),
   ]);
+  if (saved.meta.changes !== 1) redirect("/organizacion/filosofia?error=stale#valores");
   await updateProfileProgress(cycle.id, actor.user.userId); refresh(); redirect("/organizacion/filosofia?reviewed=1#valores");
 }
 
@@ -262,10 +268,13 @@ export async function reviewDiagnostic(form: FormData) {
   const rationale = clean(form, "rationale"), decision = clean(form, "decision");
   if (allowedAreas.some((area) => !items.some((item) => item.area === area)) || !["approved", "changes_requested"].includes(decision) || rationale.length < 10 || rationale.length > 1500) redirect("/diagnostico?error=incomplete");
   const subject = diagnosticSubject(items);
-  await db.batch([
-    db.prepare("INSERT INTO approvals (id, cycle_id, gate_key, subject_id, status, reviewer_user_id, rationale, source_ids_json, methodology_version) VALUES (?, ?, 'diagnostic.review', ?, ?, ?, ?, ?, ?)")
-      .bind(crypto.randomUUID(), cycle.id, subject, decision, actor.user.userId, rationale, JSON.stringify(items.map((item) => `${item.id}:v${item.version}`)), METHODOLOGY_VERSION),
-    auditStatement(db, actor.organizationId!, cycle.id, actor, "diagnostic.reviewed", "diagnostic", subject, { decision, rationale }),
+  if (clean(form, "expected_subject") !== subject) redirect("/diagnostico?error=stale");
+  const [saved] = await db.batch([
+    db.prepare(diagnosticReviewSql(items.length))
+      .bind(crypto.randomUUID(), cycle.id, "diagnostic.review", subject, decision, actor.user.userId, rationale, JSON.stringify(items.map((item) => `${item.id}:v${item.version}`)), METHODOLOGY_VERSION,
+        cycle.id, items.length, ...items.flatMap((item) => [item.id, cycle.id, item.version])),
+    auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "diagnostic.reviewed", "diagnostic", subject, { decision, rationale }),
   ]);
+  if (saved.meta.changes !== 1) redirect("/diagnostico?error=stale");
   await updateDiagnosticProgress(cycle.id, actor.user.userId); refresh(); redirect("/diagnostico?reviewed=1");
 }
