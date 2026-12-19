@@ -84,7 +84,7 @@ export default async function PhilosophyPage({ searchParams }: {
     <div className="mt-6">
       <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#192538]">Módulo 01 · Filosofía empresarial</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#192538]">Misión, visión y valores</h1>
-      <p className="mt-3 max-w-3xl text-[16px] leading-7 text-[#5A626F]">El Equipo de Alto Nivel registra respuestas acordadas. Los enunciados son borradores del equipo hasta que el consultor los revise. No hay contenido generado por IA en esta fase del piloto.</p>
+      <p className="mt-3 max-w-3xl text-[16px] leading-7 text-[#5A626F]">El Equipo de Alto Nivel registra respuestas acordadas. Los enunciados son borradores hasta que el consultor revise cada versión. Los textos preparados con apoyo de IA requieren revisión y decisión humana; esta pantalla no genera contenido automáticamente.</p>
     </div>
     {error && <p role="alert" className="mt-6 rounded-xl border border-[#e5bcbc] bg-[#fff4f2] p-4 text-[14px] text-[#9d3737]">{error}</p>}
     {(params.saved || params.reviewed) && <p role="status" className="mt-6 flex items-center gap-2 rounded-xl border border-[#E6C99F] bg-[#eaf8f4] p-4 text-[14px] text-[#286a61]"><CircleCheck className="size-5" /> {params.reviewed ? "Revisión registrada." : "Información guardada."}</p>}
