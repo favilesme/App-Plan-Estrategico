@@ -6,8 +6,8 @@
 
 | Control de entrega | Estado comprobado | Condición para GO |
 | --- | --- | --- |
-| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `f1c05674a7eeefb6f890378799a144a872d8081d` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |
-| Despliegues representativos | QA decisiones v47 y QA instalación v26, ambos `succeeded`, acceso `custom` rev1. Comercial permanece v38. | Validar candidata exacta tras el recorrido de salida; pedir autorización comercial separada. |
+| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `0cbebf43cb4a2700c6e54157b24c6903f769b84d` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |
+| Despliegues representativos | QA decisiones v48 y QA instalación v27, ambos `succeeded`, acceso `custom` rev1. Comercial permanece v38. | Validar candidata exacta tras el recorrido de salida; pedir autorización comercial separada. |
 | Dependencias | Auditoría npm del nuevo lockfile: 0 alertas en producción, 8 moderadas en desarrollo/compilación. [Acta](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). | Evaluar avisos restantes y repetir auditoría en candidata final. |
 | Base de datos | Migraciones `0000`–`0024` en la fuente y ambos QA; [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md); instalación limpia y persistencia observadas. | Probar respaldo, restauración y migración sobre copia representativa antes de cliente. La UI admite una organización por instancia y el slot D1 impide dos creaciones concurrentes; el aislamiento SQL entre organizaciones conserva sus pruebas. |
 | Variables y secretos | `OPENAI_API_KEY` presente solo en QA decisiones, ausente en instalación nueva; puerta PDF QA allí. | Instalar secreto en cuenta propietaria de prueba y comprobar solicitud, tokens y coste atribuibles, sin exponer clave. |

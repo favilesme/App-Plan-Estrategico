@@ -8,7 +8,7 @@
 
 | Criterio | Estado | Evidencia o condición pendiente |
 | --- | --- | --- |
-| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v26; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md) y [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md). Falta recorrido completo. |
+| Instalación nueva, cuentas nominales y persistencia | Parcial | Site QA instalación v27; organización/ciclo y roles activos; [acta de instalación](ACTA_QA_INSTALACION_LIMPIA_V1_2026-12-17.md), [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md) y [acta IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Falta recorrido completo. |
 | Filosofía | Parcial | Misión y visión v3 aprobadas por consultor nominal; tres valores v1 aún pendientes. |
 | Diagnóstico, FODA, MDEP y elección humana | Pendiente | Tres supuestos y seis factores sintéticos en borrador en la instancia nueva. Sin revisión diagnóstica ni votos FODA nominales. No se atribuyen decisiones a quienes no las registraron. |
 | Línea base de dirección y cierre trimestral en la misma instancia | Pendiente | `planning_baselines=0` y `followup_period_events=0` en la instalación nueva. Los ensayos de otros QA no sustituyen esta prueba. |
@@ -16,7 +16,7 @@
 | Seguridad, privacidad, aislamiento y recuperación | Parcial | Puertas anónimas y controles de código ensayados; separación de D1 entre Sites comprobada. Faltan matriz completa de roles autenticados, restauración alojada desde respaldo y revisión de secretos/retención para cliente; la [restauración SQLite local](ACTA_QA_RESTAURACION_SQLITE_LOCAL_2026-12-19.md) pasó. La UI admite una organización por instancia; el slot D1 previene la carrera de creación y las pruebas SQL conservan separación entre organizaciones. |
 | Accesibilidad WCAG 2.2 AA y PDF accesible | Parcial | Cribados de 19 rutas, 215 controles y reflujo; faltan vistas posteriores, roles, lector de pantalla y comprobación formal de PDF. |
 | IA y coste atribuible al propietario | Pendiente | Panel agregado de 1 234 tokens/USD 0,00 sin atribución a esta instalación; el secreto IA no está configurado en ella. |
-| Regresión, compilación y dependencias | Aprobado para el cambio actual | 96/96 Node, 22/22 Python, SQL `0000`–`0024`, ESLint, TypeScript y builds QA. Auditoría npm: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta de actualización](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). |
+| Regresión, compilación y dependencias | Aprobado para los cambios ejecutados | 97/97 Node, ESLint, TypeScript y tres builds tras el último cambio; 22/22 Python y SQL `0000`–`0024` en el corte anterior. Auditoría npm: 0 alertas de producción, 8 moderadas de desarrollo/compilación. [Acta IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). |
 | Publicación comercial | No autorizada | Site comercial v38 sin Sprint 10; requiere candidata verificada y autorización explícita separada. |
 
 ## Decisión
