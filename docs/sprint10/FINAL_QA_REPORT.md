@@ -6,7 +6,9 @@
 - **ESTADO DE QA:** NO APROBADO
 - **ESTADO DEL PRODUCTO:** NO LISTO PARA CLIENTES
 - **DECISIÓN DE LANZAMIENTO:** NO-GO
-**Corte:** 19-12-2026, 16:29 UTC.
+**Corte:** 19-12-2026, 16:42 UTC.
+
+**Actualización 16:42 UTC:** la fuente principal `63e2bc3` minimiza los identificadores enviados a OpenAI en propuestas FODA y explica el contenido compartido en la interfaz. QA decisiones v50 e instalación v29 están `succeeded`, con acceso `custom` rev1; comercial permanece v38. Pasaron 98/98 Node en la fuente, lint focal, tipos y build; cada QA pasó la prueba focal, tipos y build. La [acta de privacidad IA FODA](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md) registra los commits, árboles, huellas y el límite: el aviso no pudo observarse en un cruce editable alojado por las puertas actuales. Esta actualización prevalece sobre las versiones y conteos históricos de abajo. **NO-GO.**
 
 **Actualización vigente:** el código `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c` corrigió la procedencia de la medición final de KPI en los PDF y añadió el renderizador v6 con migración `0025`. QA decisiones v49 e instalación v28 están `succeeded`, acceso `custom` rev1. La [emisión alojada de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) coincidió entre D1, auditoría, descarga y SHA-256; cuatro PDF anteriores permanecen en D1. Pasaron 97/97 Node, 22/22 Python, SQL `0000`–`0025`, lint, tipos y tres builds. Los informes de corte elegibles y la prueba integral de la instalación nueva siguen pendientes. Este párrafo prevalece sobre los SHAs, versiones y migraciones históricos que figuran abajo. **NO-GO.**
 

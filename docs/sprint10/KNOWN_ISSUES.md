@@ -1,6 +1,8 @@
 # Sprint 10 · Defectos y límites abiertos
 
-**Corte:** 19-12-2026, 16:06 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
+**Corte:** 19-12-2026, 16:42 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
+
+**Actualización 16:42 UTC:** fuente `63e2bc3`, QA decisiones v50 e instalación v29. Se eliminaron UUID internos del contexto de evidencia enviado a OpenAI para FODA y se añadió un aviso de contenido compartido. [Acta](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md). La prueba del aviso en cruce editable alojado y una solicitud IA real siguen pendientes. Los bloqueantes S10-G1 a S10-G6 y el NO-GO permanecen.
 
 **Actualización 16:14 UTC:** código `0cbebf4`, QA v48/v27, 97/97 pruebas Node. El registro de tokens mejora la atribución futura, pero la solicitud real, el coste y el límite de consumo siguen pendientes en la instalación nueva. [Acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Las versiones y conteos anteriores son históricos.
 
