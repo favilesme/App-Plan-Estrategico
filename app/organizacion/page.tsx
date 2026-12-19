@@ -13,6 +13,8 @@ import { Label } from "@/components/ui/label";
 import { canRead, getActor } from "@/lib/authz";
 import { getCurrentCycle, getOrganization } from "@/lib/workspace";
 import { getProjectProfile } from "@/lib/sprint2";
+import { projectProfileFingerprint, projectProfileRevisionSql } from "@/lib/sprint2-profile-write.mts";
+import { getD1 } from "@/db";
 import { Textarea } from "@/components/ui/textarea";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ const errors: Record<string, string> = {
   invalid: "Revisa el nombre, el periodo y las fechas del ciclo.",
   exists: "Ya existe una organización en esta instancia privada.",
   permission: "Tu rol no permite crear la organización.",
+  stale: "El encuadre fue modificado por otra persona. Revisa la versión actual antes de guardar.",
 };
 
 export default async function OrganizationPage({ searchParams }: { searchParams: Promise<{ error?: string; created?: string; saved?: string }> }) {
@@ -30,6 +33,8 @@ export default async function OrganizationPage({ searchParams }: { searchParams:
   const organization = await getOrganization();
   const cycle = organization ? await getCurrentCycle(organization.id) : null;
   const profile = cycle ? await getProjectProfile(cycle.id) : null;
+  const revisionId = profile && cycle ? (await getD1().prepare(projectProfileRevisionSql).bind(cycle.id, profile.id).first<{ id: string }>())?.id ?? null : null;
+  const profileToken = await projectProfileFingerprint(profile, revisionId);
   const params = await searchParams;
   const error = params.error ? errors[params.error] : null;
 
@@ -45,7 +50,8 @@ export default async function OrganizationPage({ searchParams }: { searchParams:
         <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#192538]">Encuadre</p>
         <h2 className="mt-2 text-xl font-semibold text-[#192538]">Alcance, calendario y fuentes</h2>
         <p className="mt-2 text-[14px] leading-6 text-[#5A626F]">Registra el acuerdo de trabajo y qué información se solicitará. No incluyas datos que aún no estén confirmados; utiliza [FALTA] cuando corresponda.</p>
-        <form action={saveProjectProfile} className="mt-6 grid gap-5 sm:grid-cols-2">
+        <form key={profileToken} action={saveProjectProfile} className="mt-6 grid gap-5 sm:grid-cols-2">
+          <input type="hidden" name="expected_profile" value={profileToken} />
           {([["scope", "Alcance del proyecto", "¿Qué unidades, mercados y decisiones cubre este ciclo?", profile?.scope], ["calendar_notes", "Calendario de trabajo", "Talleres, hitos y responsables acordados.", profile?.calendar_notes], ["primary_sources", "Fuentes primarias", "Entrevistas, talleres y aportes directos previstos.", profile?.primary_sources], ["secondary_sources", "Fuentes secundarias", "Documentos, reportes e información histórica prevista.", profile?.secondary_sources]] as const).map(([name, label, hint, current]) => <div className="space-y-2" key={name}><Label htmlFor={name}>{label}</Label><p className="text-[13px] text-[#5A626F]">{hint}</p><Textarea id={name} name={name} defaultValue={current ?? ""} maxLength={3000} readOnly={actor.role !== "owner" && actor.role !== "consultant"} className="min-h-24 bg-white text-[16px]" /></div>)}
           {(actor.role === "owner" || actor.role === "consultant") && <div className="sm:col-span-2"><Button type="submit">Guardar encuadre</Button></div>}
         </form>

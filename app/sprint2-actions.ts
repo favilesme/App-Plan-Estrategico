@@ -12,6 +12,7 @@ import {
 } from "@/lib/sprint2";
 import { METHODOLOGY_VERSION } from "@/lib/methodology";
 import { philosophyStatementWriteSql } from "@/lib/sprint2-statement-write.mts";
+import { dependentStatementBumpSql, projectProfileChanged, projectProfileFingerprint, projectProfileInsertSql, projectProfileRevisionSql, projectProfileUpdateSql } from "@/lib/sprint2-profile-write.mts";
 import { resolveValueReview, valueReviewSubject } from "@/lib/value-review";
 
 const clean = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -80,16 +81,27 @@ export async function saveProjectProfile(form: FormData) {
   const scope = clean(form, "scope"), calendar = clean(form, "calendar_notes");
   const primary = clean(form, "primary_sources"), secondary = clean(form, "secondary_sources");
   if ([scope, calendar, primary, secondary].some((text) => text.length > 3000)) redirect("/organizacion?error=invalid");
+  const expectedProfile = clean(form, "expected_profile");
+  if (!/^[a-f0-9]{64}$/.test(expectedProfile)) redirect("/organizacion?error=stale");
   const previous = await getProjectProfile(cycle.id);
+  const revisionId = previous ? (await db.prepare(projectProfileRevisionSql).bind(cycle.id, previous.id).first<{ id: string }>())?.id ?? null : null;
+  if (expectedProfile !== await projectProfileFingerprint(previous, revisionId)) redirect("/organizacion?error=stale");
+  if (previous && !projectProfileChanged(previous, { scope, calendar_notes: calendar, primary_sources: primary, secondary_sources: secondary })) redirect("/organizacion?saved=1");
   const id = previous?.id ?? crypto.randomUUID();
-  const writes = [db.prepare("INSERT INTO project_profiles (id, cycle_id, scope, calendar_notes, primary_sources, secondary_sources, updated_by_user_id) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(cycle_id) DO UPDATE SET scope = excluded.scope, calendar_notes = excluded.calendar_notes, primary_sources = excluded.primary_sources, secondary_sources = excluded.secondary_sources, updated_by_user_id = excluded.updated_by_user_id, updated_at = CURRENT_TIMESTAMP")
-    .bind(id, cycle.id, scope, calendar, primary, secondary, actor.user.userId)];
-  if (previous && (previous.scope !== scope || previous.calendar_notes !== calendar || previous.primary_sources !== primary || previous.secondary_sources !== secondary)) {
-    writes.push(db.prepare("UPDATE philosophy_statements SET version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE cycle_id = ?")
-      .bind(cycle.id));
-  }
-  writes.push(auditStatement(db, actor.organizationId!, cycle.id, actor, "profile.saved", "project_profile", id, { previous, current: { scope, calendar, primary, secondary } }));
-  await db.batch(writes);
+  const auditId = crypto.randomUUID();
+  const write = previous
+    ? db.prepare(projectProfileUpdateSql).bind(scope, calendar, primary, secondary, actor.user.userId,
+      id, cycle.id, previous.scope, previous.calendar_notes, previous.primary_sources, previous.secondary_sources,
+      cycle.id, id, revisionId ?? "")
+    : db.prepare(projectProfileInsertSql).bind(id, cycle.id, scope, calendar, primary, secondary, actor.user.userId);
+  const writes = [write,
+    db.prepare("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() = 1")
+      .bind(auditId, actor.organizationId!, cycle.id, actor.user.userId, actor.user.email.toLowerCase(), "profile.saved", "project_profile", id,
+        JSON.stringify({ previous, current: { scope, calendar, primary, secondary } })),
+  ];
+  if (previous) writes.push(db.prepare(dependentStatementBumpSql).bind(cycle.id, auditId));
+  const [saved] = await db.batch(writes);
+  if (saved.meta.changes !== 1) redirect("/organizacion?error=stale");
   await updateProfileProgress(cycle.id, actor.user.userId); refresh(); redirect("/organizacion?saved=1");
 }
 
