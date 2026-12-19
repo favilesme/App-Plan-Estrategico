@@ -1,6 +1,8 @@
 # Sprint 10 · Preparación de lanzamiento
 
-**Resultado:** NO-GO al 19-12-2026, 16:29 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+**Resultado:** NO-GO al 19-12-2026, 16:42 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+
+**Actualización 16:42 UTC:** fuente `63e2bc3`, QA decisiones v50 e instalación v29 `succeeded`; acceso `custom` rev1 sin cambios y comercial v38. La [corrección de privacidad FODA IA](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md) pasó 98/98 Node, tipos, lint focal y builds, pero no completa las pruebas alojadas de corte, multirol, accesibilidad, restauración ni coste IA. Las cifras anteriores de la tabla son históricas. **NO-GO.**
 
 **Actualización vigente:** fuente de código `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c`, QA decisiones v49 e instalación v28 `succeeded`, acceso `custom` rev1, migraciones hasta `0025`. El [PDF de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) pasó emisión, descarga y huella D1/R2 en QA decisiones; no acredita los informes de corte ni el recorrido completo en la instalación nueva. Esta actualización prevalece sobre las cifras históricas de la tabla. **NO-GO.**
 
