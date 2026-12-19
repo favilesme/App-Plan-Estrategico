@@ -1,6 +1,6 @@
 # Sprint 10 · Preparación de lanzamiento
 
-**Resultado:** NO-GO al 19-12-2026, 15:50 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+**Resultado:** NO-GO al 19-12-2026, 15:54 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
 
 | Control de entrega | Estado comprobado | Condición para GO |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | Base de datos | Migraciones `0000`–`0023` en la fuente; instalación limpia y persistencia observadas. | Probar respaldo, restauración y migración sobre copia representativa antes de cliente. La app admite una organización por instancia; dos organizaciones en una D1 no son un caso soportado. |
 | Variables y secretos | `OPENAI_API_KEY` presente solo en QA decisiones, ausente en instalación nueva; puerta PDF QA allí. | Instalar secreto en cuenta propietaria de prueba y comprobar solicitud, tokens y coste atribuibles, sin exponer clave. |
 | PDF y archivo histórico | Informe de planificación de QA decisiones descargado y cotejado. | Emitir/descargar planificación, trimestre y anual elegibles de la **misma** instancia y comprobar versiones, permisos y bytes. |
-| Monitorización y recuperación | Hay auditoría de acciones y logs de Worker disponibles; no se ensayó restauración operativa. El conector Sites disponible expone lectura D1, sin herramienta de respaldo o restauración. | Procedimiento con responsable, alerta, respaldo y prueba de restauración. |
+| Monitorización y recuperación | Hay auditoría de acciones y logs de Worker disponibles; no se ensayó restauración operativa. La [restauración SQLite local](ACTA_QA_RESTAURACION_SQLITE_LOCAL_2026-12-19.md) pasó con integridad y restricciones conservadas. El conector Sites disponible expone lectura D1, sin herramienta de respaldo o restauración. | Procedimiento con responsable, alerta, respaldo y prueba de restauración. |
 | Accesibilidad | Cribados de teclado, foco y reflujo; sin certificación. | Recorrer flujos esenciales por rol y lector de pantalla, errores y PDFs accesibles. |
 | Manual por rol y guía de formación | Documentos de Sprint 10 existentes, pendientes de cotejar con candidata final. | Validación operativa sobre versión final y flujo real de instalación. |
 
