@@ -17,6 +17,7 @@ Las propuestas FO/DA y MDEP guardaban modelo y autor en `audit_events`, pero omi
 | QA decisiones | v48, SHA `f2ade67d13512753dc9a518d29021a01ca5e6828`, despliegue `appgdep_6b26ad20e438819199bf8fd13dd23e6d` `succeeded` a las 16:13:25 UTC; acceso `custom` rev1, cuatro PDF archivados permanecen en D1, secreto IA presente y valor oculto |
 | QA instalación nueva | v27, SHA `38ccf1c0709e6600c90ca4a6035ebd47d31472cf`, despliegue `appgdep_6b26ad1a6cd48191a72db0904b04ad48` `succeeded` a las 16:13:19 UTC; acceso `custom` rev1, dos aprobaciones de misión/visión y cero PDF permanecen en D1; secreto IA ausente |
 | Logs posteriores al despliegue | Cero eventos de error en la ventana consultada de cinco minutos de ambos Workers; no equivale a una prueba funcional de IA |
+| Lectura de árbol accesible alojado, QA decisiones v48 | En `/modulos/exportaciones`, la sesión propietaria mostró enlace «Saltar al contenido principal», encabezado principal «Elegibilidad y fuentes del ciclo», tres secciones con encabezados, campos «Fundamento de la dirección», «Trimestre» y «Año calendario» con nombres accesibles, botones de revisión/emisión y cuatro enlaces de descarga que identifican fuente y documento. Es inspección estática de un estado; no prueba lector de pantalla, teclado completo ni otros roles. |
 
 ## Límites de la prueba
 
