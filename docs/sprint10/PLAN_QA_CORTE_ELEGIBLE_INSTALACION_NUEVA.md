@@ -2,7 +2,7 @@
 
 **Estado:** plan de ensayo, no aprobación ni resultado. Solo datos `[SIMULADO PARA PRUEBA]`. No copiar D1/R2, auditorías ni aprobaciones de otros Sites. El Site comercial permanece fuera del ensayo.
 
-**Estado comprobado el 19-12-2026:** en la instalación QA v27, D1 conserva misión y visión **v3 aprobadas nominalmente por el consultor**. Los tres valores v1 y tres supuestos de diagnóstico v1 siguen sin revisión; seis factores FODA permanecen propuestos. `foda_validations=0`, `planning_baselines=0`, `followup_period_events=0` y `export_documents=0`. El secreto `OPENAI_API_KEY` aún no figura en esta instancia. Estas cifras sustituyen las referencias históricas del paso 3; no autorizan a omitir las puertas posteriores. [Acta QA reciente](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md).
+**Estado comprobado el 19-12-2026, 16:29 UTC:** en la instalación QA v28, D1 conserva misión y visión **v3 aprobadas nominalmente por el consultor**. Los tres valores v1 y tres supuestos de diagnóstico v1 siguen sin revisión; seis factores FODA permanecen propuestos. `foda_validations=0`, `planning_baselines=0`, `followup_period_events=0` y `export_documents=0` en el último cotejo de esas tablas. El secreto `OPENAI_API_KEY` aún no figura en esta instancia. La emisión de PDF de planificación v6 en el **otro QA** pasó, pero no sustituye las puertas de esta instalación. Estas cifras sustituyen las referencias históricas del paso 3; no autorizan a omitir las puertas posteriores. [Acta de PDF v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md).
 
 ## Por qué se necesita este escenario
 
