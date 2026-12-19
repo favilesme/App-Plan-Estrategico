@@ -6,7 +6,9 @@
 - **ESTADO DE QA:** NO APROBADO
 - **ESTADO DEL PRODUCTO:** NO LISTO PARA CLIENTES
 - **DECISIÓN DE LANZAMIENTO:** NO-GO
-**Corte:** 19-12-2026, 16:42 UTC.
+**Corte:** 19-12-2026, 16:47 UTC.
+
+**Cribado adicional 16:47 UTC:** en QA instalación v29, 131 controles visibles de cuatro rutas tuvieron nombre estimado en el DOM y el árbol accesible fue leído; [acta](ACTA_QA_NOMBRES_CONTROLES_V29_2026-12-19.md). La muestra no cubre flujos posteriores, otros roles ni lector de pantalla. Accesibilidad integral sigue **parcial**.
 
 **Actualización 16:42 UTC:** la fuente principal `63e2bc3` minimiza los identificadores enviados a OpenAI en propuestas FODA y explica el contenido compartido en la interfaz. QA decisiones v50 e instalación v29 están `succeeded`, con acceso `custom` rev1; comercial permanece v38. Pasaron 98/98 Node en la fuente, lint focal, tipos y build; cada QA pasó la prueba focal, tipos y build. La [acta de privacidad IA FODA](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md) registra los commits, árboles, huellas y el límite: el aviso no pudo observarse en un cruce editable alojado por las puertas actuales. Esta actualización prevalece sobre las versiones y conteos históricos de abajo. **NO-GO.**
 
