@@ -14,7 +14,7 @@ Las tres acciones de revisión del consultor en `app/sprint2-actions.ts` leían 
 
 ## Pruebas y publicación QA
 
-Tres pruebas nuevas con Miniflare/D1 rechazaron (1) misión v1 cuando ya existe v2, (2) un valor cuando cambia un enunciado o su revisión pasa a «solicitar cambios» y (3) diagnóstico cuando se edita o añade un aporte. En cada caso rechazado, la base no creó aprobación ni auditoría; la versión vigente sí pudo guardarse. Pasaron **93/93** pruebas Node de la fuente antes del ajuste de parámetros del diagnóstico, las tres pruebas dirigidas después de ese ajuste, TypeScript, ESLint dirigido y compilación final de la fuente y de ambos QA.
+Tres pruebas nuevas con Miniflare/D1 rechazaron (1) misión v1 cuando ya existe v2, (2) un valor cuando cambia un enunciado o su revisión pasa a «solicitar cambios» y (3) diagnóstico cuando se edita o añade un aporte. En cada caso rechazado, la base no creó aprobación ni auditoría; la versión vigente sí pudo guardarse. Pasaron **93/93** pruebas Node con el código final, TypeScript, ESLint dirigido y compilación final de la fuente y de ambos QA.
 
 Una comparación byte a byte posterior de los **245 archivos** seguidos por Git bajo `app`, `components`, `lib`, `drizzle`, `public`, `scripts` y `tests` dio **0 diferencias** entre la fuente principal y cada uno de los dos checkouts QA. Los commits y árboles completos difieren porque cada Site conserva su propia identidad y documentación.
 
