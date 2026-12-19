@@ -20,12 +20,9 @@ export const valueReviewSql = `${insert}
   AND (SELECT status FROM approvals WHERE cycle_id = ? AND gate_key = 'philosophy.vision'
     AND subject_id = ? ORDER BY rowid DESC LIMIT 1) = 'approved'`;
 
-/** Reject a diagnostic review if a captured row changed, appeared, or disappeared. */
-export function diagnosticReviewSql(itemCount: number) {
-  if (!Number.isSafeInteger(itemCount) || itemCount < 1) throw new RangeError('A diagnostic review needs captured rows');
-  const rows = Array.from({ length: itemCount }, () =>
-    'EXISTS (SELECT 1 FROM diagnostic_inputs WHERE id = ? AND cycle_id = ? AND version = ?)');
-  return `${insert}
-    WHERE (SELECT count(*) FROM diagnostic_inputs WHERE cycle_id = ?) = ?
-    AND ${rows.join(' AND ')}`;
-}
+/** Compare all captured revisions with a fixed number of D1 parameters. */
+export const diagnosticReviewSql = `${insert}
+  WHERE NOT EXISTS (SELECT 1 FROM diagnostic_inputs d WHERE d.cycle_id = ?
+    AND NOT EXISTS (SELECT 1 FROM json_each(?) source
+      WHERE source.value = d.id || ':v' || d.version))
+  AND (SELECT count(*) FROM diagnostic_inputs WHERE cycle_id = ?) = json_array_length(?)`;

@@ -70,11 +70,14 @@ test('diagnostic review rejects edited and newly added rows', async () => {
   try {
     for (const [id, area] of [['a', 'operativa'], ['b', 'comercial'], ['c', 'financiera']])
       await db.prepare('INSERT INTO diagnostic_inputs VALUES (?,?,?,1)').bind(id, 'cycle', area).run();
-    const attempt = (id, versions) => db.batch([
-      db.prepare(diagnosticReviewSql(3)).bind(...approval(id, 'diagnostic.review', `a:v${versions[0]}|b:v${versions[1]}|c:v${versions[2]}`),
-        'cycle', 3, ...['a', 'b', 'c'].flatMap((key, index) => [key, 'cycle', versions[index]])),
+    const attempt = (id, versions) => {
+      const sources = JSON.stringify(['a', 'b', 'c'].map((key, index) => `${key}:v${versions[index]}`));
+      return db.batch([
+      db.prepare(diagnosticReviewSql).bind(...approval(id, 'diagnostic.review', `a:v${versions[0]}|b:v${versions[1]}|c:v${versions[2]}`),
+        'cycle', sources, 'cycle', sources),
       db.prepare(auditSql).bind(`audit-${id}`, 'diagnostic.reviewed'),
     ]);
+    };
     await db.prepare("UPDATE diagnostic_inputs SET version=2 WHERE id='b'").run();
     assert.deepEqual((await attempt('old', [1, 1, 1])).map((row) => row.meta.changes), [0, 0]);
     assert.deepEqual((await attempt('current', [1, 2, 1])).map((row) => row.meta.changes), [1, 1]);

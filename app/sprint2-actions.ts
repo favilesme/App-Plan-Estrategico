@@ -269,10 +269,11 @@ export async function reviewDiagnostic(form: FormData) {
   if (allowedAreas.some((area) => !items.some((item) => item.area === area)) || !["approved", "changes_requested"].includes(decision) || rationale.length < 10 || rationale.length > 1500) redirect("/diagnostico?error=incomplete");
   const subject = diagnosticSubject(items);
   if (clean(form, "expected_subject") !== subject) redirect("/diagnostico?error=stale");
+  const sources = JSON.stringify(items.map((item) => `${item.id}:v${item.version}`));
   const [saved] = await db.batch([
-    db.prepare(diagnosticReviewSql(items.length))
-      .bind(crypto.randomUUID(), cycle.id, "diagnostic.review", subject, decision, actor.user.userId, rationale, JSON.stringify(items.map((item) => `${item.id}:v${item.version}`)), METHODOLOGY_VERSION,
-        cycle.id, items.length, ...items.flatMap((item) => [item.id, cycle.id, item.version])),
+    db.prepare(diagnosticReviewSql)
+      .bind(crypto.randomUUID(), cycle.id, "diagnostic.review", subject, decision, actor.user.userId, rationale, sources, METHODOLOGY_VERSION,
+        cycle.id, sources, cycle.id, sources),
     auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "diagnostic.reviewed", "diagnostic", subject, { decision, rationale }),
   ]);
   if (saved.meta.changes !== 1) redirect("/diagnostico?error=stale");
