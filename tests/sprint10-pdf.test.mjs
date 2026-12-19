@@ -9,13 +9,15 @@ import { canonicalJson, exportObjectKeyMatches, followupPeriodCloseRecorded, pla
   sha256Bytes } from "../lib/sprint10-policy.mts";
 
 const font = readFileSync(new URL("../assets/fonts/DejaVuSans.ttf", import.meta.url));
-const organization = { id: "org", name: "[SIMULADO PARA PRUEBA] Organización Ágil", sector: "Ensayo" };
+const organization = { id: "org", name: "[SIMULADO PARA PRUEBA] Organización Ágil",
+  sector: "Ensayo", created_by_user_id: "private-org-actor" };
 const cycle = { id: "cycle", organization_id: "org", name: "Ciclo 2025", start_date: "2025-01-01",
   end_date: "2025-12-31", methodology_version: "AP-PE-2026.09-MDEP-1.1" };
 
 function baseline() {
   const rows = { organizations: [organization], strategy_cycles: [cycle],
-    project_profiles: [{ id: "profile", cycle_id: "cycle", scope: "[SIMULADO PARA PRUEBA] Alcance con áéíóú, ñ y flecha →" }],
+    project_profiles: [{ id: "profile", cycle_id: "cycle", scope: "[SIMULADO PARA PRUEBA] Alcance con áéíóú, ñ y flecha →",
+      source_context_json: '{"source":"Ficha QA","actor_user_id":"private-nested-actor"}' }],
     execution_plans: [{ id: "plan", cycle_id: "cycle", objective_id: "objective", version: 1,
       status: "approved", start_date: "2025-01-01", end_date: "2025-12-31",
       milestones_json: '[{"date":"2025-12-15","name":"Hito QA"}]' }],
@@ -27,6 +29,7 @@ function baseline() {
     budget_entries: [{ id: "budget", cycle_id: "cycle", plan_id: "plan", version: 1,
       status: "approved", period_key: "2025-01", amount: "100", currency: "USD" }],
     approvals: [{ id: "decision", status: "approved", gate_key: "sprint7.demo.final",
+      reviewer_user_id: "private-reviewer",
       rationale: "[SIMULADO PARA PRUEBA] Decisión humana" }] };
   const snapshot_json = canonicalJson(rows);
   return { id: "baseline", organization_id: "org", cycle_id: "cycle", version: 1,
@@ -37,7 +40,7 @@ function baseline() {
 
 test("planificación enumera fuentes capturadas y omite mediciones y avance", () => {
   const b = baseline();
-  const audit = { id: "audit", actor_user_id: "director", created_at: "2026-12-17 16:30:00" };
+  const audit = { id: "audit", actor_user_id: "private-audit-actor", created_at: "2026-12-17 16:30:00" };
   const report = planningReportContents(b, audit);
   const body = report.lines.map((line) => line.text).join("\n");
   assert.match(body, /Alcance con áéíóú, ñ y flecha →/);
@@ -45,7 +48,9 @@ test("planificación enumera fuentes capturadas y omite mediciones y avance", ()
   assert.match(body, /Manifiesto de fuentes/);
   assert.match(body, /presupuesto previsto/i);
   assert.match(body, /amount \[presupuesto previsto\]: 100/);
-  assert.equal(REPORT_RENDER_VERSION, "sprint10-pdf-v7");
+  assert.equal(REPORT_RENDER_VERSION, "sprint10-pdf-v8");
+  assert.match(body, /Auditoría de la decisión: audit/);
+  assert.doesNotMatch(body, /private-org-actor|private-nested-actor|private-reviewer|private-audit-actor|_user_id/);
   assert.doesNotMatch(body, /quarterly_followups|measurement \[/);
   assert.equal(report.expectedSources.length, JSON.parse(b.manifest_json).length);
 });
@@ -53,7 +58,7 @@ test("planificación enumera fuentes capturadas y omite mediciones y avance", ()
 test("corte fija LB, revisión, fórmula congelada y decisión sin convertir propuesta en aprobación", () => {
   const b = baseline();
   const followup = { id: "followup", cycle_id: "cycle", plan_id: "plan", quarter_key: "2025-Q4",
-    revision: 2, actor_user_id: "leader", plan_version: 1, kpi_id: "kpi", kpi_version: 1,
+    revision: 2, actor_user_id: "private-followup-actor", plan_version: 1, kpi_id: "kpi", kpi_version: 1,
     kpi_rule_json: JSON.stringify(JSON.parse(b.snapshot_json).kpi_specs[0]),
     measurement: "80", measured_denominator: "5", progress_note: "[SIMULADO PARA PRUEBA] 4 de 5",
     proposed_decision: "[SIMULADO PARA PRUEBA] Propuesta pendiente", provenance: "simulated",
@@ -73,6 +78,7 @@ test("corte fija LB, revisión, fórmula congelada y decisión sin convertir pro
   assert.match(body, /clasificación calculada en_objetivo/);
   assert.match(body, /propuesta hasta aprobación expresa/);
   assert.match(body, /Corte trimestral histórico/);
+  assert.doesNotMatch(body, /private-followup-actor|_user_id/);
   assert.match(body, /no contiene revisión anual/);
   assert.doesNotMatch(body, /annual_reviews|Decisión anual aprobada/);
   assert.deepEqual(report.expectedSources, ["quarterly_followups:followup"]);

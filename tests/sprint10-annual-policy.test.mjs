@@ -96,6 +96,7 @@ test("selecciona solo cierres vigentes con línea base y auditoría nominal", as
   assert.equal(result.selection?.approvedReview, null);
   const report = annualReportContents(result.selection, "annual-source-qa", "a".repeat(64));
   const content = report.lines.map((line) => line.text).join("\n");
+  assert.doesNotMatch(content, /_user_id|director-qa/);
   assert.match(content, /2025-Q1[\s\S]*2025-Q4/);
   assert.match(content, /LB-1/);
   assert.match(content, /fórmula congelada «A \/ B \* 100»/);

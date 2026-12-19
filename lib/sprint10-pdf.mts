@@ -12,7 +12,7 @@ export type ReportContents = { title: string; sourceId: string; sourceHash: stri
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
-export const REPORT_RENDER_VERSION = "sprint10-pdf-v7";
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v8";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -47,14 +47,22 @@ const planningOrder = ["organizations", "strategy_cycles", "project_profiles", "
   "strategic_objectives", "strategic_initiatives", "execution_plans", "kpi_specs",
   "area_scorecards", "budget_entries", "module_progress", "approvals"];
 const privateFields = new Set(["r2_key", "storage_key", "bucket_key", "auth_user_id",
-  "openai_api_key", "api_key", "secret", "token"]);
+  "openai_api_key", "api_key", "secret", "token", "created_by_member_id",
+  "updated_by_member_id"]);
+const privateField = (key: string) => privateFields.has(key) || /(?:^|_)user_id$/.test(key);
 const metadataFields = new Set(["id", "organization_id", "cycle_id", "created_at", "updated_at",
   "version", "revision", "set_version", "matrix_version", "status"]);
 const text = (value: unknown) => String(value ?? "");
+const publicValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(publicValue);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value)
+    .filter(([key]) => !privateField(key)).map(([key, item]) => [key, publicValue(item)]));
+  return value;
+};
 const fieldValue = (value: unknown): string => {
   if (value == null || value === "") return "— (sin dato registrado)";
-  if (typeof value !== "string") return canonicalJson(value);
-  try { return canonicalJson(JSON.parse(value)); } catch { return value; }
+  if (typeof value !== "string") return canonicalJson(publicValue(value));
+  try { return canonicalJson(publicValue(JSON.parse(value))); } catch { return value; }
 };
 const rowTitle = (row: SourceRow, index: number) =>
   `Registro ${index + 1} · ${text(row.id)} · ${["version", "set_version", "matrix_version", "revision"]
@@ -67,7 +75,7 @@ function addRows(lines: ReportLine[], table: string, rows: SourceRow[]) {
     lines.push({ kind: "record", text: rowTitle(row, index) });
     lines.push({ kind: "note", text: `Fuente: ${table} · estado: ${text(row.status || "registrado")} · fecha: ${text(row.updated_at ?? row.created_at ?? row.frozen_at ?? "sin fecha capturada")}` });
     for (const [key, value] of Object.entries(row).sort(([a], [b]) => a.localeCompare(b))) {
-      if (metadataFields.has(key) || privateFields.has(key)) continue;
+      if (metadataFields.has(key) || privateField(key)) continue;
       lines.push({ kind: "text", text: `${key} [${fieldKind(table, key)}]: ${fieldValue(value)}` });
     }
   }
@@ -99,7 +107,7 @@ export function planningReportContents(baseline: SourceRow, audit: SourceRow): R
     { kind: "text", text: `SHA-256 del snapshot: ${baseline.snapshot_sha256}` },
     { kind: "text", text: `Metodología: ${baseline.methodology_version} · ciclo: ${baseline.cycle_id}` },
     { kind: "text", text: `Decisión humana de dirección: ${baseline.rationale}` },
-    { kind: "text", text: `Auditoría: ${audit.id} · actor ${audit.actor_user_id} · fecha ${audit.created_at} UTC` },
+    { kind: "text", text: `Auditoría de la decisión: ${audit.id} · fecha ${audit.created_at} UTC. Autoría nominal verificable en la instancia.` },
   ];
   const tables = [...planningOrder, ...Object.keys(rows).filter((table) => !planningOrder.includes(table)).sort()];
   for (const table of tables) addRows(lines, table, rows[table] ?? []);
@@ -126,7 +134,7 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
     { kind: "text", text: `Línea base exacta: LB-${baseline.version} · ${baseline.id} · SHA-256 ${baseline.snapshot_sha256}` },
     { kind: "text", text: `SHA-256 del snapshot de corte: ${event.snapshot_sha256}` },
     { kind: "text", text: `Decisión humana de cierre: ${event.rationale}` },
-    { kind: "text", text: `Auditoría: ${audit.id} · actor ${audit.actor_user_id} · fecha ${audit.created_at} UTC` },
+    { kind: "text", text: `Auditoría del cierre: ${audit.id} · fecha ${audit.created_at} UTC. Autoría nominal verificable en la instancia.` },
     { kind: "note", text: `${text(baseline.snapshot_json).includes(marker) ? `${marker} ` : ""}Las decisiones propuestas por líderes conservan su carácter de propuesta hasta aprobación expresa.` },
   ];
   addRows(lines, "quarterly_followups", followups);
@@ -138,7 +146,7 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
   }
   lines.push({ kind: "section", text: "Manifiesto del corte" });
   lines.push({ kind: "text", text: `Evento ${event.id} · revisión ${event.revision} · estado ${event.status} · fuente ${event.snapshot_sha256}` });
-  for (const row of followups) lines.push({ kind: "text", text: `Seguimiento ${row.id} · revisión ${row.revision} · plan ${row.plan_id} v${row.plan_version} · KPI ${row.kpi_id} v${row.kpi_version} · actor ${row.actor_user_id}` });
+  for (const row of followups) lines.push({ kind: "text", text: `Seguimiento ${row.id} · revisión ${row.revision} · plan ${row.plan_id} v${row.plan_version} · KPI ${row.kpi_id} v${row.kpi_version}; autoría nominal verificable por ID en la auditoría de la instancia.` });
   return { kind: "followup", title: "Informe de Corte de Seguimiento", sourceId: text(event.id),
     sourceHash: text(event.snapshot_sha256), lines,
     simulated: text(baseline.snapshot_json).includes(marker) ||

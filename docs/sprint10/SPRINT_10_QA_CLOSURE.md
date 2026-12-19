@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Actualización 19-12-2026, 17:15 UTC:** [render v8 en QA](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) minimiza IDs de cuenta y conserva vínculo por evento de auditoría. PDF real de planificación: 76 páginas, 204 registros y huella verificada; QA v53/v32. No sustituye los PDF de corte ni la revisión por roles y lector de pantalla. **NO CERRADO / NO-GO.**
+
 **Actualización 19-12-2026, 17:04 UTC:** [PDF de planificación v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) emitido y descargado en QA decisiones v52, huella D1/R2 coincidente y 0 fallos automáticos PDF/UA-1; QA instalación v31 desplegado. Falta accesibilidad humana, PDF de cortes y el recorrido alojado completo de la instalación nueva. **NO CERRADO / NO-GO.**
 
 **Estado al 19-12-2026, 16:54 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

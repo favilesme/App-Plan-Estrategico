@@ -2,6 +2,8 @@
 
 **Versión:** borrador de formación, actualizado el 19 de diciembre de 2026. Aplicar en instancia ficticia marcada `[SIMULADO PARA PRUEBA]`; no usarlo como constancia de entrega a clientes. Las facultades efectivas se verifican en cada Site y D1.
 
+**Ensayo PDF actual:** la planificación v8 de QA conserva el ID de auditoría y el manifiesto, y omite IDs internos de cuentas; se descarga solo en el QA del propietario. Los cortes trimestral/anual elegibles de la instalación nueva y la autorización de clientes siguen pendientes. [Acta](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md).
+
 ## Antes de entrar
 
 El propietario comparte el **Site privado** con cada cuenta nominal y registra por separado al integrante en **Equipo de Alto Nivel** con el mismo correo. Una invitación de Sites no asigna un rol interno; un miembro interno sin acceso a Sites tampoco puede entrar. Cada persona inicia sesión con su propia cuenta ChatGPT. No intercambiar sesiones ni credenciales. El propietario verifica que la D1 está vacía antes de crear la única organización de esa instancia.

@@ -2,6 +2,8 @@
 
 **Estado:** guion interno para piloto ficticio, actualizado el 19 de diciembre de 2026. No publicar en Skool ni afirmar que hay alumnos o instancia de cliente hasta autorización y ensayo. Audiencia: propietario, administrador funcional, dirección, líderes y consultor. Objetivo: que cada rol complete sus acciones en un Site privado propio con trazabilidad y sepa reconocer los límites de la IA y de los informes. Francisco retiró la exigencia de otra persona propietaria; siguen siendo obligatorios los controles de calidad de la instalación QA bajo `favilesme@gmail.com`.
 
+**Material PDF de práctica:** el [informe de planificación v8 de QA](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) conserva fuentes y auditoría sin exponer IDs internos de cuentas. Es evidencia de un ensayo técnico, no un informe de cliente. El alumno debe explicar por qué un PDF histórico permanece fijo y por qué un corte exige cierre nominal del período.
+
 ## Secuencia sugerida
 
 | Unidad | Práctica aplicada | Evidencia de aprendizaje |

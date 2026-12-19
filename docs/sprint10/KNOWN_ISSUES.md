@@ -1,5 +1,7 @@
 # Sprint 10 · Defectos y límites abiertos
 
+**Actualización 19-12-2026, 17:15 UTC:** [PDF v8](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) retiró los IDs internos de cuenta observados en el PDF v7 alojado y mantuvo fuente/auditoría trazables; QA v53/v32. La revisión de texto libre y los bloqueantes S10-G1 a S10-G6 continúan. **NO-GO.**
+
 **Actualización 19-12-2026, 17:04 UTC:** el defecto PDF/UA-1 de metadatos XMP se corrigió en [render v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) y se verificó en el PDF real de planificación de QA decisiones v52. La revisión con lector de pantalla, los PDF de corte elegibles y la seguridad multirol alojada siguen abiertos; QA instalación v31 y comercial v38. **NO-GO.**
 
 **Corte:** 19-12-2026, 16:54 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
@@ -25,6 +27,7 @@
 | S10-P2-01 | Resuelto | La procedencia IA decía «decisión humana pendiente» cuando los enunciados estaban aprobados. | Corregido en fuente `483c91d` y QA v45/v24; ver [acta](ACTA_QA_FILOSOFIA_APROBADA_VALORES_Y_UI_V45_V24_2026-12-19.md). |
 | S10-P2-02 | Resuelto en código y QA; UI editable alojada pendiente | FODA IA enviaba UUID internos de factores y evidencias y no explicaba el contenido compartido. Ahora usa referencias temporales y muestra un aviso previo. El texto de factores y evidencias sí se comparte cuando se solicita la propuesta. | [Acta](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md); verificar el aviso en un cruce editable y una respuesta real solo después de completar las puertas nominales. |
 | S10-P2-03 | Resuelto en código y QA; solicitud alojada pendiente | La respuesta IA MDEP podía repetir una referencia de evidencia y guardarla dos veces en un borrador. Ahora la validación rechaza duplicados, referencias ajenas y direcciones repetidas. | [Acta](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md); repetir en el flujo alojado cuando la instalación nueva llegue a MDEP. |
+| S10-P2-04 | Resuelto en código y QA para planificación | El PDF v7 incluía IDs internos de cuenta en campos y auditoría; v8 conserva el evento trazable y omite esos IDs, incluso dentro de JSON. | [Acta de privacidad PDF](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md); repetir comprobación en cortes alojados cuando sean elegibles. |
 | S10-P3-01 | Resuelto | El script SQL de prueba imprimía `0000-0022` aunque aplicaba también `0023`. | Mensaje derivado de la última migración y nueva ejecución satisfactoria; la secuencia actual llega a `0000-0024`. |
 | S10-PRIV-01 | Pendiente de decisión | Dos correos de líderes sintéticos permanecen en commits anteriores de la rama pública. El contenido actual evita repetirlos. | Evaluar purga del historial con autorización específica y coordinación de SHA; no reescribir Git sin ella. |
 
