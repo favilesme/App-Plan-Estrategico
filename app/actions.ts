@@ -41,18 +41,28 @@ export async function createOrganization(form: FormData) {
   const organizationId = crypto.randomUUID();
   const cycleId = crypto.randomUUID();
   const ownerMemberId = crypto.randomUUID();
-  await db.batch([
-    db.prepare("INSERT INTO organizations (id, name, sector, created_by_user_id) VALUES (?, ?, ?, ?)")
-      .bind(organizationId, name, sector || null, actor.user.userId),
-    db.prepare("INSERT INTO strategy_cycles (id, organization_id, name, start_date, end_date, methodology_version) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(cycleId, organizationId, cycleName, startDate, endDate, METHODOLOGY_VERSION),
-    db.prepare("INSERT INTO members (id, organization_id, auth_user_id, email, display_name, role, is_leader, is_director) VALUES (?, ?, ?, ?, ?, 'owner', ?, ?)")
-      .bind(ownerMemberId, organizationId, actor.user.userId, normalizedEmail(actor.user.email), actor.user.displayName, ownerIsDirector ? 1 : 0, ownerIsDirector ? 1 : 0),
-    db.prepare("INSERT INTO module_progress (id, cycle_id, module_slug, status, percent, summary, updated_by_user_id) VALUES (?, ?, 'organizacion', 'in_progress', 0, ?, ?)")
-      .bind(crypto.randomUUID(), cycleId, "Organización y ciclo registrados; perfil estratégico pendiente.", actor.user.userId),
-    db.prepare("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json) VALUES (?, ?, ?, ?, ?, 'organization.created', 'organization', ?, ?)")
-      .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId, normalizedEmail(actor.user.email), organizationId, JSON.stringify({ cycleId, methodologyVersion: METHODOLOGY_VERSION })),
-  ]);
+  try {
+    await db.batch([
+      db.prepare("INSERT INTO organizations (id, name, sector, created_by_user_id) VALUES (?, ?, ?, ?)")
+        .bind(organizationId, name, sector || null, actor.user.userId),
+      db.prepare("INSERT INTO site_organization_slot (slot, organization_id) VALUES (1, ?)")
+        .bind(organizationId),
+      db.prepare("INSERT INTO strategy_cycles (id, organization_id, name, start_date, end_date, methodology_version) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(cycleId, organizationId, cycleName, startDate, endDate, METHODOLOGY_VERSION),
+      db.prepare("INSERT INTO members (id, organization_id, auth_user_id, email, display_name, role, is_leader, is_director) VALUES (?, ?, ?, ?, ?, 'owner', ?, ?)")
+        .bind(ownerMemberId, organizationId, actor.user.userId, normalizedEmail(actor.user.email), actor.user.displayName, ownerIsDirector ? 1 : 0, ownerIsDirector ? 1 : 0),
+      db.prepare("INSERT INTO module_progress (id, cycle_id, module_slug, status, percent, summary, updated_by_user_id) VALUES (?, ?, 'organizacion', 'in_progress', 0, ?, ?)")
+        .bind(crypto.randomUUID(), cycleId, "Organización y ciclo registrados; perfil estratégico pendiente.", actor.user.userId),
+      db.prepare("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id, payload_json) VALUES (?, ?, ?, ?, ?, 'organization.created', 'organization', ?, ?)")
+        .bind(crypto.randomUUID(), organizationId, cycleId, actor.user.userId, normalizedEmail(actor.user.email), organizationId, JSON.stringify({ cycleId, methodologyVersion: METHODOLOGY_VERSION })),
+    ]);
+  } catch (cause) {
+    // Another creation may win after the preflight read. The unique slot in
+    // migration 0024 makes the loser atomic; show the existing-instance state.
+    const winner = await db.prepare("SELECT id FROM organizations LIMIT 1").first();
+    if (winner) redirect("/organizacion?error=exists");
+    throw cause;
+  }
   revalidatePath("/");
   revalidatePath("/organizacion");
   revalidatePath("/equipo");

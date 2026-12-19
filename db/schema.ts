@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // Sprint 1 persists identity, governance and cycle state. Method-specific entities
 // will receive separate append-only migrations in their corresponding sprints.
@@ -11,6 +11,11 @@ export const organizations = sqliteTable("organizations", {
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
+
+export const siteOrganizationSlot = sqliteTable("site_organization_slot", {
+  slot: integer("slot").primaryKey(),
+  organizationId: text("organization_id").notNull().references(() => organizations.id),
+}, (table) => [check("ck_site_organization_slot", sql`${table.slot} = 1`)]);
 
 export const strategyCycles = sqliteTable("strategy_cycles", {
   id: text("id").primaryKey(),

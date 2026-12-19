@@ -73,3 +73,34 @@ test("D1 batch leaves no audit for stale value and diagnostic edits", async () =
     await mf.dispose();
   }
 });
+
+test("D1 batch rolls back a second organization when the Site slot is claimed", async () => {
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
+    script: "export default { fetch() { return new Response('ok'); } };",
+    d1Databases: { DB: "sprint10-organization-slot" } }));
+  try {
+    const db = await mf.getD1Database("DB");
+    await db.exec("CREATE TABLE organizations (id TEXT PRIMARY KEY, name TEXT NOT NULL, created_by_user_id TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+    await db.exec("CREATE TABLE strategy_cycles (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id))");
+    await db.exec("CREATE TABLE audit_events (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL REFERENCES organizations(id))");
+    const migration = readFileSync(new URL("../drizzle/0024_organization_slot.sql", import.meta.url), "utf8");
+    for (const sql of migration.replace(/^--.*$/gm, "").split(";").map((part) => part.trim()).filter(Boolean))
+      await db.prepare(sql).run();
+    const create = (label) => db.batch([
+      db.prepare("INSERT INTO organizations (id, name, created_by_user_id) VALUES (?, ?, ?)")
+        .bind(label, `[SIMULADO PARA PRUEBA] ${label}`, label),
+      db.prepare("INSERT INTO site_organization_slot (slot, organization_id) VALUES (1, ?)").bind(label),
+      db.prepare("INSERT INTO strategy_cycles (id, organization_id) VALUES (?, ?)").bind(`cycle-${label}`, label),
+      db.prepare("INSERT INTO audit_events (id, organization_id) VALUES (?, ?)").bind(`audit-${label}`, label),
+    ]);
+    const outcomes = await Promise.allSettled([create("a"), create("b")]);
+    assert.equal(outcomes.filter((item) => item.status === "fulfilled").length, 1);
+    assert.equal(outcomes.filter((item) => item.status === "rejected").length, 1);
+    for (const table of ["organizations", "site_organization_slot", "strategy_cycles", "audit_events"]) {
+      const count = await db.prepare(`SELECT count(*) AS count FROM ${table}`).first();
+      assert.equal(count.count, 1, `${table} has exactly one row`);
+    }
+  } finally {
+    await mf.dispose();
+  }
+});
