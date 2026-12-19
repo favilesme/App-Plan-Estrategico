@@ -21,3 +21,7 @@ El renderizador v7 agrega un flujo de metadatos XMP al catálogo, con `dc:title`
 | PDF alojado v7 | 86 páginas A4, etiquetado; veraPDF PDF/UA-1: 106 reglas aprobadas, 0 fallidas; **521 110 comprobaciones aprobadas, 0 fallidas**. |
 
 La prueba automática PDF/UA no reemplaza la lectura humana con lector de pantalla ni la revisión visual de orden, semántica y utilidad de 86 páginas. El PDF v7 procede del QA de decisiones; los PDF trimestral y anual elegibles de la misma instalación nueva siguen `[FALTA]`. No se tocó el Site comercial v38, sus datos ni aprobaciones anteriores. No se declara Sprint 10 cerrado ni entrega a clientes.
+
+## Instalación limpia y ajuste de regresión · 17:07 UTC
+
+Un clon nuevo de GitHub del commit `a92d97fa85fc0454c999d240b9d235fd10b82eed` instaló 708 paquetes con `npm run install:ci`, compiló, pasó TypeScript, ESLint, 99/99 Node y migraciones SQLite `0000`–`0026`. La primera ejecución de Python encontró **dos fallos de mantenimiento de pruebas**: `sprint10_organization_singleton.py` y `sprint10_recovery.py` exigían literalmente la lista `0000`–`0025`, por lo que rechazaban la migración nueva aunque esta sí se aplicaba. Se sustituyó ese límite fijo por una comprobación de numeración continua hasta la longitud real de las migraciones. La regresión Python en la fuente pasó **22/22** tras el ajuste. Falta repetirla en un clon del commit que incorpore este cambio de pruebas; no se atribuye ese resultado al commit anterior.

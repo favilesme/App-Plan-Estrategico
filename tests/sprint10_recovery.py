@@ -16,7 +16,7 @@ MIGRATIONS = sorted((ROOT / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql"))
 
 class RecoveryTest(unittest.TestCase):
     def test_snapshot_restores_approved_baseline_and_constraints(self):
-        self.assertEqual([int(path.name[:4]) for path in MIGRATIONS], list(range(26)))
+        self.assertEqual([int(path.name[:4]) for path in MIGRATIONS], list(range(len(MIGRATIONS))))
         with tempfile.TemporaryDirectory() as directory:
             source_path = Path(directory) / "source.sqlite"
             backup_path = Path(directory) / "backup.sqlite"
