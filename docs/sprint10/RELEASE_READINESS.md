@@ -1,11 +1,12 @@
 # Sprint 10 · Preparación de lanzamiento
 
-**Resultado:** NO-GO al 19-12-2026, 15:25 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+**Resultado:** NO-GO al 19-12-2026, 15:50 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
 
 | Control de entrega | Estado comprobado | Condición para GO |
 | --- | --- | --- |
-| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `483c91dc35932ba247e6fdeb0e4c2347161cfbf6`. | Etiquetar o fijar el commit final después de todas las pruebas. |
-| Despliegues representativos | QA decisiones v45 y QA instalación v24, ambos `succeeded`, acceso `custom` rev1. Comercial permanece v38. | Validar candidata exacta tras el recorrido de salida; pedir autorización comercial separada. |
+| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `6ff1c782504fb8b14ee58564510a64f637a1c951` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |
+| Despliegues representativos | QA decisiones v46 y QA instalación v25, ambos `succeeded`, acceso `custom` rev1. Comercial permanece v38. | Validar candidata exacta tras el recorrido de salida; pedir autorización comercial separada. |
+| Dependencias | Auditoría npm del nuevo lockfile: 0 alertas en producción, 8 moderadas en desarrollo/compilación. [Acta](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). | Evaluar avisos restantes y repetir auditoría en candidata final. |
 | Base de datos | Migraciones `0000`–`0023` en la fuente; instalación limpia y persistencia observadas. | Probar respaldo, restauración y migración sobre copia representativa antes de cliente. |
 | Variables y secretos | `OPENAI_API_KEY` presente solo en QA decisiones, ausente en instalación nueva; puerta PDF QA allí. | Instalar secreto en cuenta propietaria de prueba y comprobar solicitud, tokens y coste atribuibles, sin exponer clave. |
 | PDF y archivo histórico | Informe de planificación de QA decisiones descargado y cotejado. | Emitir/descargar planificación, trimestre y anual elegibles de la **misma** instancia y comprobar versiones, permisos y bytes. |
