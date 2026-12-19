@@ -1,5 +1,7 @@
 # Sprint 10 · Preparación de lanzamiento
 
+**Actualización 19-12-2026, posterior a v53/v32:** el [clon limpio de `f1405c8`](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) instaló 708 paquetes y pasó build, lint, tipos, 99 Node, 22 Python y migraciones `0000`–`0027`. GitHub y el árbol local coinciden. Esta prueba acredita reproducibilidad técnica de la fuente v8, sin cubrir las puertas nominales y los cortes alojados. **NO-GO.**
+
 **Actualización 19-12-2026, 17:15 UTC:** [privacidad del PDF v8](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) verificada en QA decisiones v53 e instalación v32; descarga real cotejada con D1 y PDF/UA-1 automático sin fallos. La puerta de informes históricos, roles autenticados, IA y recorrido completo de la instalación nueva sigue pendiente. Comercial v38. **NO-GO.**
 
 **Actualización 19-12-2026, 17:04 UTC:** [PDF de planificación v7 en QA](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) verificó descarga, SHA de D1 y 521 110 comprobaciones PDF/UA-1 sin fallo; QA decisiones v52 e instalación v31 `succeeded`. No cubre cortes, lectura humana ni puertas nominales de la instalación nueva. Comercial v38 sin cambios. **NO-GO.**
@@ -18,7 +20,7 @@
 
 | Control de entrega | Estado comprobado | Condición para GO |
 | --- | --- | --- |
-| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `0cbebf43cb4a2700c6e54157b24c6903f769b84d` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |
+| Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `f1405c87c245f0c9761ddcf6696a3cf580f68d18` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |
 | Despliegues representativos | QA decisiones v48 y QA instalación v27, ambos `succeeded`, acceso `custom` rev1. Comercial permanece v38. | Validar candidata exacta tras el recorrido de salida; pedir autorización comercial separada. |
 | Dependencias | Auditoría npm del nuevo lockfile: 0 alertas en producción, 8 moderadas en desarrollo/compilación. [Acta](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). | Evaluar avisos restantes y repetir auditoría en candidata final. |
 | Base de datos | Migraciones `0000`–`0024` en la fuente y ambos QA; [acta de carrera](ACTA_QA_ORGANIZACION_UNICA_V47_V26_2026-12-19.md); instalación limpia y persistencia observadas. | Probar respaldo, restauración y migración sobre copia representativa antes de cliente. La UI admite una organización por instancia y el slot D1 impide dos creaciones concurrentes; el aislamiento SQL entre organizaciones conserva sus pruebas. |
