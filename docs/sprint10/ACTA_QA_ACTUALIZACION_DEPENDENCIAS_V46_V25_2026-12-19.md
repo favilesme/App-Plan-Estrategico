@@ -30,3 +30,5 @@
 | Comercial `appgprj_6abc6d91fa28819199f0ffb91eaa5a00` | v38 | Sin despliegue Sprint 10; acceso `custom` rev8, 5 visitantes. |
 
 La comparación D1 posterior al despliegue verificó las cantidades anteriores; las filas de valores y diagnósticos conservaron versión 1. El smoke alojado prueba carga de esas dos pantallas y una descarga propietaria, no el recorrido completo ni la denegación de otros roles. La instalación nueva sigue sin línea base ni cortes elegibles. **Sprint 10 permanece NO CERRADO / NO-GO.**
+
+**Comprobación adicional, 15:55 UTC:** `get_site_worker_logs` para ambos QA, `errors_only=true`, ventana de 30 minutos y límite de 25 eventos, devolvió **0 eventos de error** en cada Site. La ausencia de eventos en esa ventana no demuestra ausencia general de fallos ni sustituye monitorización continuada.
