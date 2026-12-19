@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getD1 } from "@/db";
 import { actionPriorityConflict } from "@/lib/action-priority";
+import { responseTokenUsage, type AiTokenUsage } from "@/lib/ai-usage.mts";
 import { getActor } from "@/lib/authz";
 import { matrixVoteState } from "@/lib/foda-matrix";
 import { readableEvidenceRationale } from "@/lib/mdep-affinity-draft";
@@ -299,6 +300,7 @@ export async function suggestMdepAffinities(form: FormData) {
   const evidenceById = new Map(evidence.map((item) => [item.id, { factorCode: item.factor, statement: item.statement }]));
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 25000);
   let suggestions: Array<{ direction: Direction; score: number; rationale: string; evidence_ids: string[] }>;
+  let tokenUsage: AiTokenUsage | null = null;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST", signal: controller.signal,
@@ -319,6 +321,7 @@ export async function suggestMdepAffinities(form: FormData) {
     });
     if (!response.ok) throw new Error(`service_${response.status}`);
     const payload = await response.json() as { output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
+    tokenUsage = responseTokenUsage(payload);
     const text = payload.output?.flatMap((o) => o.content ?? []).find((x) => x.type === "output_text")?.text;
     if (!text) throw new Error("response_empty");
     suggestions = (JSON.parse(text) as { suggestions: typeof suggestions }).suggestions;
@@ -346,7 +349,8 @@ export async function suggestMdepAffinities(form: FormData) {
     db.prepare("INSERT INTO mdep_affinity_drafts (id, assessment_id, action_id, suggestions_json, model) VALUES (?, ?, ?, ?, ?) ON CONFLICT(assessment_id, action_id) DO UPDATE SET suggestions_json = excluded.suggestions_json, model = excluded.model, created_at = CURRENT_TIMESTAMP")
       .bind(crypto.randomUUID(), mdep.id, action.id, JSON.stringify(suggestions), "gpt-4.1-mini"),
     audit(db, actor, cycle.id, "mdep.ai_draft_created", "mdep_assessment", mdep.id,
-      { actionId: action.id, suggestions, model: "gpt-4.1-mini", provisional: true, revision: mdep.revision + 1 }),
+      { actionId: action.id, suggestions, model: "gpt-4.1-mini", tokenUsage,
+        provisional: true, revision: mdep.revision + 1 }),
   ]);
   refresh(); redirect(`${porterPath}?suggested=${encodeURIComponent(action.id)}#accion-${encodeURIComponent(action.id)}`);
 }

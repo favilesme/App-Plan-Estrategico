@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getD1 } from "@/db";
 import { getActor } from "@/lib/authz";
+import { responseTokenUsage, type AiTokenUsage } from "@/lib/ai-usage.mts";
 import { type FodaSet } from "@/lib/foda";
 import { CROSS_SCORES, VULNERABILITY_LEVELS, matrixPairs, matrixVoteState, quadrantResults,
   type CrossScoreValue, type FrozenFoda, type MatrixVersion, type QuantifiedQuadrant, type VulnerabilityLevel } from "@/lib/foda-matrix";
@@ -118,6 +119,7 @@ export async function suggestFodaCross(form: FormData) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25000);
   let suggestion: { score: number; rationale: string; evidence_ids: string[] };
+  let tokenUsage: AiTokenUsage | null = null;
   try {
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST", signal: controller.signal,
@@ -137,6 +139,7 @@ export async function suggestFodaCross(form: FormData) {
     });
     if (!response.ok) throw new Error("AI request failed");
     const payload = await response.json() as { output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
+    tokenUsage = responseTokenUsage(payload);
     const content = payload.output?.flatMap((item) => item.content ?? []).find((item) => item.type === "output_text")?.text;
     if (!content) throw new Error("AI response empty");
     suggestion = JSON.parse(content) as typeof suggestion;
@@ -158,7 +161,8 @@ export async function suggestFodaCross(form: FormData) {
         suggestion.rationale.trim(), JSON.stringify(suggestion.evidence_ids)),
     audit(db, actor, cycle.id, "foda.ai_suggestion_created", "foda_matrix", matrix.id,
       { quadrant, internalId, externalId, score: suggestion.score, rationale: suggestion.rationale.trim(),
-        evidenceIds: suggestion.evidence_ids, model: "gpt-4.1-mini", provisional: true, matrixRevision: matrix.revision + 1 }),
+        evidenceIds: suggestion.evidence_ids, model: "gpt-4.1-mini", tokenUsage,
+        provisional: true, matrixRevision: matrix.revision + 1 }),
   ]);
   refresh(); redirect(`${path}?matrix=${matrix.id}&quadrant=${quadrant}&pair=${internalId}:${externalId}&suggested=1`);
 }
