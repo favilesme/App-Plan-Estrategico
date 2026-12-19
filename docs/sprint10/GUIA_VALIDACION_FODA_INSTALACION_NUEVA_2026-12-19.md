@@ -13,11 +13,11 @@ Las evidencias de este ensayo describen **un documento de escenario inventado**,
    > [SIMULADO PARA PRUEBA] La recopilación cubre los ámbitos operativo, comercial y financiero del escenario QA. Los tres antecedentes están clasificados como supuestos, con fuente sintética y período identificados. Apruebo la integridad de la recopilación para continuar el ensayo; esta revisión no convierte hipótesis en datos verificados, no acredita demanda ni gasto ejecutado y no aprueba la estrategia.
 
    Este paso es obligatorio antes de congelar FODA, aunque los líderes pueden preparar su participación antes. Si discrepa, el consultor debe elegir «Solicitar cambios» y dejar el motivo.
-2. **Líder A `mainesmo1946@gmail.com`:** en FODA base elegir **«Validar lista»** y, si su lectura coincide, pegar:
+2. **Líder A, desde su cuenta nominal ya vinculada:** en FODA base elegir **«Validar lista»** y, si su lectura coincide, pegar:
 
    > [SIMULADO PARA PRUEBA] Revisé la lista v1, revisión 6: F1 y F2 son capacidades internas del escenario; D1 y D2 son limitaciones internas; O1 y A1 son condiciones externas hipotéticas. Los seis factores tienen una referencia sintética y no muestran duplicados de descripción. Valido esta clasificación únicamente para el ensayo QA. La validación no acredita prácticas, demanda, plazos ni gastos reales.
 
-3. **Líder B `helenitaarevalo235@gmail.com`:** para ensayar la excepción metodológica, elegir **«Registrar duda para el consultor»** y, si desea plantear este caso de prueba, pegar:
+3. **Líder B, desde su cuenta nominal ya vinculada:** para ensayar la excepción metodológica, elegir **«Registrar duda para el consultor»** y, si desea plantear este caso de prueba, pegar:
 
    > [SIMULADO PARA PRUEBA] Planteo una duda metodológica sobre O1 y A1 de la lista v1, revisión 6: sus fuentes son un pliego y un cambio de calendario inventados para QA. ¿Es correcto congelarlos como factores del escenario sin presentarlos como demanda ni amenaza real? Pido que el consultor deje explícito el límite de uso antes del cierre. Esta duda es parte del ensayo, no una afirmación sobre el mercado.
 
