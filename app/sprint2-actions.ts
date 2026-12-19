@@ -11,6 +11,7 @@ import {
   philosophyQuestions, statementSubject,
 } from "@/lib/sprint2";
 import { METHODOLOGY_VERSION } from "@/lib/methodology";
+import { philosophyStatementWriteSql } from "@/lib/sprint2-statement-write.mts";
 import { resolveValueReview, valueReviewSubject } from "@/lib/value-review";
 
 const clean = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -135,15 +136,25 @@ export async function savePhilosophyStatement(form: FormData) {
   const kind = clean(form, "kind");
   const statement = clean(form, "statement");
   if (!["mission", "vision"].includes(kind) || statement.length < 20 || statement.length > 3000) redirect("/organizacion/filosofia?error=invalid");
+  const expectedRaw = clean(form, "expected_version");
+  const expectedVersion = Number(expectedRaw);
+  if (!/^(0|[1-9]\d*)$/.test(expectedRaw) || !Number.isSafeInteger(expectedVersion)) redirect("/organizacion/filosofia?error=stale#enunciados");
   const answers = await getPhilosophyAnswers(cycle.id);
-  if (philosophyQuestions.some((item) => item.group === kind && !answers.some((answer) => answer.question_key === item.key && answer.answer))) redirect("/organizacion/filosofia?error=incomplete");
+  const questions = philosophyQuestions.filter((item) => item.group === kind);
+  const supportingAnswers = questions.map((item) => answers.find((answer) => answer.question_key === item.key));
+  if (supportingAnswers.some((answer) => !answer?.answer)) redirect("/organizacion/filosofia?error=incomplete#enunciados");
   const prior = await db.prepare("SELECT id, statement, version FROM philosophy_statements WHERE cycle_id = ? AND kind = ?").bind(cycle.id, kind).first<{ id: string; statement: string; version: number }>();
+  if (expectedVersion !== (prior?.version ?? 0)) redirect("/organizacion/filosofia?error=stale#enunciados");
   const id = prior?.id ?? crypto.randomUUID();
-  await db.batch([
-    db.prepare("INSERT INTO philosophy_statements (id, cycle_id, kind, statement, updated_by_user_id) VALUES (?, ?, ?, ?, ?) ON CONFLICT(cycle_id, kind) DO UPDATE SET statement = excluded.statement, version = philosophy_statements.version + 1, updated_by_user_id = excluded.updated_by_user_id, updated_at = CURRENT_TIMESTAMP")
-      .bind(id, cycle.id, kind, statement, actor.user.userId),
-    auditStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.statement_saved", "philosophy_statement", id, { kind, previous: prior, statement, origin: "client_draft" }),
+  const answerVersions = supportingAnswers.map((answer) => `${answer!.id}:v${answer!.version}`);
+  const answerBindings = supportingAnswers.flatMap((answer, index) => [answer!.id, cycle.id, questions[index].key, answer!.version]);
+  const [saved] = await db.batch([
+    db.prepare(philosophyStatementWriteSql(questions.length))
+      .bind(id, cycle.id, kind, statement, actor.user.userId, ...answerBindings, expectedVersion),
+    auditChangedStatement(db, actor.organizationId!, cycle.id, actor, "philosophy.statement_saved", "philosophy_statement", id,
+      { kind, previous: prior, statement, answerVersions, origin: "client_draft" }),
   ]);
+  if (saved.meta.changes !== 1) redirect("/organizacion/filosofia?error=stale#enunciados");
   await updateProfileProgress(cycle.id, actor.user.userId); refresh(); redirect("/organizacion/filosofia?saved=1#enunciados");
 }
 
