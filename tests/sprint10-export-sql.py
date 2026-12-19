@@ -12,10 +12,12 @@ for migration in sorted((root / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql")):
     db.executescript(migration.read_text())
 
 
-def rejected(sql, values=()):
+def rejected(sql, values=(), reason=None):
     try:
         db.execute(sql, values)
-    except sqlite3.IntegrityError:
+    except sqlite3.IntegrityError as error:
+        if reason is not None:
+            assert reason in str(error), f"Expected {reason}, got {error}"
         return
     raise AssertionError("Expected SQLite to reject an invalid archive mutation")
 
@@ -33,6 +35,43 @@ insert = """INSERT INTO export_documents (id, organization_id, cycle_id, report_
 args = ('report', 'a' * 64, 'a' * 64, 'b' * 64)
 rejected(insert, args)  # A stored baseline without the nominal audit is ineligible.
 db.execute("INSERT INTO audit_events (id, organization_id, cycle_id, actor_user_id, actor_email, event_type, subject_type, subject_id) VALUES ('a1', 'org', 'cycle', 'director', 'director@example.invalid', 'sprint10.planning_baseline.approved', 'planning_baseline', 'lb')")
+
+# Valid IDs from a second organization must not be composable into the first
+# organization's planning, period-close or export records.
+db.execute("INSERT INTO organizations (id, name, sector, created_by_user_id) VALUES ('org2', '[SIMULADO PARA PRUEBA] QA 2', 'ensayo', 'director2')")
+db.execute("INSERT INTO strategy_cycles (id, organization_id, name, start_date, end_date, methodology_version) VALUES ('cycle2', 'org2', '2025', '2025-01-01', '2025-12-31', 'AP-PE-2026.09-MDEP-1.1')")
+db.execute("INSERT INTO strategy_cycles (id, organization_id, name, start_date, end_date, methodology_version) VALUES ('cycle-alt', 'org', '2026', '2026-01-01', '2026-12-31', 'AP-PE-2026.09-MDEP-1.1')")
+db.execute("INSERT INTO members (id, organization_id, auth_user_id, email, display_name, role, is_leader, is_director) VALUES ('m2', 'org2', 'director2', 'director2@example.invalid', 'Dirección QA 2', 'owner', 1, 1)")
+rejected("""INSERT INTO planning_baselines (id, organization_id, cycle_id, version,
+  snapshot_json, snapshot_sha256, manifest_json, methodology_version,
+  approved_by_member_id, approved_by_user_id, rationale)
+  VALUES ('cross-baseline', 'org', 'cycle2', 1, '{}', ?, '[]',
+  'AP-PE-2026.09-MDEP-1.1', 'm', 'director', '[SIMULADO PARA PRUEBA] Cruce')""",
+  ('a' * 64,), 'planning_baseline_integrity_required')
+rejected("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
+  quarter_key, revision, status, planning_baseline_id, source_followups_json,
+  snapshot_json, snapshot_sha256, rationale, decided_by_member_id, decided_by_user_id)
+  VALUES ('cross-close', 'org2', 'cycle2', '2025-Q1', 1, 'closed', 'lb',
+  '["f"]', '{"x":1}', ?, '[SIMULADO PARA PRUEBA] Cierre cruzado rechazado',
+  'm2', 'director2')""", ('1' * 64,), 'followup_period_event_invalid')
+rejected("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
+  quarter_key, revision, status, planning_baseline_id, source_followups_json,
+  snapshot_json, snapshot_sha256, rationale, decided_by_member_id, decided_by_user_id)
+  VALUES ('cross-cycle-close', 'org', 'cycle-alt', '2026-Q1', 1, 'closed', 'lb',
+  '["f"]', '{"x":1}', ?, '[SIMULADO PARA PRUEBA] Cierre de ciclo cruzado rechazado',
+  'm', 'director')""", ('1' * 64,), 'followup_period_event_invalid')
+rejected("""INSERT INTO export_documents (id, organization_id, cycle_id,
+  report_type, source_id, source_version, source_sha256, baseline_id,
+  baseline_sha256, source_manifest_json, render_version, r2_key, pdf_sha256,
+  byte_size, created_by_member_id, created_by_user_id)
+  VALUES ('cross-export', 'org2', 'cycle2', 'planning', 'lb', 1, ?, 'lb', ?,
+  '[]', 'sprint10-pdf-v5', 'reports/org2/cycle2/planning/lb/cross-export.pdf',
+  ?, 300, 'm2', 'director2')""", ('a' * 64, 'a' * 64, 'b' * 64), 'export_document_invalid')
+assert db.execute("SELECT COUNT(*) FROM planning_baselines WHERE id = 'cross-baseline'").fetchone()[0] == 0
+assert db.execute("SELECT COUNT(*) FROM followup_period_events WHERE id = 'cross-close'").fetchone()[0] == 0
+assert db.execute("SELECT COUNT(*) FROM followup_period_events WHERE id = 'cross-cycle-close'").fetchone()[0] == 0
+assert db.execute("SELECT COUNT(*) FROM export_documents WHERE id = 'cross-export'").fetchone()[0] == 0
+
 db.execute(insert, args)
 rejected(insert, ('duplicate', 'a' * 64, 'a' * 64, 'b' * 64))
 db.execute(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v3'")
@@ -120,4 +159,4 @@ rejected(annual_v3, ('stale', 5, 'annual-pdf-v5', snapshot, 'g' * 64,
   'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64))
 assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 4
 latest_migration = max(path.name[:4] for path in (root / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql"))
-print(f"migrations 0000-{latest_migration}: nominal gates, immutable archives, render v5 alongside prior bytes, annual source-currentness passed")
+print(f"migrations 0000-{latest_migration}: nominal gates, cross-organization rejection, immutable archives, render v5 alongside prior bytes, annual source-currentness passed")
