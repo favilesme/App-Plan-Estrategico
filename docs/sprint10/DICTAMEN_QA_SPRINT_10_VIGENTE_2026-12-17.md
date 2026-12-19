@@ -4,6 +4,8 @@
 
 Este dictamen sustituye como **lectura de estado** las adendas cronológicas del [dictamen anterior](DICTAMEN_QA_SPRINT_10_2026-12-17.md). Las actas enlazadas conservan evidencia e historia de cada versión.
 
+**Actualización verificada el 19-12-2026, 15:25 UTC:** el calendario acordado continúa guardado sin una segunda escritura. En la instalación nueva, D1 y la UI alojada confirman misión y visión **v3 aprobadas por el consultor nominal**; los tres valores v1 están registrados y pendientes de revisión. QA decisiones pasó a **v45** e instalación a **v24**, ambos despliegues `succeeded`, con la procedencia IA separada del estado de aprobación. La fuente principal es `483c91dc35932ba247e6fdeb0e4c2347161cfbf6` antes del ajuste documental y de la salida del ensayo SQL. Pasaron **95/95 Node**, **19/19 Python**, migraciones `0000`–`0023`, ESLint completo, TypeScript y ambos builds. El Site comercial sigue v38. Esta actualización prevalece sobre los conteos y estados anteriores descritos abajo; [acta actual](ACTA_QA_FILOSOFIA_APROBADA_VALORES_Y_UI_V45_V24_2026-12-19.md), [control de cierre](SPRINT_10_QA_CLOSURE.md) e [informe QA](FINAL_QA_REPORT.md). Sprint 10 permanece **NO CERRADO / NO-GO**.
+
 ## Entornos y fuente
 
 | Elemento | Estado observado |

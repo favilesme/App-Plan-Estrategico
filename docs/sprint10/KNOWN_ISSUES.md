@@ -1,0 +1,17 @@
+# Sprint 10 · Defectos y límites abiertos
+
+**Corte:** 19-12-2026, 15:25 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
+
+| ID | Prioridad de liberación | Estado y efecto | Próxima comprobación |
+| --- | --- | --- | --- |
+| S10-G1 | Bloqueante | Valores v1 y diagnóstico de la instalación nueva sin revisión nominal; FODA sin votos. Impide recorrer puertas metodológicas. | Consultor y líderes/dirección desde sus sesiones; cotejo D1 y auditoría. |
+| S10-G2 | Bloqueante | No hay línea base ni cierres en la instalación nueva. | Completar plan sintético y decisión de dirección; ensayar cuatro períodos, reapertura e historial. |
+| S10-G3 | Bloqueante | No se verificaron PDF trimestral y anual elegibles de la misma instancia, ni denegación de descarga por roles autenticados. | Emitir solo tras elegibilidad; comparar fuentes/versiones, huellas y permisos. |
+| S10-G4 | Bloqueante | Accesibilidad integral WCAG 2.2 AA y PDF accesible sin verificar. | Ensayo con teclado y lector de pantalla en flujos posteriores y otros roles. |
+| S10-G5 | Bloqueante | El consumo/coste de IA no está atribuido a la instalación nueva; allí falta el secreto. | Cuenta propietaria configura secreto solo en QA y coteja solicitud y panel por proyecto/fecha. |
+| S10-G6 | Bloqueante | Respaldo y restauración, aislamiento entre dos organizaciones en una D1 y seguridad multirol alojada sin prueba completa. | Ensayos aislados sin datos reales, plan de reversión y evidencia de recuperación. |
+| S10-P2-01 | Resuelto | La procedencia IA decía «decisión humana pendiente» cuando los enunciados estaban aprobados. | Corregido en fuente `483c91d` y QA v45/v24; ver [acta](ACTA_QA_FILOSOFIA_APROBADA_VALORES_Y_UI_V45_V24_2026-12-19.md). |
+| S10-P3-01 | Resuelto | El script SQL de prueba imprimía `0000-0022` aunque aplicaba también `0023`. | Mensaje derivado de la última migración y nueva ejecución satisfactoria: `0000-0023`. |
+| S10-PRIV-01 | Pendiente de decisión | Dos correos de líderes sintéticos permanecen en commits anteriores de la rama pública. El contenido actual evita repetirlos. | Evaluar purga del historial con autorización específica y coordinación de SHA; no reescribir Git sin ella. |
+
+No se declara cero defectos P0/P1 de toda la aplicación mientras las comprobaciones obligatorias de seguridad e integridad sigan pendientes. El [dictamen de QA](FINAL_QA_REPORT.md) conserva NO-GO.

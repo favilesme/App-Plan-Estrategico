@@ -119,4 +119,5 @@ db.execute("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
 rejected(annual_v3, ('stale', 5, 'annual-pdf-v5', snapshot, 'g' * 64,
   'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64))
 assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 4
-print("migrations 0000-0022: nominal gates, immutable archives, render v5 alongside prior bytes, annual source-currentness passed")
+latest_migration = max(path.name[:4] for path in (root / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql"))
+print(f"migrations 0000-{latest_migration}: nominal gates, immutable archives, render v5 alongside prior bytes, annual source-currentness passed")
