@@ -1,0 +1,7 @@
+# Sprint 10 · Cribado de contraste en QA instalación
+
+**Fecha:** 19-12-2026 UTC. **Site:** QA instalación v16 `appgprj_6b2431ebbcc4819181b971cd19d4e5e9`; sesión propietaria; solo lectura. No se modificaron datos, permisos ni aprobaciones.
+
+Se recorrieron la portada, Equipo, Organización, Filosofía, Diagnóstico, Análisis interno y externo, FODA base y matriz, Formulación, Porter, Objetivos, Iniciativas, Ejecución, KPI, Seguimiento, Revisión, Informe y Exportaciones: **19 rutas**. Para texto visible directo en encabezados, párrafos, etiquetas, listas, enlaces y botones, se comparó el color calculado del texto con el fondo opaco más cercano de sus ancestros. Se aplicó umbral **4,5:1** para texto normal y **3:1** para texto grande según tamaño y peso CSS. La muestra de Exportaciones incluyó 115 elementos de texto directo. El cribado no produjo candidatos por debajo de esos umbrales en las 19 rutas vistas.
+
+**Límites:** este cálculo no compone transparencias, imágenes, gradientes, superposiciones ni pseudo elementos; tampoco revisa todos los estados de foco, error, selección o deshabilitado. Algunas rutas posteriores muestran puertas bloqueadas en este ciclo y no expusieron aún sus formularios. No se probó lector de pantalla ni contraste del PDF. Por ello el resultado es un **cribado preliminar**, no una certificación WCAG ni evidencia de accesibilidad integral. La apertura de rutas y las pruebas de nombres de controles figuran en el [acta v37/v16](ACTA_QA_INDICADORES_PROGRESO_V37_V16_2026-12-19.md).
