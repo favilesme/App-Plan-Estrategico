@@ -6,7 +6,9 @@
 - **ESTADO DE QA:** NO APROBADO
 - **ESTADO DEL PRODUCTO:** NO LISTO PARA CLIENTES
 - **DECISIÓN DE LANZAMIENTO:** NO-GO
-**Corte:** 19-12-2026, 16:14 UTC.
+**Corte:** 19-12-2026, 16:29 UTC.
+
+**Actualización vigente:** el código `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c` corrigió la procedencia de la medición final de KPI en los PDF y añadió el renderizador v6 con migración `0025`. QA decisiones v49 e instalación v28 están `succeeded`, acceso `custom` rev1. La [emisión alojada de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) coincidió entre D1, auditoría, descarga y SHA-256; cuatro PDF anteriores permanecen en D1. Pasaron 97/97 Node, 22/22 Python, SQL `0000`–`0025`, lint, tipos y tres builds. Los informes de corte elegibles y la prueba integral de la instalación nueva siguen pendientes. Este párrafo prevalece sobre los SHAs, versiones y migraciones históricos que figuran abajo. **NO-GO.**
 
 **Actualización:** el commit de código `0cbebf4` registra en auditoría los tokens que devuelve Responses para propuestas IA válidas, sin inferir coste. Pasaron 97/97 pruebas Node, TypeScript, ESLint y builds de fuente y ambos QA. QA decisiones v48 e instalación v27 están `succeeded`, con acceso `custom` rev1 y datos previos conservados. La instalación nueva aún carece de `OPENAI_API_KEY`; no se ha comprobado allí una solicitud IA. Esta actualización y su [acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md) prevalecen sobre los SHAs, versiones y conteos anteriores de este documento. **NO-GO.**
 

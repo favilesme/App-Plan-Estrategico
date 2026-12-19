@@ -1,6 +1,8 @@
 # Sprint 10 · Control de cierre
 
-**Estado al 19-12-2026, 16:06 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+**Estado al 19-12-2026, 16:29 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+**Actualización vigente:** fuente `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c`; QA decisiones v49 e instalación v28. Se verificó la [emisión y descarga de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) con D1, auditoría y bytes R2; el PDF de corte elegible sigue pendiente. Pasaron 97/97 Node, 22/22 Python y SQL `0000`–`0025`. El Site de instalación nueva aún no tiene línea base, cierre ni PDF y conserva pendientes nominales. Las cifras de v48/v27/`0024` en la matriz son históricas. **NO CERRADO / NO-GO.**
 
 **Actualización 16:14 UTC:** QA decisiones v48 e instalación v27 desplegadas desde el código `0cbebf4`; [trazabilidad de tokens IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md) probada en código, aún sin llamada alojada en instalación nueva. Regresión Node 97/97. Los estados de criterios de salida no cambian. **NO CERRADO / NO-GO.**
 
