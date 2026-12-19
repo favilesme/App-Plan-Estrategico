@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Miniflare } from 'miniflare';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { diagnosticReviewSql, statementReviewSql, valueReviewSql } from '../lib/sprint2-review-write.mts';
 
 async function fixture(label) {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: `sprint10-review-${label}` } });
+    d1Databases: { DB: `sprint10-review-${label}` } }));
   const db = await mf.getD1Database('DB');
   await db.prepare('CREATE TABLE approvals (id TEXT PRIMARY KEY, cycle_id TEXT, gate_key TEXT, subject_id TEXT, status TEXT, reviewer_user_id TEXT, rationale TEXT, source_ids_json TEXT, methodology_version TEXT)').run();
   await db.prepare('CREATE TABLE philosophy_statements (id TEXT PRIMARY KEY, cycle_id TEXT, kind TEXT, version INTEGER)').run();

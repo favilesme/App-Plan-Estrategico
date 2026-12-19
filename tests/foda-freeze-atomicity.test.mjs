@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Miniflare } from "miniflare";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
 const source = readFileSync(new URL("../app/foda-actions.ts", import.meta.url), "utf8");
 function statement(pattern) {
@@ -20,9 +20,9 @@ const reopenAudit = reopenSource.match(/db\.prepare\(`(INSERT INTO audit_events[
 assert.ok(reopenAudit, "reopen audit SQL absent");
 
 async function fixture() {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: `foda-freeze-${crypto.randomUUID()}` } });
+    d1Databases: { DB: `foda-freeze-${crypto.randomUUID()}` } }));
   const db = await mf.getD1Database("DB");
   await db.prepare("CREATE TABLE foda_sets (id TEXT PRIMARY KEY, version INTEGER, revision INTEGER, status TEXT, frozen_at TEXT, frozen_by_user_id TEXT, updated_at TEXT)").run();
   await db.prepare("CREATE TABLE foda_factors (id TEXT PRIMARY KEY, set_id TEXT, status TEXT)").run();

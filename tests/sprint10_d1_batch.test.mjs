@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Miniflare } from "miniflare";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 
 const action = readFileSync(new URL("../app/sprint2-actions.ts", import.meta.url), "utf8");
 const answerSql = action.match(/const answerWriteSql = `([\s\S]*?)`;/)?.[1];
@@ -13,9 +13,9 @@ assert.ok(answerSql && auditSql, "the action SQL must remain extractable for thi
 assert.ok(valueSql && diagnosticSql && changedAuditSql, "the versioned update SQL must remain extractable for this test");
 
 test("D1 batch only audits a successful versioned philosophy write", async () => {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: "sprint10-philosophy" } });
+    d1Databases: { DB: "sprint10-philosophy" } }));
   try {
     const db = await mf.getD1Database("DB");
     await db.prepare("CREATE TABLE philosophy_answers (id TEXT PRIMARY KEY, cycle_id TEXT NOT NULL, question_key TEXT NOT NULL, answer TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, updated_by_user_id TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(cycle_id, question_key))").run();
@@ -44,9 +44,9 @@ test("D1 batch only audits a successful versioned philosophy write", async () =>
 });
 
 test("D1 batch leaves no audit for stale value and diagnostic edits", async () => {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: "sprint10-value-diagnostic" } });
+    d1Databases: { DB: "sprint10-value-diagnostic" } }));
   try {
     const db = await mf.getD1Database("DB");
     await db.prepare("CREATE TABLE value_behaviors (id TEXT PRIMARY KEY, cycle_id TEXT, value_name TEXT, behavior TEXT, mission_link TEXT, vision_link TEXT, version INTEGER NOT NULL DEFAULT 1, updated_by_user_id TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP)").run();

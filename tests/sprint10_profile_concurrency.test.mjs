@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Miniflare } from "miniflare";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { dependentStatementBumpSql, projectProfileChanged, projectProfileFingerprint,
   projectProfileInsertSql, projectProfileRevisionSql, projectProfileUpdateSql } from "../lib/sprint2-profile-write.mts";
 
@@ -10,9 +10,9 @@ const auditSql = action.match(/const writes = \[write,\s*db\.prepare\("(INSERT I
 assert.ok(auditSql, "profile audit SQL must remain extractable");
 
 test("profile first save and concurrent edits retain the winner's author and audit", async () => {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: "sprint10-profile-concurrency" } });
+    d1Databases: { DB: "sprint10-profile-concurrency" } }));
   try {
     const db = await mf.getD1Database("DB");
     await db.prepare("CREATE TABLE project_profiles (id TEXT PRIMARY KEY, cycle_id TEXT NOT NULL UNIQUE, scope TEXT NOT NULL, calendar_notes TEXT NOT NULL, primary_sources TEXT NOT NULL, secondary_sources TEXT NOT NULL, updated_by_user_id TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();

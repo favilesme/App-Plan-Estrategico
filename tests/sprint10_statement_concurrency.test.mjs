@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { Miniflare } from "miniflare";
+import { Miniflare, convertV4MiniflareOptions } from "miniflare";
 import { philosophyStatementWriteSql } from "../lib/sprint2-statement-write.mts";
 
 const action = readFileSync(new URL("../app/sprint2-actions.ts", import.meta.url), "utf8");
@@ -9,9 +9,9 @@ const auditSql = action.match(/function auditChangedStatement[\s\S]*?db\.prepare
 assert.ok(auditSql, "conditional audit SQL must remain extractable");
 
 test("concurrent statement drafts keep one author, one version and one audit", async () => {
-  const mf = new Miniflare({ modules: true,
+  const mf = new Miniflare(convertV4MiniflareOptions({ modules: true,
     script: "export default { fetch() { return new Response('ok'); } };",
-    d1Databases: { DB: "sprint10-statement-concurrency" } });
+    d1Databases: { DB: "sprint10-statement-concurrency" } }));
   try {
     const db = await mf.getD1Database("DB");
     await db.prepare("CREATE TABLE philosophy_answers (id TEXT PRIMARY KEY, cycle_id TEXT, question_key TEXT, answer TEXT, version INTEGER NOT NULL DEFAULT 1, UNIQUE(cycle_id,question_key))").run();
