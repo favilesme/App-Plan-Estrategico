@@ -127,6 +127,7 @@ export const philosophyStatements = sqliteTable("philosophy_statements", {
   cycleId: text("cycle_id").notNull().references(() => strategyCycles.id),
   kind: text("kind").notNull(),
   statement: text("statement").notNull(),
+  draftOrigin: text("draft_origin").notNull().default("unspecified"),
   version: integer("version").notNull().default(1),
   updatedByUserId: text("updated_by_user_id").notNull(),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),

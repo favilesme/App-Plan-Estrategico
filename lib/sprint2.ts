@@ -16,7 +16,7 @@ export const philosophyQuestions = [
 
 export type PhilosophyQuestionKey = (typeof philosophyQuestions)[number]["key"];
 export type PhilosophyAnswer = { id: string; question_key: string; answer: string; version: number; updated_by_user_id: string; updated_at: string };
-export type PhilosophyStatement = { id: string; kind: "mission" | "vision"; statement: string; version: number; updated_by_user_id: string; updated_at: string };
+export type PhilosophyStatement = { id: string; kind: "mission" | "vision"; statement: string; draft_origin: "human_draft" | "ai_assisted_draft" | "unspecified"; version: number; updated_by_user_id: string; updated_at: string };
 export type ValueBehavior = { id: string; value_name: string; behavior: string; mission_link: string | null; vision_link: string | null; version: number; updated_by_user_id: string; updated_at: string };
 export type DiagnosticInput = { id: string; area: string; classification: string; statement: string; source_type: string; source_detail: string; period: string; version: number; created_by_user_id: string; updated_by_user_id: string; updated_at: string };
 export type ProjectProfile = { id: string; scope: string; calendar_notes: string; primary_sources: string; secondary_sources: string; updated_by_user_id: string; updated_at: string };
@@ -30,7 +30,7 @@ export async function getPhilosophyAnswers(cycleId: string) {
   return result.results ?? [];
 }
 export async function getPhilosophyStatements(cycleId: string) {
-  const result = await getD1().prepare("SELECT id, kind, statement, version, updated_by_user_id, updated_at FROM philosophy_statements WHERE cycle_id = ?")
+  const result = await getD1().prepare("SELECT id, kind, statement, draft_origin, version, updated_by_user_id, updated_at FROM philosophy_statements WHERE cycle_id = ?")
     .bind(cycleId).all<PhilosophyStatement>();
   return result.results ?? [];
 }

@@ -162,6 +162,13 @@
       "when": 1797534600000,
       "tag": "0022_pdf_render_v5",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1797688800000,
+      "tag": "0023_statement_draft_origin",
+      "breakpoints": true
     }
   ]
 }

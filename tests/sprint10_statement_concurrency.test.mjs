@@ -16,6 +16,10 @@ test("concurrent statement drafts keep one author, one version and one audit", a
     const db = await mf.getD1Database("DB");
     await db.prepare("CREATE TABLE philosophy_answers (id TEXT PRIMARY KEY, cycle_id TEXT, question_key TEXT, answer TEXT, version INTEGER NOT NULL DEFAULT 1, UNIQUE(cycle_id,question_key))").run();
     await db.prepare("CREATE TABLE philosophy_statements (id TEXT PRIMARY KEY, cycle_id TEXT, kind TEXT, statement TEXT, version INTEGER NOT NULL DEFAULT 1, updated_by_user_id TEXT, updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(cycle_id,kind))").run();
+    await db.prepare("INSERT INTO philosophy_statements (id,cycle_id,kind,statement,updated_by_user_id) VALUES ('legacy','other-cycle','vision','Aprobación anterior','prior-editor')").run();
+    await db.prepare(readFileSync(new URL("../drizzle/0023_statement_draft_origin.sql", import.meta.url), "utf8")).run();
+    const legacy = await db.prepare("SELECT statement, version, draft_origin FROM philosophy_statements WHERE id='legacy'").first();
+    assert.deepEqual(legacy, { statement: "Aprobación anterior", version: 1, draft_origin: "unspecified" });
     await db.prepare("CREATE TABLE audit_events (id TEXT PRIMARY KEY, organization_id TEXT, cycle_id TEXT, actor_user_id TEXT, actor_email TEXT, event_type TEXT, subject_type TEXT, subject_id TEXT, payload_json TEXT)").run();
     const keys = ["mission_who", "mission_what", "mission_how", "mission_for_whom"];
     for (let i = 0; i < keys.length - 1; i++) {
@@ -26,7 +30,7 @@ test("concurrent statement drafts keep one author, one version and one audit", a
       const binds = keys.flatMap((key, i) => [`answer-${i}`, "cycle", key, answerVersions[i]]);
       return db.batch([
         db.prepare(philosophyStatementWriteSql(keys.length)).bind(statementId, "cycle", "mission",
-          `[SIMULADO PARA PRUEBA] Misión redactada por ${label}`, label, ...binds, expectedStatementVersion),
+          `[SIMULADO PARA PRUEBA] Misión redactada por ${label}`, "ai_assisted_draft", label, ...binds, expectedStatementVersion),
         db.prepare(auditSql).bind(`audit-${label}`, "org", "cycle", label, `${label}@example.invalid`,
           "philosophy.statement_saved", "philosophy_statement", statementId, "{}"),
       ]);
@@ -44,8 +48,9 @@ test("concurrent statement drafts keep one author, one version and one audit", a
     ]);
     assert.deepEqual(initial.map(([row]) => row.meta.changes).sort(), [0, 1]);
     assert.deepEqual(initial.map(([, row]) => row.meta.changes).sort(), [0, 1]);
-    const first = await db.prepare("SELECT id,version,updated_by_user_id FROM philosophy_statements WHERE cycle_id='cycle' AND kind='mission'").first();
+    const first = await db.prepare("SELECT id,version,draft_origin,updated_by_user_id FROM philosophy_statements WHERE cycle_id='cycle' AND kind='mission'").first();
     assert.equal(first.version, 1);
+    assert.equal(first.draft_origin, "ai_assisted_draft");
     assert.ok(["leader-a", "leader-b"].includes(first.updated_by_user_id));
 
     const edits = await Promise.all([
