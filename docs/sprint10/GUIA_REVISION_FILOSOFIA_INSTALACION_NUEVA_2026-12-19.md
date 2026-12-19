@@ -4,11 +4,11 @@
 
 ## Puerta 1 · acuerdo del equipo
 
-Dirección y ambos líderes leen las diez respuestas y los dos enunciados v2 de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md). Si los tres acuerdan exactamente los borradores, Francisco comunica el acuerdo para registrar la dependencia. Si alguien propone un ajuste, se guarda una nueva versión como borrador con procedencia explícita; después hay que revisar esa versión nueva. El guardado realizado por el propietario no reemplaza este acuerdo.
+Francisco confirmó el **19-12-2026** que dirección y ambos líderes acuerdan los textos exactos de misión y visión v2 de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md). Es una confirmación comunicada en la conversación, no un voto ni una aprobación registrada en D1. Si alguien propone un ajuste posterior, se guarda una nueva versión como borrador con procedencia explícita y se revisa esa nueva versión.
 
 ## Puerta 2 · consultor nominal
 
-El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arriba. Comprueba que cada texto y su número de versión coinciden con lo acordado, y lee las respuestas de apoyo. Si su juicio es favorable, puede pegar los fundamentos siguientes en **«Fundamento de la revisión»**, uno por enunciado, y pulsar el botón de aprobación correspondiente. Si no coincide, utiliza **«Solicitar cambios»** con motivo propio. No debe aprobar por el hecho de que el texto esté preparado aquí.
+El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arriba **tras recargar la página**, comprueba que cada texto y su número de versión coinciden con lo acordado, y lee las respuestas de apoyo. Si su juicio es favorable, puede pegar los fundamentos siguientes en **«Fundamento de la revisión»**, uno por enunciado, y pulsar el botón de aprobación correspondiente. Si no coincide, utiliza **«Solicitar cambios»** con motivo propio. No debe aprobar por el hecho de que el texto esté preparado aquí. Un formulario abierto antes de la última publicación puede ser rechazado como obsoleto; en ese caso debe recargar y revisar de nuevo.
 
 **Misión v2 · fundamento propuesto:**
 
