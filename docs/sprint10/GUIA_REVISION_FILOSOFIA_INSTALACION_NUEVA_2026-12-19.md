@@ -1,16 +1,16 @@
 # Sprint 10 · revisión nominal de filosofía en la instalación QA
 
-**Estado:** textos propuestos para un ensayo `[SIMULADO PARA PRUEBA]`; ninguna revisión o aprobación se registra por esta guía. [Filosofía en el QA nuevo](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site/organizacion/filosofia#enunciados). Tras guardar el calendario acordado, la cuenta propietaria verificó misión `7d371730-755e-4367-8662-aef0f8fe6f81` **v3** y visión `d6a9395f-8920-4b6a-94f3-8564c9d6fa35` **v3** con el mismo texto y `ai_assisted_draft`; D1 tiene cero aprobaciones. [Acta de calendario](ACTA_QA_CALENDARIO_ACORDADO_INSTALACION_2026-12-19.md).
+**Estado actual comprobado el 19-12-2026:** la guía contiene textos sintéticos propuestos; ella misma no registra decisiones. En la [Filosofía del QA nuevo](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site/organizacion/filosofia#valores), misión `7d371730-755e-4367-8662-aef0f8fe6f81` **v3** y visión `d6a9395f-8920-4b6a-94f3-8564c9d6fa35` **v3** tienen **dos aprobaciones nominales del consultor en D1**. Los tres valores v1 ya están registrados, pendientes de su revisión individual. Las puertas 1 y 2 siguientes documentan el recorrido realizado; la próxima intervención es la revisión de la puerta 3. [Acta de calendario](ACTA_QA_CALENDARIO_ACORDADO_INSTALACION_2026-12-19.md) y [dictamen vigente](DICTAMEN_QA_SPRINT_10_VIGENTE_2026-12-17.md).
 
-## Puerta 1 · acuerdo del equipo
+## Puerta 1 · acuerdo del equipo, realizado
 
 Francisco confirmó el **19-12-2026** que dirección y ambos líderes acuerdan los textos exactos de misión y visión v2 de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md). Es una confirmación comunicada en la conversación, no un voto ni una aprobación registrada en D1. Si alguien propone un ajuste posterior, se guarda una nueva versión como borrador con procedencia explícita y se revisa esa nueva versión.
 
 **Orden del ensayo:** el [calendario del encuadre](PROPUESTA_CALENDARIO_ENCUADRE_INSTALACION_2026-12-19.md) fue acordado y guardado; D1 confirmó que los enunciados pasaron a **v3** sin cambio de texto. El consultor revisa **estas versiones vigentes** junto con el contexto actualizado. El acuerdo sobre el texto v2 no es aprobación automática de v3.
 
-## Puerta 2 · consultor nominal
+## Puerta 2 · consultor nominal, realizado para misión y visión
 
-El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arriba, recarga la página, comprueba misión **v3** y visión **v3** con sus textos acordados, y lee las respuestas de apoyo y el encuadre. Si su juicio es favorable, puede adaptar los fundamentos siguientes a la **versión visible** en «Fundamento de la revisión», uno por enunciado, y pulsar el botón de aprobación correspondiente. Si no coincide, utiliza «Solicitar cambios» con motivo propio. No debe aprobar por el hecho de que el texto esté preparado aquí. Un formulario abierto antes del cambio de encuadre puede ser rechazado como obsoleto; en ese caso debe recargar y revisar de nuevo.
+El consultor `faviles@animapraxis.org` revisó desde su sesión misión **v3** y visión **v3** tras el cambio de calendario. Los fundamentos siguientes explican el ensayo realizado; **no deben ingresarse de nuevo** para esas versiones. Si una respuesta o un enunciado cambia, la aplicación exigirá revisar la nueva versión desde esa sesión.
 
 **Misión · fundamento propuesto para la versión vigente tras el encuadre:**
 
@@ -20,11 +20,11 @@ El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arrib
 
 > [SIMULADO PARA PRUEBA] Revisé la visión en su versión vigente frente a las seis respuestas sintéticas de visión y al calendario ficticio actualizado. Presenta una aspiración futura y el horizonte de cierre de 2027 sin afirmar que el proceso o los resultados ya existan. Mantiene la revisión por equipo y dirección con fuentes y decisiones trazables. Apruebo la versión que muestra esta pantalla solo para el escenario QA.
 
-Antes de continuar, cotejar en D1 las dos filas de `approvals` y los eventos `philosophy.statement_reviewed`: actor nominal del consultor, `subject_id` con las versiones actuales y estado exacto. Cualquier cambio posterior de una respuesta o enunciado exige nueva revisión; no reutilizar el fundamento para otra versión.
+El cotejo de D1 confirmó las dos filas de `approvals` con `subject_id` de v3 y estado `approved`. Cualquier cambio posterior de una respuesta o enunciado exige nueva revisión; no reutilizar el fundamento para otra versión.
 
-## Puerta 3 · tres valores, después de la revisión favorable
+## Puerta 3 · tres valores registrados, revisión pendiente
 
-Una persona del equipo puede registrar los tres sets de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md) mediante los cuatro campos visibles **Nombre del valor**, **Conducta verificable**, **Cómo ayuda a cumplir la misión** y **Cómo ayuda a lograr la visión**. Los textos siguientes conservan la marca sintética en cada campo y no implican aprobación:
+Los tres sets de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md) **ya fueron registrados** con sus cuatro campos: **Nombre del valor**, **Conducta verificable**, **Cómo ayuda a cumplir la misión** y **Cómo ayuda a lograr la visión**. Los textos siguientes muestran las propuestas sintéticas; no implican aprobación ni requieren otro guardado si coinciden con la versión visible:
 
 | Set | Nombre del valor | Conducta verificable | Vínculo con la misión | Vínculo con la visión |
 | --- | --- | --- | --- | --- |
