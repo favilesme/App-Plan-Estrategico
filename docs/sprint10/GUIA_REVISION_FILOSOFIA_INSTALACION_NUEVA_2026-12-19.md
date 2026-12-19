@@ -6,17 +6,19 @@
 
 Francisco confirmó el **19-12-2026** que dirección y ambos líderes acuerdan los textos exactos de misión y visión v2 de la [ficha de filosofía](GUION_FILOSOFIA_INSTALACION_NUEVA_2026-12-17.md). Es una confirmación comunicada en la conversación, no un voto ni una aprobación registrada en D1. Si alguien propone un ajuste posterior, se guarda una nueva versión como borrador con procedencia explícita y se revisa esa nueva versión.
 
+**Orden obligatorio del ensayo:** el [calendario del encuadre](PROPUESTA_CALENDARIO_ENCUADRE_INSTALACION_2026-12-19.md) conserva `[FALTA]`. Guardar una corrección del perfil incrementa las versiones de misión y visión para exigir una nueva revisión del contexto. Por eso, dirección y líderes deben acordar primero el calendario, el propietario guardarlo y D1 confirmar las versiones resultantes. El consultor revisa **esas versiones vigentes**, que pueden ser v3 aunque el texto de los enunciados no cambie. No usar el fundamento de v2 como aprobación automática de v3.
+
 ## Puerta 2 · consultor nominal
 
-El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arriba **tras recargar la página**, comprueba que cada texto y su número de versión coinciden con lo acordado, y lee las respuestas de apoyo. Si su juicio es favorable, puede pegar los fundamentos siguientes en **«Fundamento de la revisión»**, uno por enunciado, y pulsar el botón de aprobación correspondiente. Si no coincide, utiliza **«Solicitar cambios»** con motivo propio. No debe aprobar por el hecho de que el texto esté preparado aquí. Un formulario abierto antes de la última publicación puede ser rechazado como obsoleto; en ese caso debe recargar y revisar de nuevo.
+El consultor `faviles@animapraxis.org` entra desde su sesión al enlace de arriba **después de guardar y verificar el calendario**, recarga la página, comprueba que cada texto y su número de versión coinciden con lo acordado, y lee las respuestas de apoyo. Si su juicio es favorable, puede adaptar los fundamentos siguientes a la **versión visible** en «Fundamento de la revisión», uno por enunciado, y pulsar el botón de aprobación correspondiente. Si no coincide, utiliza «Solicitar cambios» con motivo propio. No debe aprobar por el hecho de que el texto esté preparado aquí. Un formulario abierto antes de la última publicación o del cambio de encuadre puede ser rechazado como obsoleto; en ese caso debe recargar y revisar de nuevo.
 
-**Misión v2 · fundamento propuesto:**
+**Misión · fundamento propuesto para la versión vigente tras el encuadre:**
 
-> [SIMULADO PARA PRUEBA] Revisé la misión v2 frente a las cuatro respuestas sintéticas de misión. Explica la actividad ficticia, su modo de trabajo y la trazabilidad de compromisos y cierres. Es coherente como enunciado de planificación para este QA; no acredita clientes, talleres ejecutados, demanda ni resultados reales. Apruebo esta versión para continuar el ensayo metodológico.
+> [SIMULADO PARA PRUEBA] Revisé la misión en su versión vigente frente a las cuatro respuestas sintéticas de misión y al encuadre actualizado. Explica la actividad ficticia, su modo de trabajo y la trazabilidad de compromisos y cierres. Es coherente como enunciado de planificación para este QA; no acredita clientes, talleres ejecutados, demanda ni resultados reales. Apruebo la versión que muestra esta pantalla para continuar el ensayo metodológico.
 
-**Visión v2 · fundamento propuesto:**
+**Visión · fundamento propuesto para la versión vigente tras el encuadre:**
 
-> [SIMULADO PARA PRUEBA] Revisé la visión v2 frente a las seis respuestas sintéticas de visión. Presenta una aspiración futura y el horizonte de cierre de 2027 sin afirmar que el proceso o los resultados ya existan. Mantiene la revisión por equipo y dirección con fuentes y decisiones trazables. Apruebo esta versión solo para el escenario QA.
+> [SIMULADO PARA PRUEBA] Revisé la visión en su versión vigente frente a las seis respuestas sintéticas de visión y al calendario ficticio actualizado. Presenta una aspiración futura y el horizonte de cierre de 2027 sin afirmar que el proceso o los resultados ya existan. Mantiene la revisión por equipo y dirección con fuentes y decisiones trazables. Apruebo la versión que muestra esta pantalla solo para el escenario QA.
 
 Antes de continuar, cotejar en D1 las dos filas de `approvals` y los eventos `philosophy.statement_reviewed`: actor nominal del consultor, `subject_id` con las versiones actuales y estado exacto. Cualquier cambio posterior de una respuesta o enunciado exige nueva revisión; no reutilizar el fundamento para otra versión.
 
