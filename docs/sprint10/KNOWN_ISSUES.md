@@ -4,6 +4,8 @@
 
 **Actualización 16:14 UTC:** código `0cbebf4`, QA v48/v27, 97/97 pruebas Node. El registro de tokens mejora la atribución futura, pero la solicitud real, el coste y el límite de consumo siguen pendientes en la instalación nueva. [Acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Las versiones y conteos anteriores son históricos.
 
+**Actualización 19-12-2026, 16:30 UTC:** código `15bdafc`, QA decisiones v49 e instalación v28. La [planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) pasó emisión y descarga alojada con huella coincidente, paginación completa y etiquetado básico. Persisten S10-G1 a S10-G6: ningún PDF de corte elegible en la instalación nueva, denegación autenticada multirol ni accesibilidad integral. El Site comercial sigue v38. Las cifras anteriores son cortes históricos.
+
 | ID | Prioridad de liberación | Estado y efecto | Próxima comprobación |
 | --- | --- | --- | --- |
 | S10-G1 | Bloqueante | Valores v1 y diagnóstico de la instalación nueva sin revisión nominal; FODA sin votos. Impide recorrer puertas metodológicas. | Consultor y líderes/dirección desde sus sesiones; cotejo D1 y auditoría. |
