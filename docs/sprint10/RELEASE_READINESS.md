@@ -1,5 +1,7 @@
 # Sprint 10 · Preparación de lanzamiento
 
+**Actualización 19-12-2026, 17:04 UTC:** [PDF de planificación v7 en QA](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) verificó descarga, SHA de D1 y 521 110 comprobaciones PDF/UA-1 sin fallo; QA decisiones v52 e instalación v31 `succeeded`. No cubre cortes, lectura humana ni puertas nominales de la instalación nueva. Comercial v38 sin cambios. **NO-GO.**
+
 **Resultado:** NO-GO al 19-12-2026, 16:54 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
 
 **Actualización 16:54 UTC:** código `7b97491`, QA decisiones v51 e instalación v30 `succeeded`, accesos `custom` rev1; comercial v38. La [validación MDEP IA](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md) pasó 99 Node, tipos, lint focal y build. El ensayo de clon limpio anterior acredita el commit `99de7de`; el nuevo código se probó y compiló en fuente y ambos QA, sin nueva instalación limpia. **NO-GO** por las puertas alojadas y nominales pendientes.

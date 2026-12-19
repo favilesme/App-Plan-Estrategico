@@ -1,5 +1,7 @@
 # Sprint 10 · Informe final de QA en curso
 
+**Actualización 19-12-2026, 17:04 UTC:** se corrigió el defecto XMP del PDF v6. El [PDF de planificación v7 alojado](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) fue emitido y descargado en QA decisiones v52: 752 709 bytes y SHA-256 coincidentes con D1, auditoría de emisión y descarga, 86 páginas y 0 fallos en 521 110 comprobaciones automáticas PDF/UA-1 de veraPDF 1.30.4. QA instalación v31 también se desplegó. El archivo v6 no cambió. Siguen pendientes los informes de corte de la instalación nueva, la lectura humana de accesibilidad y las demás puertas de salida. Los SHAs, versiones y conteos de actualizaciones posteriores en este documento son históricos. **NO-GO.**
+
 - **PROYECTO:** Strategia Praxis · Anima Praxis
 - **SPRINT:** 10
 - **ESTADO DEL SPRINT:** NO CERRADO

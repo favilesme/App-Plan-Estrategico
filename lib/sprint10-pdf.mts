@@ -12,7 +12,7 @@ export type ReportContents = { title: string; sourceId: string; sourceHash: stri
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
-export const REPORT_RENDER_VERSION = "sprint10-pdf-v6";
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v7";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -236,6 +236,23 @@ export async function renderReportPdf(contents: ReportContents, fontBytes: Uint8
   const date = new Date(createdAt.endsWith("Z") ? createdAt : `${createdAt.replace(" ", "T")}Z`);
   if (Number.isNaN(date.getTime())) throw new Error("Fecha de fuente inválida.");
   pdf.setCreationDate(date); pdf.setModificationDate(date);
+  // PDF/UA requires a catalog XMP Metadata stream. Match its dc:title to the
+  // document Info title so assistive technology receives one consistent name.
+  const escapedTitle = contents.title.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
+  })[character]!);
+  const xmp = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>\n` +
+    `<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">` +
+    `<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" ` +
+    `xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/">` +
+    `<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapedTitle}</rdf:li>` +
+    `<rdf:li xml:lang="es-EC">${escapedTitle}</rdf:li></rdf:Alt></dc:title>` +
+    `<pdfuaid:part>1</pdfuaid:part></rdf:Description></rdf:RDF></x:xmpmeta>\n` +
+    `<?xpacket end="w"?>`;
+  const metadata = pdf.context.stream(new TextEncoder().encode(xmp), {
+    Type: PDFName.of("Metadata"), Subtype: PDFName.of("XML"),
+  });
+  pdf.catalog.set(PDFName.of("Metadata"), pdf.context.register(metadata));
   const pageWidth = 595.28, pageHeight = 841.89, margin = 42, bottom = 58;
   const pageTop = pageHeight - margin;
   const blocks = contents.lines.map((line) => {

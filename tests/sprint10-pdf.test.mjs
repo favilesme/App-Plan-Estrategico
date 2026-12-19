@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PDFBool, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
+import { PDFBool, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { planningReportContents, followupReportContents, renderReportPdf,
   REPORT_RENDER_VERSION } from "../lib/sprint10-pdf.mts";
@@ -45,7 +45,7 @@ test("planificación enumera fuentes capturadas y omite mediciones y avance", ()
   assert.match(body, /Manifiesto de fuentes/);
   assert.match(body, /presupuesto previsto/i);
   assert.match(body, /amount \[presupuesto previsto\]: 100/);
-  assert.equal(REPORT_RENDER_VERSION, "sprint10-pdf-v6");
+  assert.equal(REPORT_RENDER_VERSION, "sprint10-pdf-v7");
   assert.doesNotMatch(body, /quarterly_followups|measurement \[/);
   assert.equal(report.expectedSources.length, JSON.parse(b.manifest_json).length);
 });
@@ -91,6 +91,12 @@ test("PDF multipágina es reproducible y rechaza glifos no cubiertos en vez de o
   assert.equal(loaded.catalog.lookup(PDFName.of("Lang"), PDFString).decodeText(), "es-EC");
   assert.equal(loaded.catalog.lookup(PDFName.of("MarkInfo"), PDFDict)
     .lookup(PDFName.of("Marked"), PDFBool), PDFBool.True);
+  const xmp = loaded.catalog.lookup(PDFName.of("Metadata"), PDFRawStream);
+  assert.equal(xmp.dict.lookup(PDFName.of("Type"), PDFName).asString(), "/Metadata");
+  assert.equal(xmp.dict.lookup(PDFName.of("Subtype"), PDFName).asString(), "/XML");
+  const xml = new TextDecoder().decode(xmp.getContents());
+  assert.match(xml, /<pdfuaid:part>1<\/pdfuaid:part>/);
+  assert.match(xml, /<rdf:li xml:lang="es-EC">/);
   assert.equal(first.slice(0, 4).toString(), new Uint8Array([37, 80, 68, 70]).toString());
   const parsed = await getDocument({ data: new Uint8Array(first), useSystemFonts: false,
     disableFontFace: true }).promise;

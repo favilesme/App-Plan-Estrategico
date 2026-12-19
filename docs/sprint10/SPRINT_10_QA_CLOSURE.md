@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Actualización 19-12-2026, 17:04 UTC:** [PDF de planificación v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) emitido y descargado en QA decisiones v52, huella D1/R2 coincidente y 0 fallos automáticos PDF/UA-1; QA instalación v31 desplegado. Falta accesibilidad humana, PDF de cortes y el recorrido alojado completo de la instalación nueva. **NO CERRADO / NO-GO.**
+
 **Estado al 19-12-2026, 16:54 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 **Actualización 16:54 UTC:** fuente `7b97491`, QA decisiones v51 e instalación v30 desplegadas; [validación MDEP IA](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md) corregida con 99/99 Node. Los criterios de salida alojados y nominales siguen pendientes. **NO CERRADO / NO-GO.**

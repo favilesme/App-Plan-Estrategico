@@ -1,5 +1,7 @@
 # Sprint 10 · Defectos y límites abiertos
 
+**Actualización 19-12-2026, 17:04 UTC:** el defecto PDF/UA-1 de metadatos XMP se corrigió en [render v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) y se verificó en el PDF real de planificación de QA decisiones v52. La revisión con lector de pantalla, los PDF de corte elegibles y la seguridad multirol alojada siguen abiertos; QA instalación v31 y comercial v38. **NO-GO.**
+
 **Corte:** 19-12-2026, 16:54 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
 
 **Actualización 16:54 UTC:** fuente `7b97491`, QA decisiones v51 e instalación v30. MDEP IA rechaza ahora referencias de evidencia duplicadas y respuestas incompletas antes de guardar el borrador. [Acta](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md). La llamada IA real en la instalación nueva y las puertas S10-G1 a S10-G6 siguen pendientes. **NO-GO.**
