@@ -1,6 +1,8 @@
 # Sprint 10 · Defectos y límites abiertos
 
-**Corte:** 19-12-2026, 16:42 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
+**Corte:** 19-12-2026, 16:54 UTC. Los elementos `[FALTA]` son condiciones de salida sin prueba suficiente, no defectos de código demostrados. Prioridad de riesgo para liberación, no severidad inventada de un incidente.
+
+**Actualización 16:54 UTC:** fuente `7b97491`, QA decisiones v51 e instalación v30. MDEP IA rechaza ahora referencias de evidencia duplicadas y respuestas incompletas antes de guardar el borrador. [Acta](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md). La llamada IA real en la instalación nueva y las puertas S10-G1 a S10-G6 siguen pendientes. **NO-GO.**
 
 **Actualización 16:42 UTC:** fuente `63e2bc3`, QA decisiones v50 e instalación v29. Se eliminaron UUID internos del contexto de evidencia enviado a OpenAI para FODA y se añadió un aviso de contenido compartido. [Acta](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md). La prueba del aviso en cruce editable alojado y una solicitud IA real siguen pendientes. Los bloqueantes S10-G1 a S10-G6 y el NO-GO permanecen.
 
@@ -20,6 +22,7 @@
 | S10-SEC-01 | Resuelto en código y QA | El lockfile anterior tenía 1 alerta crítica y 3 altas en dependencias de producción según npm audit; no se demostró explotación. | Actualización de paquetes en `6ff1c78`, regresión y despliegues QA v46/v25. Auditoría de producción ahora 0 hallazgos; quedan 8 moderados en dependencias de desarrollo/compilación. [Acta](ACTA_QA_ACTUALIZACION_DEPENDENCIAS_V46_V25_2026-12-19.md). |
 | S10-P2-01 | Resuelto | La procedencia IA decía «decisión humana pendiente» cuando los enunciados estaban aprobados. | Corregido en fuente `483c91d` y QA v45/v24; ver [acta](ACTA_QA_FILOSOFIA_APROBADA_VALORES_Y_UI_V45_V24_2026-12-19.md). |
 | S10-P2-02 | Resuelto en código y QA; UI editable alojada pendiente | FODA IA enviaba UUID internos de factores y evidencias y no explicaba el contenido compartido. Ahora usa referencias temporales y muestra un aviso previo. El texto de factores y evidencias sí se comparte cuando se solicita la propuesta. | [Acta](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md); verificar el aviso en un cruce editable y una respuesta real solo después de completar las puertas nominales. |
+| S10-P2-03 | Resuelto en código y QA; solicitud alojada pendiente | La respuesta IA MDEP podía repetir una referencia de evidencia y guardarla dos veces en un borrador. Ahora la validación rechaza duplicados, referencias ajenas y direcciones repetidas. | [Acta](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md); repetir en el flujo alojado cuando la instalación nueva llegue a MDEP. |
 | S10-P3-01 | Resuelto | El script SQL de prueba imprimía `0000-0022` aunque aplicaba también `0023`. | Mensaje derivado de la última migración y nueva ejecución satisfactoria; la secuencia actual llega a `0000-0024`. |
 | S10-PRIV-01 | Pendiente de decisión | Dos correos de líderes sintéticos permanecen en commits anteriores de la rama pública. El contenido actual evita repetirlos. | Evaluar purga del historial con autorización específica y coordinación de SHA; no reescribir Git sin ella. |
 

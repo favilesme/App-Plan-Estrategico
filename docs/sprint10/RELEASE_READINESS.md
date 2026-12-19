@@ -1,6 +1,8 @@
 # Sprint 10 · Preparación de lanzamiento
 
-**Resultado:** NO-GO al 19-12-2026, 16:49 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+**Resultado:** NO-GO al 19-12-2026, 16:54 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+
+**Actualización 16:54 UTC:** código `7b97491`, QA decisiones v51 e instalación v30 `succeeded`, accesos `custom` rev1; comercial v38. La [validación MDEP IA](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md) pasó 99 Node, tipos, lint focal y build. El ensayo de clon limpio anterior acredita el commit `99de7de`; el nuevo código se probó y compiló en fuente y ambos QA, sin nueva instalación limpia. **NO-GO** por las puertas alojadas y nominales pendientes.
 
 **Actualización 16:49 UTC:** un [clon limpio del commit `99de7de`](ACTA_QA_CLON_LIMPIO_COMMIT_ACTUAL_2026-12-19.md) instaló el bloqueo y pasó build, tipos, lint, 98 Node, 22 Python y migraciones SQLite `0000`–`0025`. Esta evidencia satisface la comprobación local de instalación y regresión del commit; el recorrido alojado y las puertas de salida siguen pendientes. **NO-GO.**
 

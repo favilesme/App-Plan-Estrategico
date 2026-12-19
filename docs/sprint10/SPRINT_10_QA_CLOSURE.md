@@ -1,6 +1,8 @@
 # Sprint 10 · Control de cierre
 
-**Estado al 19-12-2026, 16:49 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+**Estado al 19-12-2026, 16:54 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+**Actualización 16:54 UTC:** fuente `7b97491`, QA decisiones v51 e instalación v30 desplegadas; [validación MDEP IA](ACTA_QA_VALIDACION_EVIDENCIA_MDEP_IA_V51_V30_2026-12-19.md) corregida con 99/99 Node. Los criterios de salida alojados y nominales siguen pendientes. **NO CERRADO / NO-GO.**
 
 **Regresión de instalación 16:49 UTC:** [clon limpio del commit `99de7de`](ACTA_QA_CLON_LIMPIO_COMMIT_ACTUAL_2026-12-19.md) con build, tipos, lint, 98 Node, 22 Python y migraciones SQLite `0000`–`0025` satisfactorios. Esta puerta técnica local se verificó; las puertas alojadas y nominales no cambian. **NO CERRADO / NO-GO.**
 
