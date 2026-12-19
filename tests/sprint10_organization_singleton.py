@@ -14,7 +14,7 @@ MIGRATIONS = sorted((ROOT / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql"))
 
 class OrganizationSingletonTest(unittest.TestCase):
     def test_two_creators_cannot_create_two_organizations(self):
-        self.assertEqual([int(path.name[:4]) for path in MIGRATIONS], list(range(25)))
+        self.assertEqual([int(path.name[:4]) for path in MIGRATIONS], list(range(26)))
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "race.sqlite"
             with sqlite3.connect(path) as setup:
@@ -69,10 +69,13 @@ class OrganizationSingletonTest(unittest.TestCase):
     def test_migration_preserves_legacy_organizations_and_selects_one_slot(self):
         with sqlite3.connect(":memory:") as db:
             db.execute("PRAGMA foreign_keys = ON")
-            for migration in MIGRATIONS[:-1]:
+            slot_index = next(index for index, migration in enumerate(MIGRATIONS)
+                              if migration.name.startswith("0024_"))
+            for migration in MIGRATIONS[:slot_index]:
                 db.executescript(migration.read_text())
             db.execute("INSERT INTO organizations (id, name, created_by_user_id) VALUES ('a', 'A', 'owner'), ('b', 'B', 'owner')")
-            db.executescript(MIGRATIONS[-1].read_text())
+            for migration in MIGRATIONS[slot_index:]:
+                db.executescript(migration.read_text())
             self.assertEqual(db.execute("SELECT count(*) FROM organizations").fetchone()[0], 2)
             self.assertEqual(db.execute("SELECT slot, organization_id FROM site_organization_slot").fetchall(), [(1, "a")])
 

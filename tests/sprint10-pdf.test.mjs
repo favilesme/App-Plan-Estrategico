@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PDFBool, PDFDict, PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { planningReportContents, followupReportContents, renderReportPdf } from "../lib/sprint10-pdf.mts";
+import { planningReportContents, followupReportContents, renderReportPdf,
+  REPORT_RENDER_VERSION } from "../lib/sprint10-pdf.mts";
 import { canonicalJson, exportObjectKeyMatches, followupPeriodCloseRecorded, planningManifest,
   sha256Bytes } from "../lib/sprint10-policy.mts";
 
@@ -23,6 +24,8 @@ function baseline() {
       source: "[SIMULADO PARA PRUEBA] Ficha", baseline: "0", target: "80", frequency: "trimestral",
       responsible_member_id: "leader", direction: "higher", tolerance: "60",
       tolerance_rationale: "[SIMULADO PARA PRUEBA] Umbral" }],
+    budget_entries: [{ id: "budget", cycle_id: "cycle", plan_id: "plan", version: 1,
+      status: "approved", period_key: "2025-01", amount: "100", currency: "USD" }],
     approvals: [{ id: "decision", status: "approved", gate_key: "sprint7.demo.final",
       rationale: "[SIMULADO PARA PRUEBA] Decisión humana" }] };
   const snapshot_json = canonicalJson(rows);
@@ -41,6 +44,8 @@ test("planificación enumera fuentes capturadas y omite mediciones y avance", ()
   assert.match(body, /Decisión humana/);
   assert.match(body, /Manifiesto de fuentes/);
   assert.match(body, /presupuesto previsto/i);
+  assert.match(body, /amount \[presupuesto previsto\]: 100/);
+  assert.equal(REPORT_RENDER_VERSION, "sprint10-pdf-v6");
   assert.doesNotMatch(body, /quarterly_followups|measurement \[/);
   assert.equal(report.expectedSources.length, JSON.parse(b.manifest_json).length);
 });
@@ -62,7 +67,10 @@ test("corte fija LB, revisión, fórmula congelada y decisión sin convertir pro
   assert.match(body, /LB-1 · baseline/);
   assert.match(body, /valor final registrado 80/);
   assert.match(body, /fórmula congelada «A \/ B \* 100»/);
-  assert.match(body, /clasificación en_objetivo/);
+  assert.match(body, /measurement \[medición registrada por el líder\]: 80/);
+  assert.match(body, /measured_denominator \[denominador registrado por el líder\]: 5/);
+  assert.match(body, /progress_note \[avance o hito informado por el líder\]/);
+  assert.match(body, /clasificación calculada en_objetivo/);
   assert.match(body, /propuesta hasta aprobación expresa/);
   assert.match(body, /Corte trimestral histórico/);
   assert.match(body, /no contiene revisión anual/);

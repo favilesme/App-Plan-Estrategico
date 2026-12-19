@@ -176,6 +176,13 @@
       "when": 1797695760000,
       "tag": "0024_organization_slot",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1797697355000,
+      "tag": "0025_pdf_render_v6",
+      "breakpoints": true
     }
   ]
 }

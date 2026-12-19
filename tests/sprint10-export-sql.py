@@ -83,6 +83,9 @@ db.execute(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v4'")
 db.execute(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v5'")
            .replace("/report.pdf", "/report-v5.pdf"),
            ('report-v5', 'a' * 64, 'a' * 64, 'g' * 64))
+db.execute(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v6'")
+           .replace("/report.pdf", "/report-v6.pdf"),
+           ('report-v6', 'a' * 64, 'a' * 64, 'h' * 64))
 rejected(insert.replace("'sprint10-pdf-v1'", "'sprint10-pdf-v3'")
          .replace("/report.pdf", "/duplicate-v3.pdf"),
          ('duplicate-v3', 'a' * 64, 'a' * 64, 'e' * 64))
@@ -100,7 +103,7 @@ rejected(insert2, ('c' * 64, 'c' * 64, 'reports/other/cycle/planning/lb2/report2
 rejected(insert2.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v9'"),
          ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
 db.execute(insert2, ('c' * 64, 'c' * 64, 'reports/org/cycle/planning/lb2/report2.pdf', 'd' * 64))
-assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 5
+assert db.execute("SELECT COUNT(*) FROM export_documents").fetchone()[0] == 6
 db.execute("""INSERT INTO annual_reviews (id, cycle_id, period_start, period_end, revision,
  status, provenance, actor_user_id) VALUES ('annual', 'cycle', '2025-01-01', '2025-12-31',
  1, 'draft', 'simulated', 'director')""")
@@ -147,16 +150,19 @@ db.execute(annual_v4, ('annual-pdf-v4', 3, 'annual-pdf-v3', snapshot, 'e' * 64,
 annual_v5 = annual_insert.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v5'")
 db.execute(annual_v5, ('annual-pdf-v5', 4, 'annual-pdf-v4', snapshot, 'e' * 64,
   'reports/org/cycle/annual/2025-01-01/annual-pdf-v5.pdf', 'b' * 64))
+annual_v6 = annual_insert.replace("'sprint10-pdf-v2'", "'sprint10-pdf-v6'")
+db.execute(annual_v6, ('annual-pdf-v6', 5, 'annual-pdf-v5', snapshot, 'e' * 64,
+  'reports/org/cycle/annual/2025-01-01/annual-pdf-v6.pdf', 'a' * 64))
 rejected("UPDATE annual_cut_documents SET byte_size = 401 WHERE id = 'annual-pdf'")
 rejected("DELETE FROM annual_cut_documents WHERE id = 'annual-pdf'")
-rejected(annual_insert, ('dup', 5, 'annual-pdf-v5', snapshot, 'e' * 64,
+rejected(annual_insert, ('dup', 6, 'annual-pdf-v6', snapshot, 'e' * 64,
   'reports/org/cycle/annual/2025-01-01/dup.pdf', 'f' * 64))
 db.execute("""INSERT INTO followup_period_events (id, organization_id, cycle_id,
   quarter_key, revision, prior_id, status, rationale, decided_by_member_id,
   decided_by_user_id) VALUES ('reopen-4', 'org', 'cycle', '2025-Q4', 2, 'close-4',
   'reopened', '[SIMULADO PARA PRUEBA] Reapertura de ensayo', 'm', 'director')""")
-rejected(annual_v3, ('stale', 5, 'annual-pdf-v5', snapshot, 'g' * 64,
-  'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64))
-assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 4
+rejected(annual_v6, ('stale', 6, 'annual-pdf-v6', snapshot, 'g' * 64,
+  'reports/org/cycle/annual/2025-01-01/stale.pdf', 'h' * 64), 'annual_cut_invalid')
+assert db.execute("SELECT COUNT(*) FROM annual_cut_documents").fetchone()[0] == 5
 latest_migration = max(path.name[:4] for path in (root / "drizzle").glob("[0-9][0-9][0-9][0-9]_*.sql"))
-print(f"migrations 0000-{latest_migration}: nominal gates, cross-organization rejection, immutable archives, render v5 alongside prior bytes, annual source-currentness passed")
+print(f"migrations 0000-{latest_migration}: nominal gates, cross-organization rejection, immutable archives, render v6 alongside prior bytes, annual source-currentness passed")

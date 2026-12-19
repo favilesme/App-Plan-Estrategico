@@ -12,7 +12,7 @@ export type ReportContents = { title: string; sourceId: string; sourceHash: stri
   kind: "planning" | "followup" | "annual"; lines: ReportLine[]; expectedSources: string[];
   simulated: boolean };
 
-export const REPORT_RENDER_VERSION = "sprint10-pdf-v5";
+export const REPORT_RENDER_VERSION = "sprint10-pdf-v6";
 
 const marker = "[SIMULADO PARA PRUEBA]";
 const label: Record<string, string> = {
@@ -74,9 +74,14 @@ function addRows(lines: ReportLine[], table: string, rows: SourceRow[]) {
 }
 
 function fieldKind(table: string, key: string): string {
+  if (table === "budget_entries" && key === "amount") return "presupuesto previsto";
+  if (table === "quarterly_followups") {
+    if (key === "measurement") return "medición registrada por el líder";
+    if (key === "measured_denominator") return "denominador registrado por el líder";
+    if (key === "progress_note" || key === "milestone_checks_json") return "avance o hito informado por el líder";
+  }
   if (table === "approvals" || /^(approved|decided|choice_)/.test(key)) return "aprobación o decisión registrada";
   if (/^(proposed_|corrective_)/.test(key) || /draft/.test(key)) return "borrador o propuesta";
-  if (key === "measurement") return "cálculo registrado por el líder";
   if (/^(deviations|blockers|external_changes|rationale|impact|interpretation)/.test(key)) return "interpretación o fundamento";
   return "dato o definición capturada";
 }
@@ -129,7 +134,7 @@ export function followupReportContents(event: SourceRow, baseline: SourceRow,
   for (const row of followups) {
     const rule = JSON.parse(text(row.kpi_rule_json)) as Parameters<typeof classifyKpi>[0];
     const classification = classifyKpi(rule, text(row.measurement), text(row.measured_denominator));
-    lines.push({ kind: "text", text: `Seguimiento ${row.id} · plan ${row.plan_id} · KPI ${row.kpi_id} v${row.kpi_version}: valor final registrado ${row.measurement}; denominador registrado ${fieldValue(row.measured_denominator)}; fórmula congelada «${rule.formula}»; clasificación ${classification}.` });
+    lines.push({ kind: "text", text: `Seguimiento ${row.id} · plan ${row.plan_id} · KPI ${row.kpi_id} v${row.kpi_version}: valor final registrado ${row.measurement}; denominador registrado ${fieldValue(row.measured_denominator)}; fórmula congelada «${rule.formula}»; clasificación calculada ${classification}.` });
   }
   lines.push({ kind: "section", text: "Manifiesto del corte" });
   lines.push({ kind: "text", text: `Evento ${event.id} · revisión ${event.revision} · estado ${event.status} · fuente ${event.snapshot_sha256}` });
@@ -162,7 +167,7 @@ export function annualReportContents(selection: AnnualCutSelection,
     addRows(lines, "quarterly_followups", followups);
     for (const row of followups) {
       const rule = JSON.parse(text(row.kpi_rule_json)) as Parameters<typeof classifyKpi>[0];
-      lines.push({ kind: "text", text: `KPI ${row.kpi_id} v${row.kpi_version} · seguimiento ${row.id} v${row.revision}: valor final registrado ${row.measurement}; denominador ${fieldValue(row.measured_denominator)}; fórmula congelada «${rule.formula}»; clasificación ${classifyKpi(rule, text(row.measurement), text(row.measured_denominator))}.` });
+      lines.push({ kind: "text", text: `KPI ${row.kpi_id} v${row.kpi_version} · seguimiento ${row.id} v${row.revision}: valor final registrado ${row.measurement}; denominador registrado ${fieldValue(row.measured_denominator)}; fórmula congelada «${rule.formula}»; clasificación calculada ${classifyKpi(rule, text(row.measurement), text(row.measured_denominator))}.` });
       expectedSources.push(`quarterly_followups:${row.id}`);
     }
     expectedSources.push(`followup_period_events:${event.id}`, `planning_baselines:${baseline.id}`);
