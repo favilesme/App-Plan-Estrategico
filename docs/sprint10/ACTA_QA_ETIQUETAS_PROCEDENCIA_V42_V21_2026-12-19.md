@@ -8,6 +8,7 @@
 - QA decisiones: commit `cfec1be17c017812eb540da968a056563060e79f`, árbol `f8f3838770c431826179d325b0a0af9f16a4315b`, paquete `sha256:1534e3c4f0789233caf45d361aebfd761abb5865b2a175b7e4f4ddff465ced09`, v42, despliegue `appgdep_6b269666e38881918af42bfefcd06ff3` **succeeded**.
 - QA instalación: commit `68b879bc11e2b74c17ef334959f446a428481018`, árbol `1b34123b8ae22847454737f2cd5fb9d48384cf49`, paquete `sha256:b14fbf8ff7783fd9512917041da607dccae83aa2e23635e50e0d2dffe2bec2ab`, v21, despliegue `appgdep_6b26966cf6d081918dcda5320d1ea3c1` **succeeded**.
 - Los tres archivos `app/organizacion/filosofia/page.tsx` tienen SHA-256 `358349dadcfe2dc5829f60acaaaa9eafa13e7961a33d0ac3eaf24b9ea2a22362`.
+- Un cotejo posterior de los **245 archivos** de `app`, `components`, `lib`, `drizzle`, `public`, `scripts` y `tests` encontró los mismos caminos y bytes en la fuente principal y en cada checkout QA: cero faltantes, extras o diferencias. Los manifiestos de Site permanecen propios de cada instancia.
 
 ## Comprobaciones
 
