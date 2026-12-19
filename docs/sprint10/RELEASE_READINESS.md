@@ -2,6 +2,8 @@
 
 **Resultado:** NO-GO al 19-12-2026, 16:06 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
 
+**Corte posterior, 16:14 UTC:** código `0cbebf4`; QA decisiones v48 e instalación v27 `succeeded`, acceso `custom` rev1. Los tokens de propuestas IA válidas se registrarán en D1 tras una llamada; el secreto aún falta en la instalación nueva. [Acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Las cifras anteriores de versión y pruebas son históricas. **NO-GO.**
+
 | Control de entrega | Estado comprobado | Condición para GO |
 | --- | --- | --- |
 | Fuente identificable | GitHub `favilesme/App-Plan-Estrategico`, rama `codex/sprint10-qa-entrega`, código `f1c05674a7eeefb6f890378799a144a872d8081d` antes de esta actualización documental. | Etiquetar o fijar el commit final después de todas las pruebas. |

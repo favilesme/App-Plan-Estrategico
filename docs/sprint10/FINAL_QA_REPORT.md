@@ -6,7 +6,9 @@
 - **ESTADO DE QA:** NO APROBADO
 - **ESTADO DEL PRODUCTO:** NO LISTO PARA CLIENTES
 - **DECISIÓN DE LANZAMIENTO:** NO-GO
-**Corte:** 19-12-2026, 16:06 UTC.
+**Corte:** 19-12-2026, 16:14 UTC.
+
+**Actualización:** el commit de código `0cbebf4` registra en auditoría los tokens que devuelve Responses para propuestas IA válidas, sin inferir coste. Pasaron 97/97 pruebas Node, TypeScript, ESLint y builds de fuente y ambos QA. QA decisiones v48 e instalación v27 están `succeeded`, con acceso `custom` rev1 y datos previos conservados. La instalación nueva aún carece de `OPENAI_API_KEY`; no se ha comprobado allí una solicitud IA. Esta actualización y su [acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md) prevalecen sobre los SHAs, versiones y conteos anteriores de este documento. **NO-GO.**
 
 ## Resumen ejecutivo
 

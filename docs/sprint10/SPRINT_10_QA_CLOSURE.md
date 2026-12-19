@@ -2,6 +2,8 @@
 
 **Estado al 19-12-2026, 16:06 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
+**Actualización 16:14 UTC:** QA decisiones v48 e instalación v27 desplegadas desde el código `0cbebf4`; [trazabilidad de tokens IA](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md) probada en código, aún sin llamada alojada en instalación nueva. Regresión Node 97/97. Los estados de criterios de salida no cambian. **NO CERRADO / NO-GO.**
+
 ## Criterios de salida
 
 | Criterio | Estado | Evidencia o condición pendiente |
