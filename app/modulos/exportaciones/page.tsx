@@ -10,6 +10,7 @@ import { canDecideAnnual, quarterBounds } from "@/lib/sprint8-policy.mts";
 import { loadAnnualCutInput } from "@/lib/sprint10-annual-data";
 import { selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
 import { REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
+import { canUseQaPdf } from "@/lib/sprint10-report-access.mts";
 import { executiveReportContext } from "@/lib/sprint9";
 import { canonicalJson, planningApprovalIssues, planningBaselineApprovalRecorded, planningBaselineIntegrity, planningManifest,
   planningSnapshotRows, quarterIssues, sha256, type PlanningBaselineRecord } from "@/lib/sprint10-policy.mts";
@@ -48,7 +49,7 @@ export default async function ExportacionesPage({ searchParams }: {
       is_leader: number; is_director: number }>() : null;
   const mayApprove = Boolean(member && canDecideAnnual(member));
   const params = await searchParams;
-  const pdfQaEnabled = env.SPRINT10_PDF_QA_ENABLED === "1" && mayApprove && context.actor.role === "owner";
+  const pdfQaEnabled = env.SPRINT10_PDF_QA_ENABLED === "1" && Boolean(member && canUseQaPdf(context.actor.role, member));
   const archived = pdfQaEnabled ? (await getD1().prepare(`SELECT id, report_type, source_id, source_version, render_version,
     pdf_sha256, byte_size, created_at FROM export_documents WHERE organization_id = ? AND cycle_id = ?
     ORDER BY created_at DESC LIMIT 25`).bind(context.organization.id, context.cycle.id)
