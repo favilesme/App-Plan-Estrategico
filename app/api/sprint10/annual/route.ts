@@ -1,10 +1,12 @@
 import { env } from "cloudflare:workers";
 import { reportDirector } from "@/lib/sprint10-report-auth";
 import { reportFontBytes } from "@/lib/sprint10-font";
+import { archivedPdfAvailable } from "@/lib/sprint10-archive.mts";
 import { loadAnnualCutInput } from "@/lib/sprint10-annual-data";
-import { annualSourceManifest, annualSourceSnapshot, selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
+import { annualCutAuditRecorded, annualObjectKeyMatches, annualSourceManifest, annualSourceSnapshot,
+  selectAnnualCutSources } from "@/lib/sprint10-annual-policy.mts";
 import { annualReportContents, renderReportPdf, REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
-import { canonicalJson, sha256, sha256Bytes } from "@/lib/sprint10-policy.mts";
+import { canonicalJson, sha256, sha256Bytes, type SourceRow } from "@/lib/sprint10-policy.mts";
 
 export const dynamic = "force-dynamic";
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,10 +49,23 @@ export async function POST(request: Request) {
   if (new TextEncoder().encode(sourceSnapshotJson).byteLength > 900_000)
     return error("El corte anual supera el tamaño admitido.", 413);
   const sourceSha256 = await sha256(sourceSnapshotJson);
-  const existing = await db.prepare(`SELECT id FROM annual_cut_documents WHERE organization_id = ?
+  const existingDocument = () => db.prepare(`SELECT * FROM annual_cut_documents WHERE organization_id = ?
     AND cycle_id = ? AND period_start = ? AND source_sha256 = ? AND render_version = ?`)
-    .bind(organizationId, cycleId, periodStart, sourceSha256, REPORT_RENDER_VERSION).first<{ id: string }>();
-  if (existing) return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${existing.id}`, request.url), 303);
+    .bind(organizationId, cycleId, periodStart, sourceSha256, REPORT_RENDER_VERSION).first<SourceRow>();
+  const existingIsValid = async (document: SourceRow) => {
+    if (document.period_end !== periodEnd || document.source_snapshot_json !== sourceSnapshotJson ||
+      document.source_manifest_json !== sourceManifestJson) return false;
+    const audit = await db.prepare(`SELECT * FROM audit_events WHERE organization_id = ? AND cycle_id = ?
+      AND subject_id = ? AND event_type = 'sprint10.annual_cut.issued' ORDER BY created_at DESC LIMIT 1`)
+      .bind(organizationId, cycleId, document.id).first<SourceRow>();
+    return annualCutAuditRecorded(document, audit) &&
+      archivedPdfAvailable(document, sourceSha256, annualObjectKeyMatches, bucket);
+  };
+  const existing = await existingDocument();
+  if (existing) {
+    if (!await existingIsValid(existing)) return error("El PDF anual archivado no está íntegro en D1 y R2.", 503);
+    return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${existing.id}`, request.url), 303);
+  }
   const prior = await db.prepare(`SELECT id, revision FROM annual_cut_documents WHERE organization_id = ?
     AND cycle_id = ? AND period_start = ? ORDER BY revision DESC LIMIT 1`)
     .bind(organizationId, cycleId, periodStart).first<{ id: string; revision: number }>();
@@ -101,11 +116,9 @@ export async function POST(request: Request) {
       .bind(id).first<{ id: string }>();
     if (!recorded) await bucket.delete(r2Key).catch((cleanup) =>
       console.error("Sprint 10 annual orphan R2 cleanup failed", cleanup));
-    const duplicate = await db.prepare(`SELECT id FROM annual_cut_documents WHERE organization_id = ?
-      AND cycle_id = ? AND period_start = ? AND source_sha256 = ? AND render_version = ?`)
-      .bind(organizationId, cycleId, periodStart, sourceSha256, REPORT_RENDER_VERSION)
-      .first<{ id: string }>();
-    if (duplicate) return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${duplicate.id}`, request.url), 303);
+    const duplicate = await existingDocument();
+    if (duplicate && await existingIsValid(duplicate))
+      return Response.redirect(new URL(`/modulos/exportaciones?annual_issued=${duplicate.id}`, request.url), 303);
     console.error("Sprint 10 annual archive failed", cause);
     return error("La emisión anual no pudo confirmarse en D1 y R2.", 503);
   }

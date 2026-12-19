@@ -2,9 +2,10 @@ import { env } from "cloudflare:workers";
 import { getD1 } from "@/db";
 import { reportDirector } from "@/lib/sprint10-report-auth";
 import { reportFontBytes } from "@/lib/sprint10-font";
+import { archivedPdfAvailable } from "@/lib/sprint10-archive.mts";
 import { followupReportContents, planningReportContents, renderReportPdf,
   REPORT_RENDER_VERSION } from "@/lib/sprint10-pdf.mts";
-import { canonicalJson, closedPeriodIntegrity, followupPeriodCloseRecorded, planningBaselineApprovalRecorded,
+import { canonicalJson, closedPeriodIntegrity, exportObjectKeyMatches, followupPeriodCloseRecorded, planningBaselineApprovalRecorded,
   planningBaselineIntegrity, planningIssues, quarterIssues, sha256Bytes, type SourceRow,
   type SourceRows } from "@/lib/sprint10-policy.mts";
 
@@ -41,12 +42,6 @@ export async function POST(request: Request) {
   const cycle = await db.prepare("SELECT * FROM strategy_cycles WHERE id = ? AND organization_id = ?")
     .bind(cycleId, organizationId).first<SourceRow>();
   if (!cycle) return error("Ciclo no autorizado.", 404);
-  const existing = await db.prepare(`SELECT id, source_sha256 FROM export_documents WHERE organization_id = ?
-    AND cycle_id = ? AND report_type = ? AND source_id = ? AND render_version = ?`)
-    .bind(organizationId, cycleId, type, sourceId, REPORT_RENDER_VERSION)
-    .first<{ id: string; source_sha256: string }>();
-  if (existing) return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${existing.id}`, request.url), 303);
-
   let source: SourceRow | null = null;
   let baseline: SourceRow | null = null;
   let contents: ReturnType<typeof planningReportContents>;
@@ -86,6 +81,20 @@ export async function POST(request: Request) {
     contents = followupReportContents(source, baseline, closeAudit!);
     manifestJson = canonicalJson({ baselineId: baseline.id, baselineSha256: baseline.snapshot_sha256,
       followupIds: contents.expectedSources });
+  }
+
+  const existingReport = () => db.prepare(`SELECT * FROM export_documents WHERE organization_id = ?
+    AND cycle_id = ? AND report_type = ? AND source_id = ? AND render_version = ?`)
+    .bind(organizationId, cycleId, type, sourceId, REPORT_RENDER_VERSION).first<SourceRow>();
+  const existingIsValid = (document: SourceRow) => document.baseline_id === baseline.id &&
+    document.baseline_sha256 === baseline.snapshot_sha256 &&
+    Number(document.source_version) === Number(type === "planning" ? baseline.version : source.revision) &&
+    document.source_manifest_json === manifestJson &&
+    archivedPdfAvailable(document, contents.sourceHash, exportObjectKeyMatches, bucket);
+  const existing = await existingReport();
+  if (existing) {
+    if (!await existingIsValid(existing)) return error("El PDF archivado no está íntegro en D1 y R2.", 503);
+    return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${existing.id}`, request.url), 303);
   }
 
   let bytes: Uint8Array;
@@ -130,10 +139,9 @@ export async function POST(request: Request) {
       .bind(id).first<{ id: string }>();
     if (!recorded) await bucket.delete(r2Key).catch((cleanup) =>
       console.error("Sprint 10 orphan R2 cleanup failed", cleanup));
-    const duplicate = await db.prepare(`SELECT id FROM export_documents WHERE organization_id = ?
-      AND cycle_id = ? AND report_type = ? AND source_id = ? AND render_version = ?`)
-      .bind(organizationId, cycleId, type, sourceId, REPORT_RENDER_VERSION).first<{ id: string }>();
-    if (duplicate) return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${duplicate.id}`, request.url), 303);
+    const duplicate = await existingReport();
+    if (duplicate && await existingIsValid(duplicate))
+      return Response.redirect(new URL(`/modulos/exportaciones?pdf_issued=${duplicate.id}`, request.url), 303);
     console.error("Sprint 10 PDF archive failed", cause);
     return error("La emisión no pudo confirmarse en D1 y R2.", 503);
   }
