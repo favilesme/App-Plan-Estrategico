@@ -8,7 +8,7 @@ import { actionPriorityConflict } from "@/lib/action-priority";
 import { responseTokenUsage, type AiTokenUsage } from "@/lib/ai-usage.mts";
 import { getActor } from "@/lib/authz";
 import { matrixVoteState } from "@/lib/foda-matrix";
-import { readableEvidenceRationale } from "@/lib/mdep-affinity-draft";
+import { readableEvidenceRationale, validAffinitySuggestions } from "@/lib/mdep-affinity-draft";
 import { METHODOLOGY_VERSION } from "@/lib/methodology";
 import { DIRECTIONS, CRITERIA, directionResult, viabilityScore, type Direction, type StrategicQuadrant } from "@/lib/mdep";
 import { isHighLevelMember } from "@/lib/sprint2";
@@ -324,13 +324,9 @@ export async function suggestMdepAffinities(form: FormData) {
     tokenUsage = responseTokenUsage(payload);
     const text = payload.output?.flatMap((o) => o.content ?? []).find((x) => x.type === "output_text")?.text;
     if (!text) throw new Error("response_empty");
-    suggestions = (JSON.parse(text) as { suggestions: typeof suggestions }).suggestions;
-    const allowed = new Set(aliasToId.keys());
-    if (!Array.isArray(suggestions) || suggestions.length !== 3 ||
-      new Set(suggestions.map((s) => s.direction)).size !== 3 ||
-      suggestions.some((s) => !DIRECTIONS.includes(s.direction) || !Number.isInteger(s.score) || s.score < 0 || s.score > 3 ||
-        s.rationale.trim().length < 10 || s.rationale.length > 1000 || !Array.isArray(s.evidence_ids) ||
-        !s.evidence_ids.length || s.evidence_ids.some((id) => !allowed.has(id)))) throw new Error("response_invalid");
+    const proposed: unknown = (JSON.parse(text) as { suggestions?: unknown }).suggestions;
+    if (!validAffinitySuggestions(proposed, new Set(aliasToId.keys()))) throw new Error("response_invalid");
+    suggestions = proposed;
     suggestions = suggestions.map((item) => ({ ...item,
       rationale: readableEvidenceRationale(item.rationale, evidenceById, aliasToId),
       evidence_ids: item.evidence_ids.map((ref) => aliasToId.get(ref)!),

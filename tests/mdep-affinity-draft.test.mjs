@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseAffinitySuggestions, readableEvidenceRationale } from "../lib/mdep-affinity-draft.ts";
+import { parseAffinitySuggestions, readableEvidenceRationale,
+  validAffinitySuggestions } from "../lib/mdep-affinity-draft.ts";
 
 const draft = [
   { direction: "costes", score: 1, rationale: "Relación indirecta documentada", evidence_ids: ["e1"] },
@@ -16,6 +17,21 @@ test("recupera borradores guardados como lista y como objeto", () => {
 test("un borrador inválido no se presenta como valoración", () => {
   assert.deepEqual(parseAffinitySuggestions("{invalid"), []);
   assert.deepEqual(parseAffinitySuggestions(JSON.stringify([{ direction: "costes", score: 9, rationale: "x", evidence_ids: [] }])), []);
+});
+
+test("la respuesta IA MDEP rechaza evidencias repetidas y referencias no permitidas", () => {
+  const allowed = new Set(["E1", "E2"]);
+  const valid = draft.map((item) => ({ ...item,
+    evidence_ids: item.evidence_ids.map((id) => id === "e1" ? "E1" : "E2") }));
+  assert.equal(validAffinitySuggestions(valid, allowed), true);
+  assert.equal(validAffinitySuggestions(valid.map((item, index) => index === 0 ?
+    { ...item, evidence_ids: ["E1", "E1"] } : item), allowed), false);
+  assert.equal(validAffinitySuggestions(valid.map((item, index) => index === 0 ?
+    { ...item, evidence_ids: ["E3"] } : item), allowed), false);
+  assert.equal(validAffinitySuggestions(valid.map((item, index) => index === 0 ?
+    { ...item, direction: "enfoque" } : item), allowed), false);
+  assert.equal(validAffinitySuggestions(valid.map((item, index) => index === 0 ?
+    { ...item, rationale: " " } : item), allowed), false);
 });
 
 test("las referencias internas se muestran con código y evidencia reconocible", () => {
