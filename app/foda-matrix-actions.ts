@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getD1 } from "@/db";
 import { getActor } from "@/lib/authz";
 import { responseTokenUsage, type AiTokenUsage } from "@/lib/ai-usage.mts";
+import { fodaEvidenceForModel, resolveFodaEvidenceReferences } from "@/lib/foda-ai-evidence.mts";
 import { type FodaSet } from "@/lib/foda";
 import { CROSS_SCORES, VULNERABILITY_LEVELS, matrixPairs, matrixVoteState, quadrantResults,
   type CrossScoreValue, type FrozenFoda, type MatrixVersion, type QuantifiedQuadrant, type VulnerabilityLevel } from "@/lib/foda-matrix";
@@ -121,16 +122,17 @@ export async function suggestFodaCross(form: FormData) {
   let suggestion: { score: number; rationale: string; evidence_ids: string[] };
   let tokenUsage: AiTokenUsage | null = null;
   try {
+    const { modelEvidence, idsByReference } = fodaEvidenceForModel(evidence,
+      new Map([[pair.internal.id, pair.internal.code], [pair.external.id, pair.external.code]]));
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST", signal: controller.signal,
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "gpt-4.1-mini", store: false, max_output_tokens: 450,
-        instructions: "Eres un asistente metodológico de Anima Praxis. Propón solo un borrador de puntuación para el cruce FO o DA. Aplica 0=sin relación, 1=baja, 3=media, 9=alta. No inventes hechos; cita solo IDs de evidencia proporcionados. Explica el impacto potencial en una frase. El Equipo de Alto Nivel decide la puntuación final.",
+        instructions: "Eres un asistente metodológico de Anima Praxis. Propón solo un borrador de puntuación para el cruce FO o DA. Aplica 0=sin relación, 1=baja, 3=media, 9=alta. No inventes hechos; en evidence_ids cita solo las referencias E1, E2, etc. proporcionadas. En el fundamento usa los códigos de factor, sin identificadores internos. Explica el impacto potencial en una frase. El Equipo de Alto Nivel decide la puntuación final.",
         input: JSON.stringify({ quadrant, internal: { code: pair.internal.code, description: pair.internal.description },
           external: { code: pair.external.code, description: pair.external.description },
-          evidence: evidence.map((item) => ({ id: item.id, factor_id: item.factor_id,
-            statement: item.statement, source_type: item.source_type, source_detail: item.source_detail, period: item.period })) }),
+          evidence: modelEvidence }),
         text: { format: { type: "json_schema", name: "foda_cross_suggestion", strict: true,
           schema: { type: "object", additionalProperties: false, required: ["score", "rationale", "evidence_ids"],
             properties: { score: { type: "integer", enum: [0, 1, 3, 9] },
@@ -143,11 +145,11 @@ export async function suggestFodaCross(form: FormData) {
     const content = payload.output?.flatMap((item) => item.content ?? []).find((item) => item.type === "output_text")?.text;
     if (!content) throw new Error("AI response empty");
     suggestion = JSON.parse(content) as typeof suggestion;
-    const allowed = new Set(evidence.map((item) => item.id));
+    const resolvedEvidenceIds = resolveFodaEvidenceReferences(suggestion.evidence_ids, idsByReference);
     if (!CROSS_SCORES.includes(suggestion.score as CrossScoreValue) || suggestion.rationale.trim().length < 10 ||
-        suggestion.rationale.length > 1500 || !Array.isArray(suggestion.evidence_ids) ||
-        suggestion.evidence_ids.length === 0 || suggestion.evidence_ids.some((id) => !allowed.has(id)))
+        suggestion.rationale.length > 1500 || !resolvedEvidenceIds)
       throw new Error("AI response invalid");
+    suggestion.evidence_ids = resolvedEvidenceIds;
   } catch {
     redirect(`${path}?matrix=${matrix.id}&quadrant=${quadrant}&pair=${internalId}:${externalId}&error=ai`);
   } finally { clearTimeout(timeout); }
