@@ -1,6 +1,8 @@
 # Sprint 10 · Control de cierre
 
-**Estado al 19-12-2026, 16:42 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+**Estado al 19-12-2026, 16:49 UTC: NO CERRADO.** Este archivo es el control exigido para el cierre, no un acta de cierre. Dictamen completo en [FINAL_QA_REPORT.md](FINAL_QA_REPORT.md), preparación de entrega en [RELEASE_READINESS.md](RELEASE_READINESS.md) y defectos en [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+**Regresión de instalación 16:49 UTC:** [clon limpio del commit `99de7de`](ACTA_QA_CLON_LIMPIO_COMMIT_ACTUAL_2026-12-19.md) con build, tipos, lint, 98 Node, 22 Python y migraciones SQLite `0000`–`0025` satisfactorios. Esta puerta técnica local se verificó; las puertas alojadas y nominales no cambian. **NO CERRADO / NO-GO.**
 
 **Actualización vigente 16:42 UTC:** fuente `63e2bc3b607c2d63103962fcc6bd376ce23b331d`; QA decisiones v50 e instalación v29 desplegadas. La [minimización de identificadores y aviso FODA IA](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md) pasó código, tipos, build y publicación QA; el aviso alojado junto al botón sigue sin comprobarse en un cruce editable y no se efectuó llamada IA. La prueba Node de la fuente subió a 98/98. Las puertas de salida de negocio, PDF de corte, seguridad, accesibilidad, recuperación y coste IA no cambian. El Site comercial sigue v38. **NO CERRADO / NO-GO.**
 

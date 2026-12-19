@@ -1,10 +1,12 @@
 # Sprint 10 · Preparación de lanzamiento
 
-**Resultado:** NO-GO al 19-12-2026, 16:42 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+**Resultado:** NO-GO al 19-12-2026, 16:49 UTC. [Informe QA](FINAL_QA_REPORT.md) y [control de cierre](SPRINT_10_QA_CLOSURE.md).
+
+**Actualización 16:49 UTC:** un [clon limpio del commit `99de7de`](ACTA_QA_CLON_LIMPIO_COMMIT_ACTUAL_2026-12-19.md) instaló el bloqueo y pasó build, tipos, lint, 98 Node, 22 Python y migraciones SQLite `0000`–`0025`. Esta evidencia satisface la comprobación local de instalación y regresión del commit; el recorrido alojado y las puertas de salida siguen pendientes. **NO-GO.**
 
 **Actualización 16:42 UTC:** fuente `63e2bc3`, QA decisiones v50 e instalación v29 `succeeded`; acceso `custom` rev1 sin cambios y comercial v38. La [corrección de privacidad FODA IA](ACTA_QA_PRIVACIDAD_IA_FODA_V50_V29_2026-12-19.md) pasó 98/98 Node, tipos, lint focal y builds, pero no completa las pruebas alojadas de corte, multirol, accesibilidad, restauración ni coste IA. Las cifras anteriores de la tabla son históricas. **NO-GO.**
 
-**Actualización vigente:** fuente de código `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c`, QA decisiones v49 e instalación v28 `succeeded`, acceso `custom` rev1, migraciones hasta `0025`. El [PDF de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) pasó emisión, descarga y huella D1/R2 en QA decisiones; no acredita los informes de corte ni el recorrido completo en la instalación nueva. Esta actualización prevalece sobre las cifras históricas de la tabla. **NO-GO.**
+**Actualización histórica:** fuente de código `15bdafc10cb71eb0f13feab7b99dbb1cd90e9c8c`, QA decisiones v49 e instalación v28 `succeeded`, acceso `custom` rev1, migraciones hasta `0025`. El [PDF de planificación LB-1 v6](ACTA_QA_PDF_PLANIFICACION_V6_2026-12-19.md) pasó emisión, descarga y huella D1/R2 en QA decisiones; no acredita los informes de corte ni el recorrido completo en la instalación nueva. Esta actualización prevalece sobre las cifras históricas de la tabla. **NO-GO.**
 
 **Corte posterior, 16:14 UTC:** código `0cbebf4`; QA decisiones v48 e instalación v27 `succeeded`, acceso `custom` rev1. Los tokens de propuestas IA válidas se registrarán en D1 tras una llamada; el secreto aún falta en la instalación nueva. [Acta](ACTA_QA_TRAZABILIDAD_TOKENS_IA_V48_V27_2026-12-19.md). Las cifras anteriores de versión y pruebas son históricas. **NO-GO.**
 
