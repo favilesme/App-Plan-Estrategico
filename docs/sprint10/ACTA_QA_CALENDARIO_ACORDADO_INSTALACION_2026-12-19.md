@@ -10,6 +10,10 @@ Francisco comunicó que dirección y ambos líderes acuerdan el texto y las asig
 - Evento `audit_events.id = ad8749f1-4ce2-496c-8e12-9fedced8cd49`, tipo `profile.saved`, hora `2026-12-19 14:39:25`, `actor_email = favilesme@gmail.com`. La lectura del conector truncó el final del JSON de auditoría; el registro vigente del perfil y la parte visible del evento concuerdan. No se atribuye el guardado técnico a un líder.
 - Misión `7d371730-755e-4367-8662-aef0f8fe6f81` y visión `d6a9395f-8920-4b6a-94f3-8564c9d6fa35` pasaron de v2 a **v3** por el cambio de contexto. Los textos exactos y `ai_assisted_draft` se conservaron. La UI alojada muestra v3 para ambas; `approvals` tiene **cero filas**.
 
+## Ensayo de guardado repetido sin cambios
+
+Aproximadamente a las 14:44 UTC se pulsó «Guardar encuadre» desde la sesión propietaria **sin editar ningún campo**. La UI respondió `?saved=1` y «Información guardada». D1 conservó la hora del perfil `2026-12-19 14:39:25`, misión y visión **v3** con esa misma hora y cero aprobaciones. El número de filas de `audit_events` siguió en **32** y no apareció otro `profile.saved`. Este caso comprueba la idempotencia alojada del formulario para contenido idéntico; no cubre una carrera simultánea entre roles.
+
 ## Siguiente puerta
 
 El consultor `faviles@animapraxis.org` debe revisar desde su sesión las versiones **v3**, sus diez respuestas de apoyo y el calendario actualizado. Tiene las opciones reales de aprobar o solicitar cambios, con fundamento propio. Los [textos sugeridos para la revisión](GUIA_REVISION_FILOSOFIA_INSTALACION_NUEVA_2026-12-19.md) son borradores; no son decisiones del consultor. Si cualquier fuente vuelve a cambiar, se cotejará la versión vigente antes de usar una aprobación. La línea base, los cortes y los PDF permanecen pendientes de sus propias puertas.
