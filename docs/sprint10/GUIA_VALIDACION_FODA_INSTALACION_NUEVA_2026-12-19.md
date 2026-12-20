@@ -1,5 +1,7 @@
 # Sprint 10 · Guía nominal de validación FODA en el QA nuevo
 
+**Actualización 20-12-2026, 02:39 UTC:** [revisión diagnóstica aprobada](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md); la pantalla alojada conserva lista v1, revisión 6, seis factores con evidencia y 0/3 participaciones. El paso 1 inferior ya se realizó y no debe repetirse. Corresponden ahora las participaciones individuales de Líder A, Líder B y dirección (pasos 2–4); todavía no congelar la lista.
+
 **Estado:** guion de ensayo `[SIMULADO PARA PRUEBA]`, no votos ni decisiones ya realizadas. [Site QA, FODA base](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site/modulos/foda). No usar el Site comercial. Fuente de contenido: [ficha sintética](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y [acta de captura](ACTA_QA_FODA_SEIS_FACTORES_INSTALACION_2026-12-19.md).
 
 Antes de participar, cada persona debe ver **lista v1, revisión 6** y los seis factores F1, F2, D1, D2, O1 y A1, todos con una evidencia. La interfaz alojada mostró «Lista completa para la validación humana», **0/3** participaciones y diagnóstico aún pendiente de revisión del consultor. Si cambian los factores o la revisión, hay que volver a leerlos y adaptar estos fundamentos; no copiar una aprobación para una versión distinta.

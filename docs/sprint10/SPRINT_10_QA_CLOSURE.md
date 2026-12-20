@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Actualización 20-12-2026, 02:39 UTC:** [D1 confirma la revisión diagnóstica nominal](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md) de tres supuestos v1 y su auditoría. Los tres valores v1 siguen sin aprobaciones individuales en D1 pese al aviso de registro; se pidió al consultor completar esas decisiones. FODA v1/revisión 6 está lista para participación, aún 0/3. Línea base, cortes y PDF de la instalación nueva siguen en 0. **NO CERRADO / NO-GO.**
+
 **Revalidación 19-12-2026, 17:19 UTC:** GitHub contiene `f1405c8` con el render v8; el commit documental posterior es `031759f`. El [clon limpio](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) pasó 99 Node, 22 Python, build, lint, tipos y migraciones `0000`–`0027`. D1 de la instalación QA sigue con 2 aprobaciones de misión/visión, 0 validaciones FODA, 0 líneas base, 0 cierres y 0 PDF. La revisión de los tres valores y el diagnóstico por el consultor nominal es la siguiente dependencia externa. **NO CERRADO / NO-GO.**
 
 **Actualización 19-12-2026, 17:15 UTC:** [render v8 en QA](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) minimiza IDs de cuenta y conserva vínculo por evento de auditoría. PDF real de planificación: 76 páginas, 204 registros y huella verificada; QA v53/v32. No sustituye los PDF de corte ni la revisión por roles y lector de pantalla. **NO CERRADO / NO-GO.**

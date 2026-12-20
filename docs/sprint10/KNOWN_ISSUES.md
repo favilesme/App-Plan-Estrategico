@@ -1,5 +1,7 @@
 # Sprint 10 · Defectos y límites abiertos
 
+**Actualización 20-12-2026, 02:39 UTC:** S10-G1 se redujo: el diagnóstico tiene aprobación nominal y auditoría; faltan las tres revisiones individuales de valores y los votos FODA. [Acta](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md). **NO-GO.**
+
 **Actualización 19-12-2026, 17:15 UTC:** [PDF v8](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) retiró los IDs internos de cuenta observados en el PDF v7 alojado y mantuvo fuente/auditoría trazables; QA v53/v32. La revisión de texto libre y los bloqueantes S10-G1 a S10-G6 continúan. **NO-GO.**
 
 **Actualización 19-12-2026, 17:04 UTC:** el defecto PDF/UA-1 de metadatos XMP se corrigió en [render v7](ACTA_QA_PDF_UA_XMP_V52_V31_2026-12-19.md) y se verificó en el PDF real de planificación de QA decisiones v52. La revisión con lector de pantalla, los PDF de corte elegibles y la seguridad multirol alojada siguen abiertos; QA instalación v31 y comercial v38. **NO-GO.**
@@ -16,7 +18,7 @@
 
 | ID | Prioridad de liberación | Estado y efecto | Próxima comprobación |
 | --- | --- | --- | --- |
-| S10-G1 | Bloqueante | Valores v1 y diagnóstico de la instalación nueva sin revisión nominal; FODA sin votos. Impide recorrer puertas metodológicas. | Consultor y líderes/dirección desde sus sesiones; cotejo D1 y auditoría. |
+| S10-G1 | Bloqueante | Diagnóstico v1 aprobado nominalmente. Valores v1 sin revisiones individuales en D1; FODA sin votos. Impide completar las puertas metodológicas. | Consultor revisa cada valor; líderes y dirección registran FODA desde sus sesiones; cotejo D1 y auditoría. |
 | S10-G2 | Bloqueante | No hay línea base ni cierres en la instalación nueva. | Completar plan sintético y decisión de dirección; ensayar cuatro períodos, reapertura e historial. |
 | S10-G3 | Bloqueante | No se verificaron PDF trimestral y anual elegibles de la misma instancia, ni denegación de descarga por roles autenticados. | Emitir solo tras elegibilidad; comparar fuentes/versiones, huellas y permisos. |
 | S10-G4 | Bloqueante | Accesibilidad integral WCAG 2.2 AA y PDF accesible sin verificar. | Ensayo con teclado y lector de pantalla en flujos posteriores y otros roles. |

@@ -1,5 +1,7 @@
 # Sprint 10 · revisión nominal de filosofía en la instalación QA
 
+**Actualización 20-12-2026, 02:39 UTC:** la revisión diagnóstica nominal sí está aprobada y auditada; [acta](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md). D1 aún no contiene ninguna aprobación individual de los tres valores v1. El consultor debe usar «Aprobar este set» o «Solicitar cambios en este set» en cada uno desde su sesión. No volver a guardar los textos existentes.
+
 **Estado actual comprobado el 19-12-2026:** la guía contiene textos sintéticos propuestos; ella misma no registra decisiones. En la [Filosofía del QA nuevo](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site/organizacion/filosofia#valores), misión `7d371730-755e-4367-8662-aef0f8fe6f81` **v3** y visión `d6a9395f-8920-4b6a-94f3-8564c9d6fa35` **v3** tienen **dos aprobaciones nominales del consultor en D1**. Los tres valores v1 ya están registrados, pendientes de su revisión individual. Las puertas 1 y 2 siguientes documentan el recorrido realizado; la próxima intervención es la revisión de la puerta 3. [Acta de calendario](ACTA_QA_CALENDARIO_ACORDADO_INSTALACION_2026-12-19.md) y [dictamen vigente](DICTAMEN_QA_SPRINT_10_VIGENTE_2026-12-17.md).
 
 ## Puerta 1 · acuerdo del equipo, realizado
