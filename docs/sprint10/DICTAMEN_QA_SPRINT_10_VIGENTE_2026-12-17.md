@@ -1,5 +1,7 @@
 # Sprint 10 · Dictamen QA vigente · 17-12-2026
 
+**Actualización de estado 21-12-2026, 14:23 UTC:** [FODA base v1/revisión 6 quedó congelada por dirección](ACTA_QA_FODA_CONGELADA_MATRIZ_MANUAL_V54_V33_2026-12-21.md), con tres participaciones vigentes, resolución consultiva, snapshot y auditoría en D1. La matriz v1 está abierta y vacía en la instalación nueva. Fuente `7e50bf4`; QA decisiones v54 e instalación v33 desplegados. El formulario manual está disponible sin clave IA, pero no se ha probado el guardado alojado de notas finales. [Guía propuesta para el equipo](GUIA_MATRIZ_FODA_INSTALACION_NUEVA_2026-12-21.md). Las frases posteriores que sitúan FODA en borrador, valores sin aprobación o QA en versiones anteriores son **historia**, no estado vigente. Siguen pendientes línea base, cortes/PDF de esa instancia, roles, accesibilidad, recuperación e IA atribuible. **Sprint 10: NO CERRADO / NO-GO.**
+
 **Estado: abierto.** Solo se usaron datos `[SIMULADO PARA PRUEBA]`. La decisión posterior de Francisco retiró la exigencia de otra persona propietaria; la instalación bajo `favilesme@gmail.com` cuenta para la prueba técnica. Francisco autorizó específicamente tres invitaciones nominales al Site QA nuevo, ya ejecutadas. No hay autorización para publicar Sprint 10 en el Site comercial, ampliar más accesos ni usar datos reales.
 
 Este dictamen sustituye como **lectura de estado** las adendas cronológicas del [dictamen anterior](DICTAMEN_QA_SPRINT_10_2026-12-17.md). Las actas enlazadas conservan evidencia e historia de cada versión.

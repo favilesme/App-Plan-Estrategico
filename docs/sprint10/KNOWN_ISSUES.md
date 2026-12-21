@@ -1,5 +1,7 @@
 # Sprint 10 · Defectos y límites abiertos
 
+**Actualización 21-12-2026, 14:23 UTC:** S10-G1 avanzó: dirección congeló FODA v1/revisión 6 y se abrió matriz v1. [D1 y QA alojado](ACTA_QA_FODA_CONGELADA_MATRIZ_MANUAL_V54_V33_2026-12-21.md) prueban snapshot, auditoría y formulario de calificación manual; el guardado final y la validación nominal de matriz siguen pendientes. La exigencia previa de una propuesta IA quedó corregida en fuente y QA. Las filas inferiores reflejan un corte histórico y no sustituyen esta actualización. **NO-GO.**
+
 **Actualización 21-12-2026, 14:13 UTC:** S10-G1 queda pendiente únicamente de la decisión de dirección de congelar FODA v1/revisión 6; valores, diagnóstico, quórum y duda consultiva se verificaron. [Acta](ACTA_QA_VALORES_Y_QUORUM_FODA_2026-12-21.md). **NO-GO.**
 
 **Actualización 20-12-2026, 02:39 UTC:** S10-G1 se redujo: el diagnóstico tiene aprobación nominal y auditoría; faltan las tres revisiones individuales de valores y los votos FODA. [Acta](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md). **NO-GO.**

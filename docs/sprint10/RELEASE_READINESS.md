@@ -1,5 +1,7 @@
 # Sprint 10 · Preparación de lanzamiento
 
+**Actualización 21-12-2026, 14:23 UTC:** [FODA v1 congelada y matriz v1 abierta](ACTA_QA_FODA_CONGELADA_MATRIZ_MANUAL_V54_V33_2026-12-21.md) en QA instalación v33; QA decisiones v54 incorpora la misma corrección de puntuación manual sin IA. La fuente es `7e50bf4`. La matriz no tiene notas finales; quedan el recorrido nominal y las puertas de salida descritas abajo. Comercial v38 sin cambios. **NO-GO.**
+
 **Actualización 19-12-2026, posterior a v53/v32:** el [clon limpio de `f1405c8`](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) instaló 708 paquetes y pasó build, lint, tipos, 99 Node, 22 Python y migraciones `0000`–`0027`. Su audit dio 0 vulnerabilidades de producción y 8 moderadas de desarrollo/compilación. Esta prueba acredita reproducibilidad técnica de la fuente v8, sin cubrir las puertas nominales y los cortes alojados. **NO-GO.**
 
 **Actualización 19-12-2026, 17:15 UTC:** [privacidad del PDF v8](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) verificada en QA decisiones v53 e instalación v32; descarga real cotejada con D1 y PDF/UA-1 automático sin fallos. La puerta de informes históricos, roles autenticados, IA y recorrido completo de la instalación nueva sigue pendiente. Comercial v38. **NO-GO.**
