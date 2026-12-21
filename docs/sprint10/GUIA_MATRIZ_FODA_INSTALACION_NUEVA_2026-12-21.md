@@ -36,6 +36,10 @@ Con esos niveles, la fórmula de la app daría grado **75** y zona **Crítico**.
 ## Validación posterior
 
 1. **Dirección y líderes:** comparar cada texto y evidencia con la FODA congelada. Cada uno registra «Validar matriz y prioridades» únicamente si está de acuerdo con la **revisión vigente**. Si hay desacuerdo, usar «Solicitar cambios al equipo» o «Enviar duda al consultor», con motivo propio. Se necesitan tres participaciones, incluida dirección.
+
+   - **Líder A, fundamento propuesto:** `[SIMULADO PARA PRUEBA] Revisé FO F1×O1 y F2×O1 junto con DA, FA, DO y la vulnerabilidad D1 en la revisión vigente. Las notas y evidencias se refieren al escenario ficticio; valido sus prioridades calculadas para continuar el ensayo, sin afirmar demanda ni resultados reales.`
+   - **Líder B, fundamento propuesto:** `[SIMULADO PARA PRUEBA] Revisé DA D1×A1 y D2×A1, los cuatro cruces finales, las zonas cualitativas y el grado de vulnerabilidad D1. Valido esta revisión solo para QA; el plazo y los recursos son hipótesis y no prueban retrasos ni gastos ejecutados.`
+   - **Dirección, fundamento propuesto:** `[SIMULADO PARA PRUEBA] Revisé las cuatro notas acordadas, las evidencias sintéticas, FO y DA completos, FA y DO, y la vulnerabilidad D1. Valido los cálculos y prioridades de esta revisión para solicitar la revisión del consultor. No apruebo con este voto la estrategia final, el presupuesto ni la línea base.`
 2. **Consultor nominal:** revisar la misma revisión y elegir «Aprobar revisión» o «Solicitar cambios». Fundamento favorable sugerido, solo si su juicio coincide: `[SIMULADO PARA PRUEBA] Revisé los cuatro cruces FO/DA, las interpretaciones FA/DO, la vulnerabilidad D1 y las fuentes de la matriz v1. Las notas son decisiones humanas sobre hipótesis de ensayo, los promedios y prioridades son cálculos, y las evidencias no acreditan demanda, plazos ni resultados reales. La trazabilidad es suficiente para continuar QA.`
 3. **Dirección:** después de la revisión favorable vigente, decidir si pulsa «Aprobar y cerrar matriz». Esa aprobación no aprueba todavía objetivos, presupuesto ni línea base.
 
