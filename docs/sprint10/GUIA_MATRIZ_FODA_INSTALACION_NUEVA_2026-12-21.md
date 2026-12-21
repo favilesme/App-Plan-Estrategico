@@ -19,9 +19,9 @@ Los dos líderes deben entrar desde sus cuentas y guardar solo los cruces que le
 
 Una vez guardados los cuatro cruces, los líderes pueden registrar estas interpretaciones desde la misma matriz:
 
-**Líder A, FA — seleccionar F1 y A1:**
+**Líder A, FA — seleccionar F2 y A1:**
 
-> [SIMULADO PARA PRUEBA] La lista de preparación y cierre F1 ayudaría a priorizar pasos y dejar constancia de lo realizado si el plazo ficticio A1 se acortara. El equipo tendría que comprobar si ese plazo permite completar la preparación prevista; la ficha QA no demuestra una reducción real del tiempo.
+> [SIMULADO PARA PRUEBA] La guía de relevo F2 ayudaría a transferir tareas y criterios entre facilitadores si el plazo ficticio A1 se acortara. El equipo tendría que comprobar si esa guía es suficiente para preparar el taller a tiempo; la ficha QA no demuestra una reducción real del plazo ni continuidad operativa real.
 
 **Líder B, DO — seleccionar D1 y O1:**
 
