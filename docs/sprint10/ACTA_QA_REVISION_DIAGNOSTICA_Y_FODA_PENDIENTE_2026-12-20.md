@@ -1,5 +1,7 @@
 # Sprint 10 · Revisión diagnóstica nominal y puerta FODA
 
+**Estado posterior:** el 21-12-2026 se verificaron las aprobaciones de valores y el quórum FODA; ver [acta actual](ACTA_QA_VALORES_Y_QUORUM_FODA_2026-12-21.md). Las cifras pendientes de abajo describen el corte del 20-12-2026.
+
 **Corte:** 20-12-2026, 02:39 UTC. **Entorno:** [QA instalación nueva](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site), Site `appgprj_6b2431ebbcc4819181b971cd19d4e5e9`, v32, acceso `custom` rev1. Datos `[SIMULADO PARA PRUEBA]`.
 
 ## Evidencia D1

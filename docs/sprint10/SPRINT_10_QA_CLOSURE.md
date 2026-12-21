@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Actualización 21-12-2026, 14:13 UTC:** [valores v1 y diagnóstico aprobados nominalmente](ACTA_QA_VALORES_Y_QUORUM_FODA_2026-12-21.md). FODA v1/revisión 6 tiene 3/3 participaciones vigentes y resolución consultiva favorable de la duda. La pantalla alojada habilita el cierre por dirección, aún no ejecutado: `foda_set_snapshots=0`. La línea base, cortes y PDF de la instalación nueva siguen pendientes. **NO CERRADO / NO-GO.**
+
 **Actualización 20-12-2026, 02:39 UTC:** [D1 confirma la revisión diagnóstica nominal](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md) de tres supuestos v1 y su auditoría. Los tres valores v1 siguen sin aprobaciones individuales en D1 pese al aviso de registro; se pidió al consultor completar esas decisiones. FODA v1/revisión 6 está lista para participación, aún 0/3. Línea base, cortes y PDF de la instalación nueva siguen en 0. **NO CERRADO / NO-GO.**
 
 **Revalidación 19-12-2026, 17:19 UTC:** GitHub contiene `f1405c8` con el render v8; el commit documental posterior es `031759f`. El [clon limpio](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) pasó 99 Node, 22 Python, build, lint, tipos y migraciones `0000`–`0027`. D1 de la instalación QA sigue con 2 aprobaciones de misión/visión, 0 validaciones FODA, 0 líneas base, 0 cierres y 0 PDF. La revisión de los tres valores y el diagnóstico por el consultor nominal es la siguiente dependencia externa. **NO CERRADO / NO-GO.**

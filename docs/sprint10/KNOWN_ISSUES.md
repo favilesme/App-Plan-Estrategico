@@ -1,5 +1,7 @@
 # Sprint 10 · Defectos y límites abiertos
 
+**Actualización 21-12-2026, 14:13 UTC:** S10-G1 queda pendiente únicamente de la decisión de dirección de congelar FODA v1/revisión 6; valores, diagnóstico, quórum y duda consultiva se verificaron. [Acta](ACTA_QA_VALORES_Y_QUORUM_FODA_2026-12-21.md). **NO-GO.**
+
 **Actualización 20-12-2026, 02:39 UTC:** S10-G1 se redujo: el diagnóstico tiene aprobación nominal y auditoría; faltan las tres revisiones individuales de valores y los votos FODA. [Acta](ACTA_QA_REVISION_DIAGNOSTICA_Y_FODA_PENDIENTE_2026-12-20.md). **NO-GO.**
 
 **Actualización 19-12-2026, 17:15 UTC:** [PDF v8](ACTA_QA_PRIVACIDAD_PDF_V53_V32_2026-12-19.md) retiró los IDs internos de cuenta observados en el PDF v7 alojado y mantuvo fuente/auditoría trazables; QA v53/v32. La revisión de texto libre y los bloqueantes S10-G1 a S10-G6 continúan. **NO-GO.**
@@ -18,7 +20,7 @@
 
 | ID | Prioridad de liberación | Estado y efecto | Próxima comprobación |
 | --- | --- | --- | --- |
-| S10-G1 | Bloqueante | Diagnóstico v1 aprobado nominalmente. Valores v1 sin revisiones individuales en D1; FODA sin votos. Impide completar las puertas metodológicas. | Consultor revisa cada valor; líderes y dirección registran FODA desde sus sesiones; cotejo D1 y auditoría. |
+| S10-G1 | Bloqueante | Valores v1 y diagnóstico aprobados; FODA v1/revisión 6 con 3/3 participaciones y duda resuelta. Aún no existe snapshot congelado. | Dirección revisa y congela desde su sesión; cotejar snapshot, votos y auditoría en D1. |
 | S10-G2 | Bloqueante | No hay línea base ni cierres en la instalación nueva. | Completar plan sintético y decisión de dirección; ensayar cuatro períodos, reapertura e historial. |
 | S10-G3 | Bloqueante | No se verificaron PDF trimestral y anual elegibles de la misma instancia, ni denegación de descarga por roles autenticados. | Emitir solo tras elegibilidad; comparar fuentes/versiones, huellas y permisos. |
 | S10-G4 | Bloqueante | Accesibilidad integral WCAG 2.2 AA y PDF accesible sin verificar. | Ensayo con teclado y lector de pantalla en flujos posteriores y otros roles. |
