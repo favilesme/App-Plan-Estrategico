@@ -187,10 +187,6 @@ export async function saveFodaCross(form: FormData) {
   if (!rawScore || !CROSS_SCORES.includes(score) || rationale.length < 10 || rationale.length > 1500 ||
       evidenceIds.length === 0 || evidenceIds.some((id) => !allowedEvidence.has(id)))
     redirect(`${path}?matrix=${matrix.id}&quadrant=${quadrant}&error=score`);
-  const suggestion = await db.prepare("SELECT suggested_score FROM foda_cross_scores WHERE matrix_id = ? AND quadrant = ? AND internal_factor_id = ? AND external_factor_id = ?")
-    .bind(matrix.id, quadrant, internalId, externalId).first<{ suggested_score: number | null }>();
-  if (!suggestion || !CROSS_SCORES.includes(suggestion.suggested_score as CrossScoreValue))
-    redirect(`${path}?matrix=${matrix.id}&quadrant=${quadrant}&pair=${internalId}:${externalId}&error=suggestion_required`);
   const existing = await db.prepare("SELECT id, final_score, final_rationale, final_evidence_ids_json, version FROM foda_cross_scores WHERE matrix_id = ? AND quadrant = ? AND internal_factor_id = ? AND external_factor_id = ?")
     .bind(matrix.id, quadrant, internalId, externalId).first<{ id: string; final_score: number | null; final_rationale: string | null; final_evidence_ids_json: string; version: number }>();
   if (existing && existing.final_score === score && existing.final_rationale === rationale &&
