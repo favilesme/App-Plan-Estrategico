@@ -1,5 +1,7 @@
 # Sprint 10 · Propuesta de matriz FODA para el QA nuevo
 
+**Estado observado el 22-12-2026, 01:17 UTC:** [los cuatro cruces ya están guardados nominalmente](ACTA_QA_CUATRO_CRUCES_MATRIZ_INSTALACION_2026-12-22.md) en matriz v1/revisión 4. No volver a crear sus notas. Líder A debe corregir únicamente el `[` inicial del fundamento FO · F2×O1 mediante nuevo guardado; Líder A aún debe registrar FA y Líder B, DO y vulnerabilidad D1. Las validaciones de equipo, consultor y dirección siguen pendientes. Los textos inferiores son propuestas para esas decisiones, no aprobaciones.
+
 **Estado:** propuesta sintética para que dirección y los dos líderes la revisen y acuerden. Ninguna nota de esta guía es una decisión ya registrada. Usar solo el [Site QA instalación, matriz v1](https://anima-praxis-qa-instalacion-20261217.favilesme.chatgpt.site/modulos/foda/matriz?matrix=dacc9ae1-811a-42da-b078-9b4260ef7b23), vinculada a FODA base v1/revisión 6. **No usar el Site comercial.** Fuente de cada factor: [ficha sintética](FICHA_SINTETICA_QA_INSTANCIA_2025_2027.md) y snapshot `bda98c01-5588-4af2-bf51-c1e9ad9292d5`. O1 y A1 son hipótesis inventadas; no acreditan demanda ni cambios reales de mercado.
 
 La escala es 0 (sin relación), 1 (baja), 3 (media) y 9 (alta). La IA es opcional; el equipo puede calificar manualmente. Si las personas discrepan, deben ajustar la propuesta **antes** del registro final. Cada texto copiable conserva `[SIMULADO PARA PRUEBA]`.

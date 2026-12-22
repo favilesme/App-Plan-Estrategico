@@ -1,5 +1,7 @@
 # Sprint 10 · Control de cierre
 
+**Actualización 22-12-2026, 01:17 UTC:** [D1 y auditoría confirman cuatro cruces nominales](ACTA_QA_CUATRO_CRUCES_MATRIZ_INSTALACION_2026-12-22.md), FO 2/2 y DA 2/2, matriz v1/revisión 4, aún `draft`. Falta corregir la marca sintética en FO · F2×O1, registrar FA, DO y vulnerabilidad D1, y después obtener tres votos vigentes, revisión consultiva y cierre de dirección. No hay línea base, cortes ni PDF en esta instalación. **NO CERRADO / NO-GO.**
+
 **Actualización 21-12-2026, 14:23 UTC:** FODA v1/revisión 6 fue [congelada por dirección y auditada](ACTA_QA_FODA_CONGELADA_MATRIZ_MANUAL_V54_V33_2026-12-21.md). La matriz v1 se abrió en el QA nuevo con FO 0/2 y DA 0/2. El bloqueo que exigía IA antes de puntuar se corrigió en fuente `7e50bf4` y QA decisiones v54 / instalación v33; la pantalla alojada ofrece calificación manual, aún sin guardado final. La [propuesta de cuatro cruces](GUIA_MATRIZ_FODA_INSTALACION_NUEVA_2026-12-21.md) requiere acuerdo y registro nominal. Faltan línea base, cortes y PDF de la instancia nueva, permisos, accesibilidad, IA atribuible y recuperación. **NO CERRADO / NO-GO.**
 
 **Actualización 21-12-2026, 14:13 UTC:** [valores v1 y diagnóstico aprobados nominalmente](ACTA_QA_VALORES_Y_QUORUM_FODA_2026-12-21.md). FODA v1/revisión 6 tiene 3/3 participaciones vigentes y resolución consultiva favorable de la duda. La pantalla alojada habilita el cierre por dirección, aún no ejecutado: `foda_set_snapshots=0`. La línea base, cortes y PDF de la instalación nueva siguen pendientes. **NO CERRADO / NO-GO.**
